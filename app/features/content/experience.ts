@@ -10,11 +10,18 @@ export type Experience = {
 
 export const experience: Experience[] = [
     {
+        id: 'senior-software-developer-derivco-sports',
+        title: 'Senior Software Developer',
+        company: 'Derivco Sports',
+        startDate: new Date('2026-02-01T00:00:00.000Z'),
+        endDate: undefined,
+    },
+    {
         id: 'l2-software-developer-derivco-sports',
         title: 'L2 Software Developer',
         company: 'Derivco Sports',
         startDate: new Date('2022-05-19T00:00:00.000Z'),
-        endDate: undefined,
+        endDate: new Date('2026-02-01T00:00:00.000Z'),
     },
     {
         id: 'l1-software-developer-derivco-sports',
