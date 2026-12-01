@@ -1,4 +1,4 @@
-import type { Access } from 'payload';
+import type { Access } from "payload";
 
 /** Content is public: the site reads it anonymously over REST. */
 export const anyone: Access = () => true;
@@ -8,8 +8,8 @@ export const authenticated: Access = ({ req }) => !!req.user;
 
 /** Public read, signed-in write. */
 export const publicContent = {
-    read: anyone,
-    create: authenticated,
-    update: authenticated,
-    delete: authenticated,
+  read: anyone,
+  create: authenticated,
+  update: authenticated,
+  delete: authenticated,
 };

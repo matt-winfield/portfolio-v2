@@ -13,602 +13,580 @@
  * via the `definition` "supportedTimezones".
  */
 export type SupportedTimezones =
-    | 'Pacific/Midway'
-    | 'Pacific/Niue'
-    | 'Pacific/Honolulu'
-    | 'Pacific/Rarotonga'
-    | 'America/Anchorage'
-    | 'Pacific/Gambier'
-    | 'America/Los_Angeles'
-    | 'America/Tijuana'
-    | 'America/Denver'
-    | 'America/Phoenix'
-    | 'America/Chicago'
-    | 'America/Guatemala'
-    | 'America/New_York'
-    | 'America/Bogota'
-    | 'America/Caracas'
-    | 'America/Santiago'
-    | 'America/Buenos_Aires'
-    | 'America/Sao_Paulo'
-    | 'Atlantic/South_Georgia'
-    | 'Atlantic/Azores'
-    | 'Atlantic/Cape_Verde'
-    | 'Europe/London'
-    | 'Europe/Berlin'
-    | 'Africa/Lagos'
-    | 'Europe/Athens'
-    | 'Africa/Cairo'
-    | 'Europe/Moscow'
-    | 'Asia/Riyadh'
-    | 'Asia/Dubai'
-    | 'Asia/Baku'
-    | 'Asia/Karachi'
-    | 'Asia/Tashkent'
-    | 'Asia/Calcutta'
-    | 'Asia/Dhaka'
-    | 'Asia/Almaty'
-    | 'Asia/Jakarta'
-    | 'Asia/Bangkok'
-    | 'Asia/Shanghai'
-    | 'Asia/Singapore'
-    | 'Asia/Tokyo'
-    | 'Asia/Seoul'
-    | 'Australia/Brisbane'
-    | 'Australia/Sydney'
-    | 'Pacific/Guam'
-    | 'Pacific/Noumea'
-    | 'Pacific/Auckland'
-    | 'Pacific/Fiji';
+  | 'Pacific/Midway'
+  | 'Pacific/Niue'
+  | 'Pacific/Honolulu'
+  | 'Pacific/Rarotonga'
+  | 'America/Anchorage'
+  | 'Pacific/Gambier'
+  | 'America/Los_Angeles'
+  | 'America/Tijuana'
+  | 'America/Denver'
+  | 'America/Phoenix'
+  | 'America/Chicago'
+  | 'America/Guatemala'
+  | 'America/New_York'
+  | 'America/Bogota'
+  | 'America/Caracas'
+  | 'America/Santiago'
+  | 'America/Buenos_Aires'
+  | 'America/Sao_Paulo'
+  | 'Atlantic/South_Georgia'
+  | 'Atlantic/Azores'
+  | 'Atlantic/Cape_Verde'
+  | 'Europe/London'
+  | 'Europe/Berlin'
+  | 'Africa/Lagos'
+  | 'Europe/Athens'
+  | 'Africa/Cairo'
+  | 'Europe/Moscow'
+  | 'Asia/Riyadh'
+  | 'Asia/Dubai'
+  | 'Asia/Baku'
+  | 'Asia/Karachi'
+  | 'Asia/Tashkent'
+  | 'Asia/Calcutta'
+  | 'Asia/Dhaka'
+  | 'Asia/Almaty'
+  | 'Asia/Jakarta'
+  | 'Asia/Bangkok'
+  | 'Asia/Shanghai'
+  | 'Asia/Singapore'
+  | 'Asia/Tokyo'
+  | 'Asia/Seoul'
+  | 'Australia/Brisbane'
+  | 'Australia/Sydney'
+  | 'Pacific/Guam'
+  | 'Pacific/Noumea'
+  | 'Pacific/Auckland'
+  | 'Pacific/Fiji';
 
 export interface Config {
-    auth: {
-        users: UserAuthOperations;
-    };
-    blocks: {};
-    collections: {
-        articles: Article;
-        projects: Project;
-        technologies: Technology;
-        experience: Experience;
-        qualifications: Qualification;
-        media: Media;
-        users: User;
-        'payload-kv': PayloadKv;
-        'payload-locked-documents': PayloadLockedDocument;
-        'payload-preferences': PayloadPreference;
-        'payload-migrations': PayloadMigration;
-    };
-    collectionsJoins: {};
-    collectionsSelect: {
-        articles: ArticlesSelect<false> | ArticlesSelect<true>;
-        projects: ProjectsSelect<false> | ProjectsSelect<true>;
-        technologies: TechnologiesSelect<false> | TechnologiesSelect<true>;
-        experience: ExperienceSelect<false> | ExperienceSelect<true>;
-        qualifications:
-            | QualificationsSelect<false>
-            | QualificationsSelect<true>;
-        media: MediaSelect<false> | MediaSelect<true>;
-        users: UsersSelect<false> | UsersSelect<true>;
-        'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
-        'payload-locked-documents':
-            | PayloadLockedDocumentsSelect<false>
-            | PayloadLockedDocumentsSelect<true>;
-        'payload-preferences':
-            | PayloadPreferencesSelect<false>
-            | PayloadPreferencesSelect<true>;
-        'payload-migrations':
-            | PayloadMigrationsSelect<false>
-            | PayloadMigrationsSelect<true>;
-    };
-    db: {
-        defaultIDType: number;
-    };
-    fallbackLocale: null;
-    globals: {
-        'site-settings': SiteSetting;
-    };
-    globalsSelect: {
-        'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
-    };
-    locale: null;
-    widgets: {
-        collections: CollectionsWidget;
-    };
-    user: User;
-    jobs: {
-        tasks: unknown;
-        workflows: unknown;
-    };
+  auth: {
+    users: UserAuthOperations;
+  };
+  blocks: {};
+  collections: {
+    articles: Article;
+    projects: Project;
+    technologies: Technology;
+    experience: Experience;
+    qualifications: Qualification;
+    media: Media;
+    users: User;
+    'payload-kv': PayloadKv;
+    'payload-locked-documents': PayloadLockedDocument;
+    'payload-preferences': PayloadPreference;
+    'payload-migrations': PayloadMigration;
+  };
+  collectionsJoins: {};
+  collectionsSelect: {
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    technologies: TechnologiesSelect<false> | TechnologiesSelect<true>;
+    experience: ExperienceSelect<false> | ExperienceSelect<true>;
+    qualifications: QualificationsSelect<false> | QualificationsSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
+    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
+    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
+  };
+  db: {
+    defaultIDType: number;
+  };
+  fallbackLocale: null;
+  globals: {
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
+  locale: null;
+  widgets: {
+    collections: CollectionsWidget;
+  };
+  user: User;
+  jobs: {
+    tasks: unknown;
+    workflows: unknown;
+  };
 }
 export interface UserAuthOperations {
-    forgotPassword: {
-        email: string;
-        password: string;
-    };
-    login: {
-        email: string;
-        password: string;
-    };
-    registerFirstUser: {
-        email: string;
-        password: string;
-    };
-    unlock: {
-        email: string;
-        password: string;
-    };
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles".
  */
 export interface Article {
-    id: number;
-    title: string;
-    /**
-     * Used in the URL
-     */
-    slug: string;
-    description?: string | null;
-    publishedAt: string;
-    /**
-     * Shown as 'Updated' when different from the published date
-     */
-    lastUpdatedAt?: string | null;
-    tags?: string[] | null;
-    /**
-     * Cover image
-     */
-    image?: (number | null) | Media;
-    content: {
-        root: {
-            type: string;
-            children: {
-                type: any;
-                version: number;
-                [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format:
-                | 'left'
-                | 'start'
-                | 'center'
-                | 'right'
-                | 'end'
-                | 'justify'
-                | '';
-            indent: number;
-            version: number;
-        };
+  id: number;
+  title: string;
+  /**
+   * Used in the URL
+   */
+  slug: string;
+  description?: string | null;
+  publishedAt: string;
+  /**
+   * Shown as 'Updated' when different from the published date
+   */
+  lastUpdatedAt?: string | null;
+  tags?: string[] | null;
+  /**
+   * Cover image
+   */
+  image?: (number | null) | Media;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
         [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
     };
-    updatedAt: string;
-    createdAt: string;
+    [k: string]: unknown;
+  };
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
-    id: number;
-    alt: string;
-    _objectKey?: string | null;
-    updatedAt: string;
-    createdAt: string;
-    url?: string | null;
-    thumbnailURL?: string | null;
-    filename?: string | null;
-    mimeType?: string | null;
-    filesize?: number | null;
-    width?: number | null;
-    height?: number | null;
+  id: number;
+  alt: string;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
  */
 export interface Project {
-    id: number;
-    name: string;
-    /**
-     * Used in the URL
-     */
-    slug: string;
-    codeUrl: string;
-    demoUrl?: string | null;
-    images?:
-        | {
-              image: number | Media;
-              altText: string;
-              id?: string | null;
-          }[]
-        | null;
-    content: {
-        root: {
-            type: string;
-            children: {
-                type: any;
-                version: number;
-                [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format:
-                | 'left'
-                | 'start'
-                | 'center'
-                | 'right'
-                | 'end'
-                | 'justify'
-                | '';
-            indent: number;
-            version: number;
-        };
+  id: number;
+  name: string;
+  /**
+   * Used in the URL
+   */
+  slug: string;
+  codeUrl: string;
+  demoUrl?: string | null;
+  images?:
+    | {
+        image: number | Media;
+        altText: string;
+        id?: string | null;
+      }[]
+    | null;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
         [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
     };
-    /**
-     * Shown in this order
-     */
-    technologies?: (number | Technology)[] | null;
-    order: number;
-    updatedAt: string;
-    createdAt: string;
+    [k: string]: unknown;
+  };
+  /**
+   * Shown in this order
+   */
+  technologies?: (number | Technology)[] | null;
+  order: number;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "technologies".
  */
 export interface Technology {
-    id: number;
-    name: string;
-    /**
-     * Icons shown for this technology, in order
-     */
-    iconKeys: (
-        | 'amazonwebservices'
-        | 'angular'
-        | 'csharp'
-        | 'css3'
-        | 'docker'
-        | 'git'
-        | 'githubactions'
-        | 'googlecloud'
-        | 'html5'
-        | 'javascript'
-        | 'microsoft'
-        | 'microsoftazure'
-        | 'mysql'
-        | 'nextdotjs'
-        | 'postgresql'
-        | 'prisma'
-        | 'pwa'
-        | 'react'
-        | 'redux'
-        | 'remix'
-        | 'sqlite'
-        | 'styledcomponents'
-        | 'tailwindcss'
-        | 'typescript'
-    )[];
-    /**
-     * List this on the skills page
-     */
-    showOnSkillsPage?: boolean | null;
-    order: number;
-    updatedAt: string;
-    createdAt: string;
+  id: number;
+  name: string;
+  /**
+   * Icons shown for this technology, in order
+   */
+  iconKeys: (
+    | 'amazonwebservices'
+    | 'angular'
+    | 'csharp'
+    | 'css3'
+    | 'docker'
+    | 'git'
+    | 'githubactions'
+    | 'googlecloud'
+    | 'html5'
+    | 'javascript'
+    | 'microsoft'
+    | 'microsoftazure'
+    | 'mysql'
+    | 'nextdotjs'
+    | 'postgresql'
+    | 'prisma'
+    | 'pwa'
+    | 'react'
+    | 'redux'
+    | 'remix'
+    | 'sqlite'
+    | 'styledcomponents'
+    | 'tailwindcss'
+    | 'typescript'
+  )[];
+  /**
+   * List this on the skills page
+   */
+  showOnSkillsPage?: boolean | null;
+  order: number;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experience".
  */
 export interface Experience {
-    id: number;
-    title: string;
-    company: string;
-    startDate: string;
-    /**
-     * Leave empty for a current role
-     */
-    endDate?: string | null;
-    updatedAt: string;
-    createdAt: string;
+  id: number;
+  title: string;
+  company: string;
+  startDate: string;
+  /**
+   * Leave empty for a current role
+   */
+  endDate?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "qualifications".
  */
 export interface Qualification {
-    id: number;
-    title: string;
-    institution: string;
-    grade: string;
-    order: number;
-    updatedAt: string;
-    createdAt: string;
+  id: number;
+  title: string;
+  institution: string;
+  grade: string;
+  order: number;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-    id: number;
-    email: string;
-    updatedAt: string;
-    createdAt: string;
-    collection: 'users';
+  id: number;
+  email: string;
+  updatedAt: string;
+  createdAt: string;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-    id: number;
-    key: string;
-    data:
-        | {
-              [k: string]: unknown;
-          }
-        | unknown[]
-        | string
-        | number
-        | boolean
-        | null;
+  id: number;
+  key: string;
+  data:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-    id: number;
-    document?:
-        | ({
-              relationTo: 'articles';
-              value: number | Article;
-          } | null)
-        | ({
-              relationTo: 'projects';
-              value: number | Project;
-          } | null)
-        | ({
-              relationTo: 'technologies';
-              value: number | Technology;
-          } | null)
-        | ({
-              relationTo: 'experience';
-              value: number | Experience;
-          } | null)
-        | ({
-              relationTo: 'qualifications';
-              value: number | Qualification;
-          } | null)
-        | ({
-              relationTo: 'media';
-              value: number | Media;
-          } | null)
-        | ({
-              relationTo: 'users';
-              value: number | User;
-          } | null);
-    globalSlug?: string | null;
-    user: {
+  id: number;
+  document?:
+    | ({
+        relationTo: 'articles';
+        value: number | Article;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'technologies';
+        value: number | Technology;
+      } | null)
+    | ({
+        relationTo: 'experience';
+        value: number | Experience;
+      } | null)
+    | ({
+        relationTo: 'qualifications';
+        value: number | Qualification;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
+      } | null)
+    | ({
         relationTo: 'users';
         value: number | User;
-    };
-    updatedAt: string;
-    createdAt: string;
+      } | null);
+  globalSlug?: string | null;
+  user: {
+    relationTo: 'users';
+    value: number | User;
+  };
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-    id: number;
-    user: {
-        relationTo: 'users';
-        value: number | User;
-    };
-    key?: string | null;
-    value?:
-        | {
-              [k: string]: unknown;
-          }
-        | unknown[]
-        | string
-        | number
-        | boolean
-        | null;
-    updatedAt: string;
-    createdAt: string;
+  id: number;
+  user: {
+    relationTo: 'users';
+    value: number | User;
+  };
+  key?: string | null;
+  value?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-    id: number;
-    name?: string | null;
-    batch?: number | null;
-    updatedAt: string;
-    createdAt: string;
+  id: number;
+  name?: string | null;
+  batch?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles_select".
  */
 export interface ArticlesSelect<T extends boolean = true> {
-    title?: T;
-    slug?: T;
-    description?: T;
-    publishedAt?: T;
-    lastUpdatedAt?: T;
-    tags?: T;
-    image?: T;
-    content?: T;
-    updatedAt?: T;
-    createdAt?: T;
+  title?: T;
+  slug?: T;
+  description?: T;
+  publishedAt?: T;
+  lastUpdatedAt?: T;
+  tags?: T;
+  image?: T;
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects_select".
  */
 export interface ProjectsSelect<T extends boolean = true> {
-    name?: T;
-    slug?: T;
-    codeUrl?: T;
-    demoUrl?: T;
-    images?:
-        | T
-        | {
-              image?: T;
-              altText?: T;
-              id?: T;
-          };
-    content?: T;
-    technologies?: T;
-    order?: T;
-    updatedAt?: T;
-    createdAt?: T;
+  name?: T;
+  slug?: T;
+  codeUrl?: T;
+  demoUrl?: T;
+  images?:
+    | T
+    | {
+        image?: T;
+        altText?: T;
+        id?: T;
+      };
+  content?: T;
+  technologies?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "technologies_select".
  */
 export interface TechnologiesSelect<T extends boolean = true> {
-    name?: T;
-    iconKeys?: T;
-    showOnSkillsPage?: T;
-    order?: T;
-    updatedAt?: T;
-    createdAt?: T;
+  name?: T;
+  iconKeys?: T;
+  showOnSkillsPage?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experience_select".
  */
 export interface ExperienceSelect<T extends boolean = true> {
-    title?: T;
-    company?: T;
-    startDate?: T;
-    endDate?: T;
-    updatedAt?: T;
-    createdAt?: T;
+  title?: T;
+  company?: T;
+  startDate?: T;
+  endDate?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "qualifications_select".
  */
 export interface QualificationsSelect<T extends boolean = true> {
-    title?: T;
-    institution?: T;
-    grade?: T;
-    order?: T;
-    updatedAt?: T;
-    createdAt?: T;
+  title?: T;
+  institution?: T;
+  grade?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
-    alt?: T;
-    _objectKey?: T;
-    updatedAt?: T;
-    createdAt?: T;
-    url?: T;
-    thumbnailURL?: T;
-    filename?: T;
-    mimeType?: T;
-    filesize?: T;
-    width?: T;
-    height?: T;
+  alt?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
-    email?: T;
-    updatedAt?: T;
-    createdAt?: T;
+  email?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
-    key?: T;
-    data?: T;
+  key?: T;
+  data?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents_select".
  */
 export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
-    document?: T;
-    globalSlug?: T;
-    user?: T;
-    updatedAt?: T;
-    createdAt?: T;
+  document?: T;
+  globalSlug?: T;
+  user?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences_select".
  */
 export interface PayloadPreferencesSelect<T extends boolean = true> {
-    user?: T;
-    key?: T;
-    value?: T;
-    updatedAt?: T;
-    createdAt?: T;
+  user?: T;
+  key?: T;
+  value?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations_select".
  */
 export interface PayloadMigrationsSelect<T extends boolean = true> {
-    name?: T;
-    batch?: T;
-    updatedAt?: T;
-    createdAt?: T;
+  name?: T;
+  batch?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
-    id: number;
-    /**
-     * Used for 'years of experience' on the site
-     */
-    startOfCareer: string;
-    updatedAt?: string | null;
-    createdAt?: string | null;
+  id: number;
+  /**
+   * Used for 'years of experience' on the site
+   */
+  startOfCareer: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
-    startOfCareer?: T;
-    updatedAt?: T;
-    createdAt?: T;
-    globalType?: T;
+  startOfCareer?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
-    data?: {
-        [k: string]: unknown;
-    };
-    width: 'full';
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "auth".
  */
 export interface Auth {
-    [k: string]: unknown;
+  [k: string]: unknown;
 }

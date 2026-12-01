@@ -1,46 +1,46 @@
 {
-    "$schema": "node_modules/wrangler/config-schema.json",
-    "name": "portfolio-cms",
-    "main": ".open-next/worker.js",
-    "compatibility_date": "2026-11-01",
-    "compatibility_flags": [
-        // Node.js APIs (Payload and Next.js need them)
-        "nodejs_compat",
-        // Only fetch public URLs
-        "global_fetch_strictly_public",
-    ],
-    "assets": {
-        "directory": ".open-next/assets",
-        "binding": "ASSETS",
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio-cms",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    // Node.js APIs (Payload and Next.js need them)
+    "nodejs_compat",
+    // Only fetch public URLs
+    "global_fetch_strictly_public",
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "workers_dev": false,
+  "routes": [{ "pattern": "cms.matt-winfield.com", "custom_domain": true }],
+  "d1_databases": [
+    {
+      "binding": "D1",
+      // Created by Pulumi (infra/src/database.ts); the name must match infra/src/config.ts
+      "database_name": "portfolio-cms",
+      // Placeholder. CI writes the real ID from the Pulumi output d1DatabaseId
+      // (infra/scripts/apply-outputs-to-wrangler.ts). Local dev uses local D1, so this is fine.
+      "database_id": "00000000-0000-0000-0000-000000000000",
     },
-    "workers_dev": false,
-    "routes": [{ "pattern": "cms.matt-winfield.com", "custom_domain": true }],
-    "d1_databases": [
-        {
-            "binding": "D1",
-            // Created by Pulumi (infra/src/database.ts); the name must match infra/src/config.ts
-            "database_name": "portfolio-cms",
-            // Placeholder. CI writes the real ID from the Pulumi output d1DatabaseId
-            // (infra/scripts/apply-outputs-to-wrangler.ts). Local dev uses local D1, so this is fine.
-            "database_id": "00000000-0000-0000-0000-000000000000",
-        },
-    ],
-    "r2_buckets": [
-        {
-            "binding": "R2",
-            // Created by Pulumi (infra/src/storage.ts); the name must match infra/src/config.ts
-            "bucket_name": "portfolio-cms-media",
-        },
-    ],
-    "vars": {
-        "PAYLOAD_PUBLIC_SERVER_URL": "https://cms.matt-winfield.com",
-        "SITE_ORIGIN": "https://www.matt-winfield.com",
-        // Both written by CI from Pulumi outputs; the Access auth strategy verifies JWTs against them
-        "CF_ACCESS_TEAM_DOMAIN": "",
-        "CF_ACCESS_AUD": "",
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      // Created by Pulumi (infra/src/storage.ts); the name must match infra/src/config.ts
+      "bucket_name": "portfolio-cms-media",
     },
-    "observability": { "enabled": true },
-    // Workers Paid only. Uncomment if the account is upgraded (docs/plans/payload-cms-d1.md §11).
-    // "limits": { "cpu_ms": 30000 },
-    // Secrets (PAYLOAD_SECRET) aren't here: CI uploads them from Pulumi outputs.
+  ],
+  "vars": {
+    "PAYLOAD_PUBLIC_SERVER_URL": "https://cms.matt-winfield.com",
+    "SITE_ORIGIN": "https://www.matt-winfield.com",
+    // Both written by CI from Pulumi outputs; the Access auth strategy verifies JWTs against them
+    "CF_ACCESS_TEAM_DOMAIN": "",
+    "CF_ACCESS_AUD": "",
+  },
+  "observability": { "enabled": true },
+  // Workers Paid only. Uncomment if the account is upgraded (docs/plans/payload-cms-d1.md §11).
+  // "limits": { "cpu_ms": 30000 },
+  // Secrets (PAYLOAD_SECRET) aren't here: CI uploads them from Pulumi outputs.
 }

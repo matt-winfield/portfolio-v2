@@ -2,8 +2,8 @@
 
 [Payload CMS](https://payloadcms.com/) for the portfolio site's content (articles, projects, technologies, experience, qualifications), running on Cloudflare Workers with D1 for data and R2 for media. Based on Payload's `with-cloudflare-d1` template, built with [OpenNext](https://opennext.js.org/cloudflare).
 
--   Admin: https://cms.matt-winfield.com/admin (behind Cloudflare Access, sign in with GitHub)
--   REST API: https://cms.matt-winfield.com/api/<collection> (public read; the site uses it)
+- Admin: https://cms.matt-winfield.com/admin (behind Cloudflare Access, sign in with GitHub)
+- REST API: https://cms.matt-winfield.com/api/<collection> (public read; the site uses it)
 
 The plan this implements is [`docs/plans/payload-cms-d1.md`](../docs/plans/payload-cms-d1.md).
 

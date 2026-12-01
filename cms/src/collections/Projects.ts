@@ -1,45 +1,45 @@
-import type { CollectionConfig } from 'payload';
+import type { CollectionConfig } from "payload";
 
-import { publicContent } from '../access';
-import { slugField } from '../fields/slug';
+import { publicContent } from "../access";
+import { slugField } from "../fields/slug";
 
 export const Projects: CollectionConfig = {
-    slug: 'projects',
-    admin: { useAsTitle: 'name', defaultColumns: ['name', 'slug', 'order'] },
-    defaultSort: 'order',
-    access: publicContent,
-    fields: [
-        { name: 'name', type: 'text', required: true },
-        slugField(),
-        { name: 'codeUrl', type: 'text', required: true, label: 'Code URL' },
-        { name: 'demoUrl', type: 'text', label: 'Demo URL' },
+  slug: "projects",
+  admin: { useAsTitle: "name", defaultColumns: ["name", "slug", "order"] },
+  defaultSort: "order",
+  access: publicContent,
+  fields: [
+    { name: "name", type: "text", required: true },
+    slugField(),
+    { name: "codeUrl", type: "text", required: true, label: "Code URL" },
+    { name: "demoUrl", type: "text", label: "Demo URL" },
+    {
+      name: "images",
+      type: "array",
+      fields: [
         {
-            name: 'images',
-            type: 'array',
-            fields: [
-                {
-                    name: 'image',
-                    type: 'upload',
-                    relationTo: 'media',
-                    required: true,
-                },
-                { name: 'altText', type: 'text', required: true },
-            ],
+          name: "image",
+          type: "upload",
+          relationTo: "media",
+          required: true,
         },
-        { name: 'content', type: 'richText', required: true },
-        {
-            name: 'technologies',
-            type: 'relationship',
-            relationTo: 'technologies',
-            hasMany: true,
-            admin: { description: 'Shown in this order' },
-        },
-        {
-            name: 'order',
-            type: 'number',
-            required: true,
-            defaultValue: 0,
-            index: true,
-        },
-    ],
+        { name: "altText", type: "text", required: true },
+      ],
+    },
+    { name: "content", type: "richText", required: true },
+    {
+      name: "technologies",
+      type: "relationship",
+      relationTo: "technologies",
+      hasMany: true,
+      admin: { description: "Shown in this order" },
+    },
+    {
+      name: "order",
+      type: "number",
+      required: true,
+      defaultValue: 0,
+      index: true,
+    },
+  ],
 };
