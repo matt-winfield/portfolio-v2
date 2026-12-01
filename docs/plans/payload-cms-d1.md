@@ -770,7 +770,6 @@ Manual touchpoints for the owner:
 
 ## 15. Open questions for the owner
 
-Decided: the hostname is `cms.matt-winfield.com`, and the shared deploy tokens cover **all zones** in the account.
+Decided: the hostname is `cms.matt-winfield.com`, the shared deploy tokens cover **all zones** in the account, and the §11 upgrade thresholds stand.
 
 1. Should the canary stage (§9.5 stage 2) be included, or go straight from preview to 100%?
-2. Are the §11 upgrade thresholds right?
