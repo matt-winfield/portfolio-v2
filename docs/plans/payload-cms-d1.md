@@ -1,7 +1,7 @@
 # Plan: Payload CMS on Cloudflare (Workers + D1 + R2), fully IaC, deployed from GitHub Actions
 
 **Status:** Proposed
-**Audience:** the local agent that runs this plan. It has the Cloudflare CLI, `gh` and `pulumi`, and is logged in to Pulumi org `matt-winfield-org`.
+**Audience:** the local agent that runs this plan. It has the Cloudflare CLI `cf` (generated from the full Cloudflare API, so it can mint tokens), `gh` and `pulumi`, and is logged in to Pulumi org `matt-winfield-org`.
 **Repos:** `matt-winfield/portfolio-v2` (this repo) and `matt-winfield/infrastructure` (shared infrastructure, private)
 
 > This repo is public. Keep account IDs, zone IDs, emails and anything else private out of it. Those values live in `infrastructure`, or are read at deploy time from Pulumi stack outputs.
@@ -160,7 +160,7 @@ The agent checks these first. Facts already confirmed from `infrastructure`: `ma
 | --------------------------------------------------------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pulumi logged in to `matt-winfield-org`                                                                               | agent                | `pulumi whoami -v`                                                                                                                                                                                                                                                    |
 | `gh` authenticated as the owner, with `repo` scope                                                                    | agent                | Used locally by `ci-credentials` to write GitHub environments and secrets                                                                                                                                                                                            |
-| A Cloudflare token that can **create API tokens** (`User → API Tokens: Edit`, plus `Account Settings: Read`)          | agent, or owner once | Wrangler's OAuth login can't create tokens. If the agent's Cloudflare CLI can, it mints this itself. Otherwise the owner creates it once from the dashboard's "Create Additional Tokens" template. It is stored only as an encrypted `ci-credentials` config secret |
+| A Cloudflare token that can **create API tokens** (`User → API Tokens: Edit`, plus `Account Settings: Read`)          | agent                | The agent mints this with the **Cloudflare CLI (`cf`)**, not wrangler. `cf` is generated from the whole Cloudflare API, so it can call the token-creation endpoint (`POST /user/tokens`); check `cf --help` for the exact command. Name the token `ci-credentials-token-minter` and give it a 1-year expiry. It is stored only as an encrypted `ci-credentials` config secret (`pulumi config set --secret cloudflare:apiToken`). The agent re-mints it the same way before it expires |
 | A **GitHub OAuth App** for Access: callback `https://matt-winfield.cloudflareaccess.com/cdn-cgi/access/callback`      | owner, once          | GitHub has no API for creating OAuth Apps. The client ID and secret go into `cloudflare-dns` stack config (§5.2)                                                                                                                                                      |
 | A **PostHog personal API key** with `feature_flag:read/write` and `project:read`, for the existing EU project         | owner, once          | PostHog has no API for minting personal keys. Stored as an encrypted `ci-credentials` config secret                                                                                                                                                                  |
 | The owner's GitHub account's verified primary email is in `internalUsers` (`infrastructure/cloudflare/src/access.ts`) | agent checks         | The Access policy matches on email, so GitHub login only works if that email is listed                                                                                                                                                                               |
@@ -180,7 +180,7 @@ There is **no** Workers Paid prerequisite.
 config:
   cloudflare:apiToken: { secure: ... }        # token minter (§4)
   github:owner: matt-winfield                  # GitHub provider token comes from env GITHUB_TOKEN=$(gh auth token)
-  ci-credentials:rotationDays: 90
+  ci-credentials:rotationDays: 60             # tokens expire 30 days after the rotation date (grace)
   ci-credentials:posthogPersonalApiKey: { secure: ... }
   ci-credentials:repos:
     - name: portfolio-v2
@@ -192,13 +192,15 @@ The account ID comes from `src/config.ts`, the same literal as `infrastructure/c
 
 #### 5.1.2 Resources, one module each
 
-- **`rotation.ts`:** `time.Rotating("ci-credentials-rotation", { rotationDays })` from `@pulumiverse/time`. Rotatable credentials use its `rotationRfc3339` as both their expiry and their replacement trigger.
+- **`rotation.ts`:** `time.Rotating("ci-credentials-rotation", { rotationDays: 60 })` from `@pulumiverse/time`, plus an exported `expiresOn`: the rotation timestamp **+ 30 days' grace**, computed with `apply`.
+  - **How rotation actually works:** `time.Rotating` doesn't do anything by itself. When a `pulumi up` runs *after* the rotation date, Pulumi replaces the rotation resource, and everything keyed on it (the tokens and the GitHub secrets holding them) is recreated in the same run. Rotation only happens when something runs `pulumi up`. §5.1.5 covers what does.
+  - **Why the grace period:** if the expiry were the rotation date itself, a late run would mean the tokens had already expired and CI was broken. With rotation at day 60 and expiry at day 90, a missed run leaves 30 days to notice (§10 adds an expiry warning to every deploy).
 - **`permission-groups.ts`:** look up permission group IDs by name with `cloudflare.getApiTokenPermissionGroupsListOutput`, and throw if a name is missing. UUIDs are never hard-coded.
 - **`cloudflare-tokens.ts`:**
   - `cloudflare.ApiToken("cf-token-ci-deploy")` is the shared deploy token. Policies:
     - On the account: Workers Scripts Write, D1 Write, Workers R2 Storage Write, Account Settings Read, Account Analytics Read (for the CPU check in §11), Workers Tail Read, Access: Apps and Policies Write.
     - On all zones in the account: Zone Read, DNS Write, Workers Routes Write.
-    - `expiresOn` comes from the rotation clock. Use `replaceOnChanges: ["expiresOn"]` and `deleteBeforeReplace: false`, so a new token exists before the old one is deleted.
+    - `expiresOn` comes from `rotation.ts` (rotation date + 30 days). Use `replaceOnChanges: ["expiresOn"]` and `deleteBeforeReplace: false`, so a new token exists before the old one is deleted.
   - `cloudflare.ApiToken("cf-token-ci-readonly")` has the same scopes at Read level, for `pulumi preview` on PRs.
 - **`pulumi-token.ts`:** `pulumiservice.OrgAccessToken("pulumi-token-ci")` for `matt-winfield-org` if the org's plan offers org tokens; otherwise `pulumiservice.AccessToken`. It's replaced on the rotation clock.
   - *Upgrade path:* Pulumi OIDC trust for `token.actions.githubusercontent.com`, used from workflows through `pulumi/auth-actions`. Then no Pulumi secret is stored in GitHub at all.
@@ -224,14 +226,14 @@ The agent verifies field names against the pinned provider versions.
 
 ```ts
 // src/cloudflare-tokens.ts
-export function createCloudflareTokens(rotation: time.Rotating) {
+export function createCloudflareTokens(expiresOn: pulumi.Output<string>) {   // rotation date + 30 days (rotation.ts)
   const account = `com.cloudflare.api.account.${accountId}`;
   const allZones = JSON.stringify({ "com.cloudflare.api.account.zone.*": "*" });
 
   const token = (name: string, accountGroups: string[], zoneGroups: string[]) =>
     new cloudflare.ApiToken(name, {
       name: `${name} (Pulumi: infrastructure/ci-credentials)`,
-      expiresOn: rotation.rotationRfc3339,
+      expiresOn,
       policies: [
         { effect: "allow", permissionGroups: accountGroups.map(permissionGroup), resources: { [account]: "*" } },
         { effect: "allow", permissionGroups: zoneGroups.map(permissionGroup), resources: { [account]: allZones } },
@@ -253,10 +255,24 @@ export function createCloudflareTokens(rotation: time.Rotating) {
 
 #### 5.1.5 Where it runs
 
-`infrastructure/cloudflare` is applied by CI on merge. `ci-credentials` is the exception: **the agent applies it locally after the PR merges** (`pnpm up`). Its inputs are the root credentials (the token minter and the owner's `gh` token). Storing those in GitHub would let any workflow mint tokens.
+`infrastructure/cloudflare` is applied by CI on merge. `ci-credentials` is different, because its inputs are root credentials: the token minter can create a token with any permission, and the GitHub credential can write secrets into any listed repo. Where those live decides whether rotation is automatic.
 
-- CI runs `pnpm check` on PRs that touch `ci-credentials/`, with no Pulumi preview, because a preview would need the same root credentials.
-- To **rotate**, the agent runs `pnpm up` before `rotationDays` elapses (it keeps a reminder). The new tokens are written into GitHub in the same run.
+**Option A: agent-run (current default, not fully automatic)**
+
+- **The agent applies `pnpm up` locally** after the PR merges, and again whenever rotation is due. The root credentials stay on the owner's machine: the minter in encrypted stack config, the GitHub token from `gh auth token`.
+- Rotation happens when the agent runs it. The agent schedules a local job (e.g. a monthly cron or launchd entry that runs `pnpm up --yes` in `ci-credentials/`). That only works while the machine is on and logged in, but a run any time in the 30-day grace window is enough, and §10's expiry warning catches a missed one.
+- CI runs only `pnpm check` on PRs that touch `ci-credentials/`, since a preview would need the root credentials.
+
+**Option B: scheduled GitHub Actions (fully automatic)**
+
+- `infrastructure/.github/workflows/ci-credentials.yml` also runs `pulumi up` on a schedule (monthly cron) and on `workflow_dispatch`, in a `ci-credentials` environment limited to `master`.
+- That environment holds the root credentials:
+  - the token minter, as `CLOUDFLARE_API_TOKEN`;
+  - a GitHub credential that can write environments, secrets and variables on the listed repos. Prefer a **GitHub App** owned by the owner and installed only on those repos: its key doesn't expire, unlike a fine-grained PAT, and the GitHub provider supports `appAuth`. The App is created once by hand; GitHub has no API for that.
+- The trade-off is that the most powerful credential in the setup lives in GitHub. Anyone who can push to `infrastructure`'s `master` branch, or approve that environment, can mint Cloudflare tokens.
+- The minter itself still expires yearly, so the agent re-mints it with `cf` and updates the environment secret (`gh secret set --env ci-credentials`). That's one manual step a year instead of every 60 days.
+
+**Either way:** rotation recreates the tokens and rewrites the GitHub secrets in the same run, creating new tokens before the old ones are deleted, so CI never sees a gap.
 - Optional follow-up: adopt `infrastructure`'s own `CLOUDFLARE_API_TOKEN` (`infrastructure-ci-pulumi-cloudflare`) and `PULUMI_ACCESS_TOKEN` into `ci-credentials`, using the repo's `importOption` pattern. Then every CI credential is managed in one place. Update `cloudflare/README.md`'s "What isn't managed here" (account API tokens) accordingly.
 
 ### 5.2 `cloudflare/` (project `cloudflare-dns`): GitHub login method and outputs
@@ -660,6 +676,14 @@ jobs:
         with: { node-version: 24 }
       - uses: pulumi/actions@<sha>          # installs the CLI only
       - run: pnpm --dir infra install --frozen-lockfile && pnpm --dir cms install --frozen-lockfile
+      - name: Warn if the CI Cloudflare token is close to expiry
+        run: |
+          exp=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | jq -r '.result.expires_on // empty')
+          if [ -n "$exp" ]; then
+            days=$(( ( $(date -d "$exp" +%s) - $(date +%s) ) / 86400 ))
+            echo "CI Cloudflare token expires in $days days ($exp)" >> "$GITHUB_STEP_SUMMARY"
+            [ "$days" -lt 21 ] && echo "::warning::CI Cloudflare token expires in $days days. Run ci-credentials (infrastructure repo) to rotate it."
+          fi
       - name: Write Pulumi outputs into wrangler.jsonc
         run: pulumi stack output --json -s "$STACK" --cwd infra | pnpm --dir infra apply-outputs ../cms/wrangler.jsonc
       - name: Record D1 Time Travel bookmark
@@ -728,7 +752,7 @@ Workers Free gives **10 ms CPU per request** and 100k requests/day. A request ov
 
 | #  | Step                                                                                                                                                                    | Where          | Exit criteria                                                                                                           |
 | -- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 0  | Prerequisites (§4). Ask the owner for the GitHub OAuth App, the PostHog key and (if needed) the token minter                                                            | local          | All present                                                                                                             |
+| 0  | Prerequisites (§4). Mint the token minter with `cf`. Ask the owner for the GitHub OAuth App and the PostHog key                                                            | local          | All present                                                                                                             |
 | 1  | `infrastructure` PR: the `ci-credentials` project (§5.1) and the `cloudflare-dns` IdP and outputs (§5.2). Set the new config secrets with `pulumi config set --secret` | infrastructure | `pnpm check` green, and the `cloudflare` preview shows only the new IdP and outputs                                     |
 | 2  | After the owner merges: CI applies `cloudflare-dns`, and the agent runs `pnpm up` in `ci-credentials`                                                                   | local + CI     | §5 "Done when"                                                                                                          |
 | 3  | Branch in `portfolio-v2`. Scaffold `cms/` (§7.1 gotchas), add collections, the Access strategy and `migrate:create`                                                     | local          | `pnpm --dir cms dev` works with local D1, and autoLogin reaches the admin                                               |
@@ -745,7 +769,7 @@ Workers Free gives **10 ms CPU per request** and 100k requests/day. A request ov
 
 Manual touchpoints for the owner:
 
-- Create the GitHub OAuth App, the PostHog key, and possibly the token minter.
+- Create the GitHub OAuth App and the PostHog key (plus the GitHub App, if Option B in §5.1.5 is chosen).
 - Merge two PRs.
 - Ramp the flag in PostHog.
 - Upgrade the Workers plan, only if §11 says to.
@@ -758,7 +782,7 @@ Manual touchpoints for the owner:
 - **CMS outage or CPU errors:** the site serves its cache, then the static content while the flag exists. After cleanup, cached content only. See §14 for hardening.
 - **PostHog down:** flags fail closed.
 - **Admin lockout:** the Access policy has a one-time-PIN fallback. The IdPs are `protect`ed in `cloudflare-dns`.
-- **Credential rotation:** the agent runs `pnpm up` in `infrastructure/ci-credentials`. New tokens are created before the old ones are deleted.
+- **Credential rotation:** handled by a `pnpm up` in `infrastructure/ci-credentials` once the 60-day rotation date has passed, run either by the agent's local schedule (Option A) or the scheduled workflow (Option B, §5.1.5). Tokens stay valid for 30 more days, and deploys warn from 21 days before expiry. New tokens are created before the old ones are deleted.
 - **Destroying:** D1 and R2 are `protect`ed.
 
 ## 14. Out of scope / future
@@ -771,7 +795,8 @@ Manual touchpoints for the owner:
 
 ## 15. Open questions for the owner
 
-1. Is `cms.matt-winfield.com` the hostname you want?
+Decided: the hostname is `cms.matt-winfield.com`, and the shared deploy tokens cover **all zones** in the account.
+
+1. Rotation runner: Option A (agent-run on a local schedule, root credentials never leave your machine) or Option B (scheduled GitHub Actions, fully automatic, root credentials in a protected GitHub environment)? See §5.1.5.
 2. Should the canary stage (§9.5 stage 2) be included, or go straight from preview to 100%?
-3. Should the shared deploy token cover all zones in the account (reusable, as planned) or only `matt-winfield.com`?
-4. Are the §11 upgrade thresholds right?
+3. Are the §11 upgrade thresholds right?
