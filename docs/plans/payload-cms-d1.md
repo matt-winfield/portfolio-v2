@@ -182,9 +182,14 @@ config:
   ci-credentials:posthogPersonalApiKey: { secure: ... }
   ci-credentials:repos:
     - name: portfolio-v2
-      environments: [production, preview]      # production: deploy token. preview: read-only token
+      secretScope: environments                # production: deploy token. preview: read-only token
       credentials: [cloudflare, pulumi, posthog]
+    - name: infrastructure                     # existing IaC repo. Its workflow reads repository-level secrets
+      secretScope: repository
+      credentials: [pulumi]                    # its Cloudflare token stays as it is for now (see §5.1.6)
 ```
+
+Every repo that runs Pulumi in CI goes in this list with at least `pulumi`. Adding a future IaC repo means adding one entry and running `pnpm up`.
 
 The account ID comes from `src/config.ts`, the same literal as `infrastructure/cloudflare/src/config.ts`. It's fine in that private repo.
 
@@ -201,19 +206,23 @@ The account ID comes from `src/config.ts`, the same literal as `infrastructure/c
     - On all zones in the account: Zone Read, DNS Write, Workers Routes Write.
     - No `expiresOn`. Set `deleteBeforeReplace: false`, so a replacement (e.g. after a scope change or a manual revoke) creates the new token before the old one is deleted.
   - `cloudflare.ApiToken("cf-token-ci-readonly")` has the same scopes at Read level, for `pulumi preview` on PRs.
-- **`pulumi-token.ts`:** `pulumiservice.OrgAccessToken("pulumi-token-ci")` for `matt-winfield-org` if the org's plan offers org tokens; otherwise `pulumiservice.AccessToken`. No expiry.
+- **`pulumi-token.ts`:** **one** shared CI token for every IaC repo, with no expiry.
+  - Prefer `pulumiservice.OrgAccessToken("pulumi-token-ci", { organizationName: "matt-winfield-org", name: "ci (all IaC repos, Pulumi: infrastructure/ci-credentials)" })`. An org token can only reach `matt-winfield-org` stacks and isn't tied to the owner's personal account.
+  - If the org's Pulumi plan doesn't offer org tokens, fall back to `pulumiservice.AccessToken`. That's a personal token, which can reach everything the owner can.
   - *Upgrade path:* Pulumi OIDC trust for `token.actions.githubusercontent.com`, used from workflows through `pulumi/auth-actions`. Then no Pulumi secret is stored in GitHub at all.
 - **`posthog.ts`:** passes `ci-credentials:posthogPersonalApiKey` through. The owner creates the key with no expiry.
-- **`github.ts`:** for each entry in `repos`:
-  - `github.RepositoryEnvironment("<repo>-production")` limited to protected branches (`deploymentBranchPolicy: { protectedBranches: true, customBranchPolicies: false }`).
-  - `github.RepositoryEnvironment("<repo>-preview")` with no branch restriction. Fork PRs still get no secrets, which is GitHub's default.
-  - `github.ActionsEnvironmentSecret` (one secret per environment):
-    - `CLOUDFLARE_API_TOKEN`: the deploy token in production, the read-only token in preview.
-    - `PULUMI_ACCESS_TOKEN`.
-    - `POSTHOG_PERSONAL_API_KEY`.
-  - `github.ActionsEnvironmentVariable`: `CLOUDFLARE_ACCOUNT_ID`, `PULUMI_ORG=matt-winfield-org`, `POSTHOG_HOST=https://eu.posthog.com`.
+- **`github.ts`:** for each entry in `repos`, writing only the credentials that entry lists:
+  - `secretScope: repository`: `github.ActionsSecret` / `github.ActionsVariable` at repository level. Use this for repos whose workflows read `secrets.X` with no `environment:`, like `infrastructure`.
+  - `secretScope: environments`:
+    - `github.RepositoryEnvironment("<repo>-production")` limited to protected branches (`deploymentBranchPolicy: { protectedBranches: true, customBranchPolicies: false }`).
+    - `github.RepositoryEnvironment("<repo>-preview")` with no branch restriction. Fork PRs still get no secrets, which is GitHub's default.
+    - `github.ActionsEnvironmentSecret` (one secret per environment):
+      - `CLOUDFLARE_API_TOKEN`: the deploy token in production, the read-only token in preview.
+      - `PULUMI_ACCESS_TOKEN`.
+      - `POSTHOG_PERSONAL_API_KEY`.
+    - `github.ActionsEnvironmentVariable`: `CLOUDFLARE_ACCOUNT_ID`, `PULUMI_ORG=matt-winfield-org`, `POSTHOG_HOST=https://eu.posthog.com`.
 
-Personal GitHub accounts have no account-level Actions secrets; only organisations do. Fanning out to each listed repo's environments gives the same result. If the repos ever move into a GitHub org, swap these resources for `github.ActionsOrganizationSecret` with `selectedRepositoryIds`.
+Personal GitHub accounts have no account-level Actions secrets; only organisations do. Fanning the same credentials out to each listed repo gives the same result. If the repos ever move into a GitHub org, swap these resources for `github.ActionsOrganizationSecret` with `selectedRepositoryIds`.
 
 #### 5.1.3 Outputs
 
@@ -257,6 +266,17 @@ export function createCloudflareTokens() {   // no expiry, see above
 
 - CI runs only `pnpm check` on PRs that touch `ci-credentials/`, since a preview would need the root credentials.
 - With no expiry, it only needs applying when something changes: adding a repo, changing scopes, or revoking a token. There's nothing to schedule.
+
+#### 5.1.6 Migrating `infrastructure`'s existing Pulumi token
+
+Today `infrastructure` has a hand-made `PULUMI_ACCESS_TOKEN` **repository secret** (see `cloudflare/README.md`). GitHub secrets can't be read back, so it isn't copied; the shared token replaces it.
+
+1. The first `pnpm up` writes the shared token into `infrastructure`'s `PULUMI_ACCESS_TOKEN` repository secret, overwriting the hand-made value. GitHub's API replaces an existing secret of the same name.
+2. Check that the Cloudflare workflow still works: `gh workflow run cloudflare.yml --repo matt-winfield/infrastructure`, then `gh run watch`. The preview and `up` should show no changes.
+3. The owner deletes the old token in Pulumi Cloud (Settings → Access tokens). It's the one not named `ci (all IaC repos, …)`, and its "last used" date stops changing after step 1.
+4. Update `cloudflare/README.md`'s Credentials table: `PULUMI_ACCESS_TOKEN` is now managed by `ci-credentials`.
+
+Optional later: do the same for `infrastructure`'s `CLOUDFLARE_API_TOKEN` (`infrastructure-ci-pulumi-cloudflare`). Add a third Cloudflare token in `cloudflare-tokens.ts` with exactly the scopes listed in that README, add `cloudflare` to the repo's `credentials`, and delete the old token in the Cloudflare dashboard. Then every CI credential in every repo comes from `ci-credentials`.
 
 ### 5.2 `cloudflare/` (project `cloudflare-dns`): GitHub login method and outputs
 
