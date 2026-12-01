@@ -53,16 +53,16 @@ GitHub ── OAuth ──► Cloudflare Access (matt-winfield.cloudflareaccess.
 
 ### Who owns what
 
-| Concern                                                                                                                                         | Where                                                                                                 | Why                                                                                                                                  |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Worker script, compatibility date and flags, static assets, D1 and R2 **bindings**, custom domain, non-secret `vars`, observability            | `portfolio-v2/cms/wrangler.jsonc`                                                                     | wrangler can express all of these                                                                                                    |
-| D1 database and R2 bucket                                                                                                                       | `portfolio-v2/infra` (Pulumi)                                                                         | Stateful resources need `protect`. The D1 id must exist before `payload migrate` and `wrangler deploy` run                           |
-| `PAYLOAD_SECRET`                                                                                                                                | `portfolio-v2/infra`: generated with `random`, pushed with `wrangler secret bulk` from stack outputs  | wrangler.jsonc can't hold secrets                                                                                                    |
-| Access application for `cms.matt-winfield.com/admin`                                                                                            | `portfolio-v2/infra`                                                                                  | Specific to this repo. Reuses the shared login methods and policy through a `StackReference`                                         |
-| PostHog flag `cms-content`                                                                                                                      | `portfolio-v2/infra`                                                                                  | Specific to this repo. Rollout is changed in the PostHog UI (§9.4)                                                                   |
-| GitHub login method (Access IdP) for the account                                                                                                | `infrastructure/cloudflare` (existing project `cloudflare-dns`)                                       | Account-wide, sits next to the existing one-time-PIN IdP, group and policy in `src/access.ts`                                        |
-| Zone, DNS, zone settings                                                                                                                        | `infrastructure/cloudflare` (unchanged)                                                               | Already managed there. The Worker's custom domain record is owned by wrangler, which matches that README's "What isn't managed here" |
-| CI credentials (Cloudflare API tokens, Pulumi token, PostHog key) and the GitHub environments, secrets and variables they go into, for every repo | `infrastructure/ci-credentials` (**new** Pulumi project)                                              | Shared across repos and managed in one place                                                                                         |
+| Concern                                                                                                                                           | Where                                                                                                | Why                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Worker script, compatibility date and flags, static assets, D1 and R2 **bindings**, custom domain, non-secret `vars`, observability               | `portfolio-v2/cms/wrangler.jsonc`                                                                    | wrangler can express all of these                                                                                                    |
+| D1 database and R2 bucket                                                                                                                         | `portfolio-v2/infra` (Pulumi)                                                                        | Stateful resources need `protect`. The D1 id must exist before `payload migrate` and `wrangler deploy` run                           |
+| `PAYLOAD_SECRET`                                                                                                                                  | `portfolio-v2/infra`: generated with `random`, pushed with `wrangler secret bulk` from stack outputs | wrangler.jsonc can't hold secrets                                                                                                    |
+| Access application for `cms.matt-winfield.com/admin`                                                                                              | `portfolio-v2/infra`                                                                                 | Specific to this repo. Reuses the shared login methods and policy through a `StackReference`                                         |
+| PostHog flag `cms-content`                                                                                                                        | `portfolio-v2/infra`                                                                                 | Specific to this repo. Rollout is changed in the PostHog UI (§9.4)                                                                   |
+| GitHub login method (Access IdP) for the account                                                                                                  | `infrastructure/cloudflare` (existing project `cloudflare-dns`)                                      | Account-wide, sits next to the existing one-time-PIN IdP, group and policy in `src/access.ts`                                        |
+| Zone, DNS, zone settings                                                                                                                          | `infrastructure/cloudflare` (unchanged)                                                              | Already managed there. The Worker's custom domain record is owned by wrangler, which matches that README's "What isn't managed here" |
+| CI credentials (Cloudflare API tokens, Pulumi token, PostHog key) and the GitHub environments, secrets and variables they go into, for every repo | `infrastructure/ci-credentials` (**new** Pulumi project)                                             | Shared across repos and managed in one place                                                                                         |
 
 ## 3. Repository layouts
 
@@ -155,15 +155,15 @@ Other decisions:
 
 The agent checks these first. Facts already confirmed from `infrastructure`: `matt-winfield.com` is a Cloudflare zone, and Access is already set up with team domain `matt-winfield.cloudflareaccess.com`, a one-time-PIN IdP, the "Internal Access" group and the "Allow internal users" policy.
 
-| Check                                                                                                                 | Who                  | Notes                                                                                                                                                                                                                                                                 |
-| --------------------------------------------------------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pulumi logged in to `matt-winfield-org`                                                                               | agent                | `pulumi whoami -v`                                                                                                                                                                                                                                                    |
-| `gh` authenticated as the owner, with `repo` scope                                                                    | agent                | Used locally by `ci-credentials` to write GitHub environments and secrets                                                                                                                                                                                            |
-| A Cloudflare token that can **create API tokens** (`User → API Tokens: Edit`, plus `Account Settings: Read`)          | agent                | The agent mints this with the **Cloudflare CLI (`cf`)**, not wrangler. `cf` is generated from the whole Cloudflare API, so it can call the token-creation endpoint (`POST /user/tokens`); check `cf --help` for the exact command. Name the token `ci-credentials-token-minter`, with **no expiry**. It is stored only as an encrypted `ci-credentials` config secret (`pulumi config set --secret cloudflare:apiToken`) |
-| A **GitHub OAuth App** for Access: callback `https://matt-winfield.cloudflareaccess.com/cdn-cgi/access/callback`      | owner, once          | GitHub has no API for creating OAuth Apps. The client ID and secret go into `cloudflare-dns` stack config (§5.2)                                                                                                                                                      |
-| A **PostHog personal API key** with `feature_flag:read/write` and `project:read`, for the existing EU project         | owner, once          | PostHog has no API for minting personal keys. Stored as an encrypted `ci-credentials` config secret                                                                                                                                                                  |
-| The owner's GitHub account's verified primary email is in `internalUsers` (`infrastructure/cloudflare/src/access.ts`) | agent checks         | The Access policy matches on email, so GitHub login only works if that email is listed                                                                                                                                                                               |
-| Node 24 and pnpm locally                                                                                              | agent                | Same versions as the `infrastructure` workflow                                                                                                                                                                                                                        |
+| Check                                                                                                                 | Who          | Notes                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pulumi logged in to `matt-winfield-org`                                                                               | agent        | `pulumi whoami -v`                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `gh` authenticated as the owner, with `repo` scope                                                                    | agent        | Used locally by `ci-credentials` to write GitHub environments and secrets                                                                                                                                                                                                                                                                                                                                                |
+| A Cloudflare token that can **create API tokens** (`User → API Tokens: Edit`, plus `Account Settings: Read`)          | agent        | The agent mints this with the **Cloudflare CLI (`cf`)**, not wrangler. `cf` is generated from the whole Cloudflare API, so it can call the token-creation endpoint (`POST /user/tokens`); check `cf --help` for the exact command. Name the token `ci-credentials-token-minter`, with **no expiry**. It is stored only as an encrypted `ci-credentials` config secret (`pulumi config set --secret cloudflare:apiToken`) |
+| A **GitHub OAuth App** for Access: callback `https://matt-winfield.cloudflareaccess.com/cdn-cgi/access/callback`      | owner, once  | GitHub has no API for creating OAuth Apps. The client ID and secret go into `cloudflare-dns` stack config (§5.2)                                                                                                                                                                                                                                                                                                         |
+| A **PostHog personal API key** with `feature_flag:read/write` and `project:read`, for the existing EU project         | owner, once  | PostHog has no API for minting personal keys. Stored as an encrypted `ci-credentials` config secret                                                                                                                                                                                                                                                                                                                      |
+| The owner's GitHub account's verified primary email is in `internalUsers` (`infrastructure/cloudflare/src/access.ts`) | agent checks | The Access policy matches on email, so GitHub login only works if that email is listed                                                                                                                                                                                                                                                                                                                                   |
+| Node 24 and pnpm locally                                                                                              | agent        | Same versions as the `infrastructure` workflow                                                                                                                                                                                                                                                                                                                                                                           |
 
 There is **no** Workers Paid prerequisite.
 
@@ -177,16 +177,16 @@ There is **no** Workers Paid prerequisite.
 
 ```yaml
 config:
-  cloudflare:apiToken: { secure: ... }        # token minter (§4)
-  github:owner: matt-winfield                  # GitHub provider token comes from env GITHUB_TOKEN=$(gh auth token)
+  cloudflare:apiToken: { secure: ... } # token minter (§4)
+  github:owner: matt-winfield # GitHub provider token comes from env GITHUB_TOKEN=$(gh auth token)
   ci-credentials:posthogPersonalApiKey: { secure: ... }
   ci-credentials:repos:
     - name: portfolio-v2
-      secretScope: environments                # production: deploy token. preview: read-only token
+      secretScope: environments # production: deploy token. preview: read-only token
       credentials: [cloudflare, pulumi, posthog]
-    - name: infrastructure                     # existing IaC repo. Its workflow reads repository-level secrets
+    - name: infrastructure # existing IaC repo. Its workflow reads repository-level secrets
       secretScope: repository
-      credentials: [pulumi]                    # its Cloudflare token stays as it is for now (see §5.1.6)
+      credentials: [pulumi] # its Cloudflare token stays as it is for now (see §5.1.6)
 ```
 
 Every repo that runs Pulumi in CI goes in this list with at least `pulumi`. Adding a future IaC repo means adding one entry and running `pnpm up`.
@@ -209,7 +209,7 @@ The account ID comes from `src/config.ts`, the same literal as `infrastructure/c
 - **`pulumi-token.ts`:** **one** shared CI token for every IaC repo, with no expiry.
   - Prefer `pulumiservice.OrgAccessToken("pulumi-token-ci", { organizationName: "matt-winfield-org", name: "ci (all IaC repos, Pulumi: infrastructure/ci-credentials)" })`. An org token can only reach `matt-winfield-org` stacks and isn't tied to the owner's personal account.
   - If the org's Pulumi plan doesn't offer org tokens, fall back to `pulumiservice.AccessToken`. That's a personal token, which can reach everything the owner can.
-  - *Upgrade path:* Pulumi OIDC trust for `token.actions.githubusercontent.com`, used from workflows through `pulumi/auth-actions`. Then no Pulumi secret is stored in GitHub at all.
+  - _Upgrade path:_ Pulumi OIDC trust for `token.actions.githubusercontent.com`, used from workflows through `pulumi/auth-actions`. Then no Pulumi secret is stored in GitHub at all.
 - **`posthog.ts`:** passes `ci-credentials:posthogPersonalApiKey` through. The owner creates the key with no expiry.
 - **`github.ts`:** for each entry in `repos`, writing only the credentials that entry lists:
   - `secretScope: repository`: `github.ActionsSecret` / `github.ActionsVariable` at repository level. Use this for repos whose workflows read `secrets.X` with no `environment:`, like `infrastructure`.
@@ -234,28 +234,57 @@ The agent verifies field names against the pinned provider versions.
 
 ```ts
 // src/cloudflare-tokens.ts
-export function createCloudflareTokens() {   // no expiry, see above
+export function createCloudflareTokens() {
+  // no expiry, see above
   const account = `com.cloudflare.api.account.${accountId}`;
   const allZones = JSON.stringify({ "com.cloudflare.api.account.zone.*": "*" });
 
   const token = (name: string, accountGroups: string[], zoneGroups: string[]) =>
-    new cloudflare.ApiToken(name, {
-      name: `${name} (Pulumi: infrastructure/ci-credentials)`,
-      policies: [
-        { effect: "allow", permissionGroups: accountGroups.map(permissionGroup), resources: { [account]: "*" } },
-        { effect: "allow", permissionGroups: zoneGroups.map(permissionGroup), resources: { [account]: allZones } },
-      ],
-    }, { deleteBeforeReplace: false });
+    new cloudflare.ApiToken(
+      name,
+      {
+        name: `${name} (Pulumi: infrastructure/ci-credentials)`,
+        policies: [
+          {
+            effect: "allow",
+            permissionGroups: accountGroups.map(permissionGroup),
+            resources: { [account]: "*" },
+          },
+          {
+            effect: "allow",
+            permissionGroups: zoneGroups.map(permissionGroup),
+            resources: { [account]: allZones },
+          },
+        ],
+      },
+      { deleteBeforeReplace: false },
+    );
 
   return {
-    deploy: token("cf-token-ci-deploy",
-      ["Workers Scripts Write", "D1 Write", "Workers R2 Storage Write", "Account Settings Read",
-       "Account Analytics Read", "Workers Tail Read", "Access: Apps and Policies Write"],
-      ["Zone Read", "DNS Write", "Workers Routes Write"]),
-    readonly: token("cf-token-ci-readonly",
-      ["Workers Scripts Read", "D1 Read", "Workers R2 Storage Read", "Account Settings Read",
-       "Access: Apps and Policies Read"],
-      ["Zone Read", "DNS Read", "Workers Routes Read"]),
+    deploy: token(
+      "cf-token-ci-deploy",
+      [
+        "Workers Scripts Write",
+        "D1 Write",
+        "Workers R2 Storage Write",
+        "Account Settings Read",
+        "Account Analytics Read",
+        "Workers Tail Read",
+        "Access: Apps and Policies Write",
+      ],
+      ["Zone Read", "DNS Write", "Workers Routes Write"],
+    ),
+    readonly: token(
+      "cf-token-ci-readonly",
+      [
+        "Workers Scripts Read",
+        "D1 Read",
+        "Workers R2 Storage Read",
+        "Account Settings Read",
+        "Access: Apps and Policies Read",
+      ],
+      ["Zone Read", "DNS Read", "Workers Routes Read"],
+    ),
   };
 }
 ```
@@ -284,7 +313,7 @@ In `src/access.ts`:
 
 - Add `createGithubIdentityProvider()`: `cloudflare.ZeroTrustAccessIdentityProvider("access-idp-github", { accountId, type: "github", name: "GitHub", config: { clientId, clientSecret } })` with `protect: true`.
   - `clientId` and `clientSecret` come from new stack config: `cloudflare-dns:githubOauthClientId` (plain) and `cloudflare-dns:githubOauthClientSecret` (secure).
-  - That README's rule is that no *API* credentials go in stack config. An IdP client secret is resource configuration, encrypted in state, and fine there. Document the distinction in that README.
+  - That README's rule is that no _API_ credentials go in stack config. An IdP client secret is resource configuration, encrypted in state, and fine there. Document the distinction in that README.
 - Return the IdPs and the "Allow internal users" policy from `createAccess()`.
 
 In `index.ts`, export the values consumers need:
@@ -312,7 +341,7 @@ Update `cloudflare/README.md`: add the GitHub IdP to "Managed here", and list th
 config:
   portfolio:cmsHostname: cms.matt-winfield.com
   portfolio:siteOrigin: https://www.matt-winfield.com
-  portfolio:posthogProjectId: "<numeric project id>"    # not secret, but can also come from env if preferred
+  portfolio:posthogProjectId: "<numeric project id>" # not secret, but can also come from env if preferred
 ```
 
 - `package.json`: `@pulumi/pulumi`, `@pulumi/cloudflare`, `@pulumi/random`, and the local PostHog SDK. Scripts: `check`, `preview` (`pulumi preview --stack prod`), `up`, and `apply-outputs` (runs `scripts/apply-outputs-to-wrangler.ts` with `tsx`).
@@ -320,15 +349,15 @@ config:
 
 ### 6.2 Modules
 
-| Module             | Creates                                                                                                                                                                                                                                                                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config.ts`        | Reads stack config. Exports `names = { worker: "portfolio-cms", d1: "portfolio-cms", r2: "portfolio-cms-media" }`. Those names must match `cms/wrangler.jsonc`, and the apply script asserts that they do                                                                                                                                    |
-| `shared.ts`        | `new pulumi.StackReference("matt-winfield-org/cloudflare-dns/prod")`. Exports typed accessors for `accountId`, `access.teamDomain`, `access.identityProviderIds` and `access.policyIds`. Add `accountId` to that stack's outputs too, so this public repo never holds it                                                                    |
-| `database.ts`      | `cloudflare.D1Database("d1-portfolio-cms", { name: names.d1 })`, `protect: true`. D1 Time Travel gives 30-day point-in-time restore                                                                                                                                                                                                           |
-| `storage.ts`       | `cloudflare.R2Bucket("r2-portfolio-cms-media", { name: names.r2, location: "weur" })`, `protect: true`                                                                                                                                                                                                                                       |
-| `secrets.ts`       | `random.RandomPassword("payload-secret", { length: 48, special: false })`                                                                                                                                                                                                                                                                    |
+| Module             | Creates                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.ts`        | Reads stack config. Exports `names = { worker: "portfolio-cms", d1: "portfolio-cms", r2: "portfolio-cms-media" }`. Those names must match `cms/wrangler.jsonc`, and the apply script asserts that they do                                                                                                                                                                                                                             |
+| `shared.ts`        | `new pulumi.StackReference("matt-winfield-org/cloudflare-dns/prod")`. Exports typed accessors for `accountId`, `access.teamDomain`, `access.identityProviderIds` and `access.policyIds`. Add `accountId` to that stack's outputs too, so this public repo never holds it                                                                                                                                                              |
+| `database.ts`      | `cloudflare.D1Database("d1-portfolio-cms", { name: names.d1 })`, `protect: true`. D1 Time Travel gives 30-day point-in-time restore                                                                                                                                                                                                                                                                                                   |
+| `storage.ts`       | `cloudflare.R2Bucket("r2-portfolio-cms-media", { name: names.r2, location: "weur" })`, `protect: true`                                                                                                                                                                                                                                                                                                                                |
+| `secrets.ts`       | `random.RandomPassword("payload-secret", { length: 48, special: false })`                                                                                                                                                                                                                                                                                                                                                             |
 | `access.ts`        | `cloudflare.ZeroTrustAccessApplication("access-app-portfolio-cms")`: `type: self_hosted`, `name: "Portfolio CMS admin"`, `domain: ${cmsHostname}/admin`, `allowedIdps: [github, oneTimePin]` (one-time PIN as the fallback login), `autoRedirectToIdentity: false`, `sessionDuration: "24h"`, `policies: [{ id: allowInternalUsers, precedence: 1 }]`. Other fields follow `createApp()` in `infrastructure/cloudflare/src/access.ts` |
-| `feature-flags.ts` | The PostHog flag `cms-content` (§9.4)                                                                                                                                                                                                                                                                                                         |
+| `feature-flags.ts` | The PostHog flag `cms-content` (§9.4)                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ### 6.3 Outputs (declared in `index.ts`)
 
@@ -338,7 +367,7 @@ export const d1DatabaseId = database.id;
 export const d1DatabaseName = database.name;
 export const r2BucketName = bucket.name;
 export const accessTeamDomain = shared.access.teamDomain;
-export const accessAud = accessApp.aud;                       // not secret; the Worker verifies JWTs against it
+export const accessAud = accessApp.aud; // not secret; the Worker verifies JWTs against it
 export const workerSecrets = pulumi.secret(
   payloadSecret.result.apply((s) => JSON.stringify({ PAYLOAD_SECRET: s })),
 );
@@ -462,16 +491,16 @@ Notes:
 
 Read access on every content collection is `() => true`. Writes need an authenticated user. Drafts are off for v1.
 
-| Collection            | Fields (and the current source they come from)                                                                                                                                                 |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `technologies`        | `name` (unique), `iconKey` (select over the SVG icon keys in `app/icons`; the site maps the key to a component), `order`, `showOnSkillsPage`                                                   |
-| `projects`            | `slug` (unique, indexed), `name`, `codeUrl`, `demoUrl?`, `images` (array of `{ image: upload→media, altText }`), `content` (Lexical), `technologies` (relationship hasMany, ordered), `order`   |
-| `articles`            | `slug` (unique), `title`, `description?`, `publishedAt`, `lastUpdatedAt?`, `tags` (array of text), `image?` (upload→media), `content` (Lexical)                                                 |
-| `experience`          | `title`, `company`, `startDate`, `endDate?`. Default sort `-startDate`                                                                                                                          |
-| `qualifications`      | `title`, `institution`, `grade`, `order`                                                                                                                                                        |
-| `media`               | Template default + required `alt`                                                                                                                                                               |
-| `users`               | `email` only (§7.4)                                                                                                                                                                             |
-| Global `siteSettings` | `startOfCareer` (date)                                                                                                                                                                          |
+| Collection            | Fields (and the current source they come from)                                                                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `technologies`        | `name` (unique), `iconKey` (select over the SVG icon keys in `app/icons`; the site maps the key to a component), `order`, `showOnSkillsPage`                                                  |
+| `projects`            | `slug` (unique, indexed), `name`, `codeUrl`, `demoUrl?`, `images` (array of `{ image: upload→media, altText }`), `content` (Lexical), `technologies` (relationship hasMany, ordered), `order` |
+| `articles`            | `slug` (unique), `title`, `description?`, `publishedAt`, `lastUpdatedAt?`, `tags` (array of text), `image?` (upload→media), `content` (Lexical)                                               |
+| `experience`          | `title`, `company`, `startDate`, `endDate?`. Default sort `-startDate`                                                                                                                        |
+| `qualifications`      | `title`, `institution`, `grade`, `order`                                                                                                                                                      |
+| `media`               | Template default + required `alt`                                                                                                                                                             |
+| `users`               | `email` only (§7.4)                                                                                                                                                                           |
+| Global `siteSettings` | `startOfCareer` (date)                                                                                                                                                                        |
 
 Lexical features: the defaults, plus `BlocksFeature({ blocks: [CodeBlock] })`, `UploadFeature`, and `HeadingFeature` h2–h4.
 
@@ -521,11 +550,11 @@ The site keeps **two content sources side by side** until the flag is fully roll
 
 ### 9.1 Choice
 
-| Option                             | Free?                            | Verdict                                                                                                                                                                                                                                                                          |
-| ---------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Option                             | Free?                            | Verdict                                                                                                                                                                                                                                                                                 |
+| ---------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **PostHog feature flags** (chosen) | Yes: 1M flag requests/month free | **Already integrated.** `app/entry.client.tsx` initialises posthog-js against the EU project via `ph.matt-winfield.com`. It has a server SDK, person-property targeting, percentage rollouts and a kill switch, tags analytics events with the flag value, and has a Terraform provider |
-| GrowthBook / Flagsmith / Unleash   | Free tiers, or self-hosted       | Another vendor or service to run, for no benefit here                                                                                                                                                                                                                           |
-| Env var / hand-rolled cookie       | Yes                              | No percentage rollout or audit trail, and changing it needs a deploy                                                                                                                                                                                                            |
+| GrowthBook / Flagsmith / Unleash   | Free tiers, or self-hosted       | Another vendor or service to run, for no benefit here                                                                                                                                                                                                                                   |
+| Env var / hand-rolled cookie       | Yes                              | No percentage rollout or audit trail, and changing it needs a deploy                                                                                                                                                                                                                    |
 
 ### 9.2 Server-side evaluation (`app/features/flags/`)
 
@@ -559,12 +588,12 @@ Use the PostHog Terraform provider through Pulumi's bridge: `pulumi package add 
 
 ### 9.5 Rollout
 
-| Stage              | Flag state (PostHog UI)          | Who sees CMS content       | Exit criteria                                                                                                    |
-| ------------------ | -------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 0. Merge PR        | beta condition 100%, everyone 0% | Nobody unless opted in     | `cms-deploy` and the site deploy are green                                                                       |
-| 1. Owner preview   | unchanged                        | Owner, via `/beta`         | Verification checklist below passes, and the CPU check (§11) passes                                              |
-| 2. Full rollout    | everyone → 100%                  | Everyone                   | One week stable: no `cms_fetch_failed` events, no rise in errors, §11 CPU check still green under real traffic |
-| 3. Cleanup PR      | —                                | Everyone (no flag)         | §9.6                                                                                                             |
+| Stage            | Flag state (PostHog UI)          | Who sees CMS content   | Exit criteria                                                                                                  |
+| ---------------- | -------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 0. Merge PR      | beta condition 100%, everyone 0% | Nobody unless opted in | `cms-deploy` and the site deploy are green                                                                     |
+| 1. Owner preview | unchanged                        | Owner, via `/beta`     | Verification checklist below passes, and the CPU check (§11) passes                                            |
+| 2. Full rollout  | everyone → 100%                  | Everyone               | One week stable: no `cms_fetch_failed` events, no rise in errors, §11 CPU check still green under real traffic |
+| 3. Cleanup PR    | —                                | Everyone (no flag)     | §9.6                                                                                                           |
 
 There's no canary stage. This site's traffic is too low for a 10–25% slice to show anything, and the fallback to static content plus the kill switch make going straight to 100% safe. The week at 100% does the job a canary would.
 
@@ -602,13 +631,13 @@ on:
   pull_request:
     branches: [master]
     paths: [cms/**, infra/**, .github/workflows/cms.yml, app/features/content/payload-types.ts]
-concurrency: { group: cms-prod, cancel-in-progress: false }   # never cancel a running pulumi up or deploy
+concurrency: { group: cms-prod, cancel-in-progress: false } # never cancel a running pulumi up or deploy
 permissions: { contents: read, pull-requests: write }
 env:
   STACK: matt-winfield-org/portfolio/prod
 
 jobs:
-  check:                       # no secrets needed
+  check: # no secrets needed
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@<sha> # v7
@@ -619,7 +648,7 @@ jobs:
       - run: pnpm --dir cms install --frozen-lockfile
       - run: pnpm --dir cms generate:types && git diff --exit-code app/features/content/payload-types.ts
       - run: pnpm --dir cms typecheck && pnpm --dir cms lint
-      - run: pnpm --dir cms exec opennextjs-cloudflare build     # local bindings only (§7.1)
+      - run: pnpm --dir cms exec opennextjs-cloudflare build # local bindings only (§7.1)
       - run: pnpm --dir cms exec wrangler deploy --dry-run --outdir /tmp/dry | tee /tmp/dry.log
       - name: Bundle size budget (64 MiB uncompressed limit)
         run: node -e 'const s=require("fs").statSync("/tmp/dry/worker.js").size; console.log(`worker.js ${(s/2**20).toFixed(1)} MiB`); if (s > 48*2**20) process.exit(1)'
@@ -630,7 +659,7 @@ jobs:
     environment: preview
     runs-on: ubuntu-latest
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}   # read-only token
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }} # read-only token
       PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
       POSTHOG_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
       POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
@@ -641,7 +670,14 @@ jobs:
         with: { node-version: 24 }
       - run: pnpm --dir infra install --frozen-lockfile
       - uses: pulumi/actions@<sha> # v7
-        with: { command: preview, work-dir: infra, stack-name: "${{ env.STACK }}", comment-on-pr: true, diff: true }
+        with:
+          {
+            command: preview,
+            work-dir: infra,
+            stack-name: "${{ env.STACK }}",
+            comment-on-pr: true,
+            diff: true,
+          }
 
   infra-up:
     if: github.event_name == 'push'
@@ -678,7 +714,7 @@ jobs:
       - uses: pnpm/action-setup@<sha>
       - uses: actions/setup-node@<sha>
         with: { node-version: 24 }
-      - uses: pulumi/actions@<sha>          # installs the CLI only
+      - uses: pulumi/actions@<sha> # installs the CLI only
       - run: pnpm --dir infra install --frozen-lockfile && pnpm --dir cms install --frozen-lockfile
       - name: Write Pulumi outputs into wrangler.jsonc
         run: pulumi stack output --json -s "$STACK" --cwd infra | pnpm --dir infra apply-outputs ../cms/wrangler.jsonc
@@ -746,22 +782,22 @@ Workers Free gives **10 ms CPU per request** and 100k requests/day. A request ov
 
 ## 12. Execution order for the local agent
 
-| #  | Step                                                                                                                                                                    | Where          | Exit criteria                                                                                                           |
-| -- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 0  | Prerequisites (§4). Mint the token minter with `cf`. Ask the owner for the GitHub OAuth App and the PostHog key                                                            | local          | All present                                                                                                             |
-| 1  | `infrastructure` PR: the `ci-credentials` project (§5.1) and the `cloudflare-dns` IdP and outputs (§5.2). Set the new config secrets with `pulumi config set --secret` | infrastructure | `pnpm check` green, and the `cloudflare` preview shows only the new IdP and outputs                                     |
-| 2  | After the owner merges: CI applies `cloudflare-dns`, the agent runs `pnpm up` in `ci-credentials`, then does the Pulumi token migration (§5.1.6)                                                                   | local + CI     | §5 "Done when"                                                                                                          |
-| 3  | Branch in `portfolio-v2`. Scaffold `cms/` (§7.1 gotchas), add collections, the Access strategy and `migrate:create`                                                     | local          | `pnpm --dir cms dev` works with local D1, and autoLogin reaches the admin                                               |
-| 4  | Seed, run locally                                                                                                                                                       | local          | All content in the local admin, code blocks render                                                                     |
-| 5  | `infra/` project (§6). `pulumi stack init matt-winfield-org/portfolio/prod`, then `pnpm preview` locally                                                                | local          | Preview shows D1, R2, the secret, the Access app and the flag, and the StackReference resolves. **Do not `up` locally** |
-| 6  | Site changes and flag plumbing (§8, §9.2–9.3) against the local CMS                                                                                                     | local          | Typecheck, unit and parity tests pass. e2e passes in `flag-off` and `flag-on`. Flag-off is pixel-identical to `master` |
-| 7  | Workflows (§10), `.dockerignore`, `infra/README.md`, README section                                                                                                     | local          | `actionlint` clean                                                                                                      |
-| 8  | Open **one PR**                                                                                                                                                         | GitHub         | `check` and `infra-preview` green, and the owner reviews                                                                |
-| 9  | Merge, then watch `infra-up` → `cms-deploy` → site deploy                                                                                                               | GitHub         | Smoke tests pass, including `/admin` → Access. The live site is unchanged for visitors                                 |
-| 10 | Stage 1: GitHub login, the §9.5 checklist, and the §11 CPU report                                                                                                       | local          | Checklist passes, and the CPU report is within budget or an upgrade recommendation goes to the owner                   |
-| 11 | Hand over: `/beta`, the PostHog rollout, `/admin` login, and the CPU report                                                                                             | —              | —                                                                                                                       |
-| 12 | Owner sets the flag to 100% for everyone (stage 2). The agent reruns the CPU report during the first week                                                              | PostHog        | A week at 100%, stable                                                                                                  |
-| 13 | Cleanup PR (§9.6)                                                                                                                                                       | GitHub         | Flag and static content removed                                                                                         |
+| #   | Step                                                                                                                                                                   | Where          | Exit criteria                                                                                                           |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 0   | Prerequisites (§4). Mint the token minter with `cf`. Ask the owner for the GitHub OAuth App and the PostHog key                                                        | local          | All present                                                                                                             |
+| 1   | `infrastructure` PR: the `ci-credentials` project (§5.1) and the `cloudflare-dns` IdP and outputs (§5.2). Set the new config secrets with `pulumi config set --secret` | infrastructure | `pnpm check` green, and the `cloudflare` preview shows only the new IdP and outputs                                     |
+| 2   | After the owner merges: CI applies `cloudflare-dns`, the agent runs `pnpm up` in `ci-credentials`, then does the Pulumi token migration (§5.1.6)                       | local + CI     | §5 "Done when"                                                                                                          |
+| 3   | Branch in `portfolio-v2`. Scaffold `cms/` (§7.1 gotchas), add collections, the Access strategy and `migrate:create`                                                    | local          | `pnpm --dir cms dev` works with local D1, and autoLogin reaches the admin                                               |
+| 4   | Seed, run locally                                                                                                                                                      | local          | All content in the local admin, code blocks render                                                                      |
+| 5   | `infra/` project (§6). `pulumi stack init matt-winfield-org/portfolio/prod`, then `pnpm preview` locally                                                               | local          | Preview shows D1, R2, the secret, the Access app and the flag, and the StackReference resolves. **Do not `up` locally** |
+| 6   | Site changes and flag plumbing (§8, §9.2–9.3) against the local CMS                                                                                                    | local          | Typecheck, unit and parity tests pass. e2e passes in `flag-off` and `flag-on`. Flag-off is pixel-identical to `master`  |
+| 7   | Workflows (§10), `.dockerignore`, `infra/README.md`, README section                                                                                                    | local          | `actionlint` clean                                                                                                      |
+| 8   | Open **one PR**                                                                                                                                                        | GitHub         | `check` and `infra-preview` green, and the owner reviews                                                                |
+| 9   | Merge, then watch `infra-up` → `cms-deploy` → site deploy                                                                                                              | GitHub         | Smoke tests pass, including `/admin` → Access. The live site is unchanged for visitors                                  |
+| 10  | Stage 1: GitHub login, the §9.5 checklist, and the §11 CPU report                                                                                                      | local          | Checklist passes, and the CPU report is within budget or an upgrade recommendation goes to the owner                    |
+| 11  | Hand over: `/beta`, the PostHog rollout, `/admin` login, and the CPU report                                                                                            | —              | —                                                                                                                       |
+| 12  | Owner sets the flag to 100% for everyone (stage 2). The agent reruns the CPU report during the first week                                                              | PostHog        | A week at 100%, stable                                                                                                  |
+| 13  | Cleanup PR (§9.6)                                                                                                                                                      | GitHub         | Flag and static content removed                                                                                         |
 
 Manual touchpoints for the owner:
 

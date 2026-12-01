@@ -1,57 +1,40 @@
-FROM node:20-slim AS base
+# Builds the Remix site from the pnpm workspace. Build from the repository root:
+#   docker build -f site/Dockerfile .
+FROM node:24-slim AS base
 ARG CI=true
 
-# Set up PNPM environment variables and install PNPM
+# pnpm, matching the root package.json's packageManager
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN npm install -g pnpm@8.6.12
+RUN npm install -g pnpm@12.16.1
 
-# Stage for installing dependencies
+# The site's dependencies, from the workspace lockfile (other packages aren't installed)
 FROM base AS deps
-WORKDIR /app
-COPY package*.json ./
-COPY pnpm-lock.yaml ./
-
-# Copy the Husky install script (used in the package.json prepare script, will do nothing in CI)
+WORKDIR /repo
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+# Used by the root package's prepare script (does nothing in CI)
 COPY .husky/install.mjs .husky/install.mjs
+COPY site/package.json site/package.json
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter site
 
-# Install dependencies using PNPM
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
-# Rebuild esbuild to ensure compatibility with the Docker environment
-RUN pnpm rebuild esbuild
-
-# Stage for building the app
-FROM deps AS builder
-WORKDIR /app
-COPY . .
 # Build the Remix app
-RUN pnpm list
-RUN pnpm build
+FROM deps AS builder
+COPY site site
+RUN pnpm --filter site build
 
-# Stage for setting up the production environment
-FROM base AS prod-deps
-WORKDIR /app
-COPY package*.json ./
+# Production dependencies only, as a standalone folder
+FROM deps AS prod-deps
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm --filter site deploy --prod --legacy /prod/site
 
-# Copy the Husky install script (used in the package.json prepare script, will do nothing in CI)
-COPY .husky/install.mjs .husky/install.mjs
-
-# Install only production dependencies
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --production
-
-# Final stage for running the app
 FROM base AS runner
 WORKDIR /app
-# Create a system user for security
+# Run as a system user
 RUN addgroup --system --gid 1001 remix && \
     adduser --system --uid 1001 remix --home /remix
 USER remix
-RUN cd ~ && ls -la
-# Copy production dependencies and build artifacts
-COPY --from=prod-deps --chown=remix:remix /app/node_modules /app/node_modules
-COPY --from=prod-deps --chown=remix:remix /app/package*.json /app/
-COPY --from=builder --chown=remix:remix /app/build /app/build
-COPY --from=builder --chown=remix:remix /app/public /app/public
+COPY --from=prod-deps --chown=remix:remix /prod/site/node_modules /app/node_modules
+COPY --from=prod-deps --chown=remix:remix /prod/site/package.json /app/package.json
+COPY --from=builder --chown=remix:remix /repo/site/build /app/build
+COPY --from=builder --chown=remix:remix /repo/site/public /app/public
 
-# Start the Remix app
 CMD [ "pnpm", "start" ]

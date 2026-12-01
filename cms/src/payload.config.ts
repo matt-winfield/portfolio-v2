@@ -48,7 +48,7 @@ export default buildConfig({
   csrf: [siteOrigin, serverURL],
   typescript: {
     // The Remix site imports these types (type-only), so they're written into its tree
-    outputFile: path.resolve(dirname, "../../app/features/content/payload-types.ts"),
+    outputFile: path.resolve(dirname, "../../site/app/features/content/payload-types.ts"),
     // The site has no `payload` package, so the module augmentation lives in src/payload-generated.d.ts
     declare: false,
   },

@@ -31,7 +31,7 @@ import { prepareMarkdown, replaceImagePlaceholders } from "./markdown";
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(dirname, "data");
 /** The site's public/images, where the original images live */
-const imagesDir = path.resolve(dirname, "../../../public/images");
+const imagesDir = path.resolve(dirname, "../../../site/public/images");
 
 const counts: Record<string, { created: number; skipped: number }> = {};
 

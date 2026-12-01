@@ -31,7 +31,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "../app/features/content/payload-types.ts"
+    "../site/app/features/content/payload-types.ts"
   ],
   "exclude": ["node_modules"]
 }

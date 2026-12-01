@@ -1,10 +1,13 @@
 node_modules
-
-/.cache
-/build
+.cache
 .env
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/coverage
+*.log
+.DS_Store
+coverage
+
+# site
+/site/build
+/site/test-results/
+/site/playwright-report/
+/site/blob-report/
+/site/playwright/.cache/

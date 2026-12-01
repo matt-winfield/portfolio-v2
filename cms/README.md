@@ -20,7 +20,7 @@ The plan this implements is [`docs/plans/payload-cms-d1.md`](../docs/plans/paylo
 | `src/seed/`                    | One-time, create-only import of the content that used to be hardcoded in the site      |
 | `wrangler.jsonc`               | The Worker: bindings, custom domain, vars. IDs and Access settings are filled in by CI |
 
-Generated types are written to the site's [`app/features/content/payload-types.ts`](../app/features/content/payload-types.ts), so the site can import them. CI fails if they're out of date.
+Generated types are written to the site's [`site/app/features/content/payload-types.ts`](../site/app/features/content/payload-types.ts), so the site can import them. CI fails if they're out of date.
 
 ## Local development
 
