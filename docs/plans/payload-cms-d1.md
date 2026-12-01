@@ -543,9 +543,10 @@ Use the PostHog Terraform provider through Pulumi's bridge: `pulumi package add 
 | ------------------ | -------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | 0. Merge PR        | beta condition 100%, everyone 0% | Nobody unless opted in     | `cms-deploy` and the site deploy are green                                                                       |
 | 1. Owner preview   | unchanged                        | Owner, via `/beta`         | Verification checklist below passes, and the CPU check (§11) passes                                              |
-| 2. Optional canary | everyone → 10–25%                | A sticky slice of visitors | 2–3 days: no `cms_fetch_failed` events, no rise in errors, and the §11 CPU check still green under real traffic |
-| 3. Full rollout    | everyone → 100%                  | Everyone                   | One week stable                                                                                                  |
-| 4. Cleanup PR      | —                                | Everyone (no flag)         | §9.6                                                                                                             |
+| 2. Full rollout    | everyone → 100%                  | Everyone                   | One week stable: no `cms_fetch_failed` events, no rise in errors, §11 CPU check still green under real traffic |
+| 3. Cleanup PR      | —                                | Everyone (no flag)         | §9.6                                                                                                             |
+
+There's no canary stage. This site's traffic is too low for a 10–25% slice to show anything, and the fallback to static content plus the kill switch make going straight to 100% safe. The week at 100% does the job a canary would.
 
 **Kill switch:** set "everyone" to 0% in PostHog. It takes effect within about 60 s, with no deploy.
 
@@ -561,7 +562,7 @@ Use the PostHog Terraform provider through Pulumi's bridge: `pulumi package add 
 - [ ] Create a test article. It appears only when opted in. Delete it afterwards.
 - [ ] A screenshot diff of flag-off vs flag-on for every page shows nothing unexpected.
 
-### 9.6 Cleanup PR (after stage 3)
+### 9.6 Cleanup PR (after stage 2)
 
 - Delete `staticSource.server.ts`, the hardcoded data and MDX, the MDX Vite plugin (if unused), `public/images/*`, the preview badge, and the `cms-content` checks. Keep `/beta` and the flags module.
 - Switch caching to `public`.
@@ -703,7 +704,7 @@ Workers Free gives **10 ms CPU per request** and 100k requests/day. A request ov
 - GraphQL is off and only English is loaded.
 - The site caches CMS reads for 60 s and falls back to static content while the flag exists.
 
-**Measurement (part of stage 1, and repeated during the canary):** `scripts/cms-cpu-report.ts` in `cms/` runs locally or as a manual `workflow_dispatch` job.
+**Measurement (part of stage 1, and repeated during the first week at 100%):** `scripts/cms-cpu-report.ts` in `cms/` runs locally or as a manual `workflow_dispatch` job.
 
 1. Use Playwright to drive the admin through the preview session: dashboard, each collection list, edit and save a document, upload an image. Hit each public `GET /api/*` endpoint 20 times.
 2. Query the Cloudflare GraphQL Analytics API (`workersInvocationsAdaptive`, filtered to `scriptName: "portfolio-cms"`) for the period. Report CPU time p50/p99 and the count of each `status`, in particular `exceededResources` (CPU), together with the path breakdown from Workers Observability.
@@ -739,7 +740,7 @@ Workers Free gives **10 ms CPU per request** and 100k requests/day. A request ov
 | 9  | Merge, then watch `infra-up` → `cms-deploy` → site deploy                                                                                                               | GitHub         | Smoke tests pass, including `/admin` → Access. The live site is unchanged for visitors                                 |
 | 10 | Stage 1: GitHub login, the §9.5 checklist, and the §11 CPU report                                                                                                       | local          | Checklist passes, and the CPU report is within budget or an upgrade recommendation goes to the owner                   |
 | 11 | Hand over: `/beta`, the PostHog rollout, `/admin` login, and the CPU report                                                                                             | —              | —                                                                                                                       |
-| 12 | Owner ramps the flag (stages 2–3). The agent reruns the CPU report during the canary                                                                                    | PostHog        | A week at 100%, stable                                                                                                  |
+| 12 | Owner sets the flag to 100% for everyone (stage 2). The agent reruns the CPU report during the first week                                                              | PostHog        | A week at 100%, stable                                                                                                  |
 | 13 | Cleanup PR (§9.6)                                                                                                                                                       | GitHub         | Flag and static content removed                                                                                         |
 
 Manual touchpoints for the owner:
@@ -768,8 +769,11 @@ Manual touchpoints for the owner:
 - An on-publish revalidation hook instead of the 60 s TTL.
 - Pulumi OIDC instead of a stored `PULUMI_ACCESS_TOKEN`.
 
-## 15. Open questions for the owner
+## 15. Decisions
 
-Decided: the hostname is `cms.matt-winfield.com`, the shared deploy tokens cover **all zones** in the account, and the §11 upgrade thresholds stand.
+None. Decided:
 
-1. Should the canary stage (§9.5 stage 2) be included, or go straight from preview to 100%?
+- the hostname is `cms.matt-winfield.com`;
+- the shared deploy tokens cover **all zones** in the account and never expire;
+- the §11 upgrade thresholds stand;
+- there's no canary stage (preview → 100% → cleanup).
