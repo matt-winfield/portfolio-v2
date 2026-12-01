@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+  protobufjs: false
+  # Generated PostHog SDK (pulumi package add); its postinstall compiles it with tsc
+  "@pulumi/posthog@file:sdks/posthog": true

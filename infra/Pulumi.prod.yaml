@@ -1,0 +1,5 @@
+# Non-sensitive config only: this repo is public. Account-wide IDs come from the shared
+# cloudflare-dns stack (src/shared.ts), and credentials from the environment (CLOUDFLARE_API_TOKEN,
+# POSTHOG_API_KEY, POSTHOG_HOST), never from here.
+config:
+  portfolio:cmsHostname: cms.matt-winfield.com
