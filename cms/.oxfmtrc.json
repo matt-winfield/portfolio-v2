@@ -4,6 +4,7 @@
   "ignorePatterns": [
     "src/app/(payload)/admin/importMap.js",
     "src/migrations/[0-9]*",
+    "src/migrations/index.ts",
     "cloudflare-env.d.ts"
   ]
 }

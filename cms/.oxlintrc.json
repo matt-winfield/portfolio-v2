@@ -9,6 +9,7 @@
     ".next",
     ".open-next",
     "src/app/(payload)",
-    "src/migrations/[0-9]*"
+    "src/migrations/[0-9]*",
+    "src/migrations/index.ts"
   ]
 }
