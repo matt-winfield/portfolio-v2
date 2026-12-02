@@ -18,17 +18,21 @@ export interface StackOutputs {
 }
 
 /**
- * Returns the wrangler.jsonc text with the D1 database ID and Access settings filled in, keeping
- * comments and formatting. Throws if the names in wrangler.jsonc don't match the stack's
+ * Returns the wrangler.jsonc text with the D1 database ID and Access settings filled in, and the
+ * D1 and R2 bindings marked remote, keeping comments and formatting. Throws if the names in wrangler.jsonc don't match the stack's
  * resources, since wrangler binds by name.
  */
 export function applyOutputs(wranglerText: string, outputs: StackOutputs): string {
   assertNamesMatch(parse(wranglerText) as WranglerConfig, outputs);
 
-  const edits: [path: (string | number)[], value: string][] = [
+  const edits: [path: (string | number)[], value: string | boolean][] = [
     [["d1_databases", 0, "database_id"], outputs.d1DatabaseId],
     [["vars", "CF_ACCESS_TEAM_DOMAIN"], outputs.accessTeamDomain],
     [["vars", "CF_ACCESS_AUD"], outputs.accessAud],
+    // Lets `payload migrate` and the seed (PAYLOAD_REMOTE_BINDINGS=true) reach the real D1 and R2.
+    // Kept out of the committed file because builds would then need Cloudflare credentials.
+    [["d1_databases", 0, "remote"], true],
+    [["r2_buckets", 0, "remote"], true],
   ];
   const options: ModificationOptions = { formattingOptions: { insertSpaces: true, tabSize: 2 } };
   return edits.reduce(
@@ -87,5 +91,5 @@ if (require.main === module) {
   }
   const outputs = readOutputs(readFileSync(0, "utf8"));
   writeFileSync(wranglerPath, applyOutputs(readFileSync(wranglerPath, "utf8"), outputs));
-  console.log(`Wrote D1 database ID and Access settings into ${wranglerPath}`);
+  console.log(`Wrote the D1 database ID, Access settings and remote bindings into ${wranglerPath}`);
 }

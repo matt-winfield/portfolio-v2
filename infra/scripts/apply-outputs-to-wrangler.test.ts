@@ -24,10 +24,18 @@ describe("applyOutputs", () => {
     expect(result.vars.CF_ACCESS_TEAM_DOMAIN).toBe(outputs.accessTeamDomain);
     expect(result.vars.CF_ACCESS_AUD).toBe(outputs.accessAud);
     expect(result.r2_buckets[0].bucket_name).toBe("portfolio-cms-media");
+    expect(result.d1_databases[0].remote).toBe(true);
+    expect(result.r2_buckets[0].remote).toBe(true);
   });
 
   it("keeps comments", () => {
     expect(applyOutputs(wranglerText, outputs)).toContain("// Created by Pulumi");
+  });
+
+  it("leaves the committed file local-only", () => {
+    const committed = parse(wranglerText);
+    expect(committed.d1_databases[0].remote).toBeUndefined();
+    expect(committed.r2_buckets[0].remote).toBeUndefined();
   });
 
   it("refuses when a name in wrangler.jsonc doesn't match the stack", () => {

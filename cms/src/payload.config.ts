@@ -81,8 +81,9 @@ function realpath(value: string): string | undefined {
 
 /**
  * Bindings through wrangler, for the CLI and local dev. Local D1/R2 emulation by default; real
- * remote bindings only when PAYLOAD_REMOTE_BINDINGS=true (CI's migrate and seed steps), so builds
- * and checks never need Cloudflare credentials.
+ * remote bindings only when PAYLOAD_REMOTE_BINDINGS=true *and* the bindings are marked remote in
+ * wrangler.jsonc, which only CI's deploy job does (infra/scripts/apply-outputs-to-wrangler.ts).
+ * So builds and checks never need Cloudflare credentials.
  * Adapted from https://github.com/opennextjs/opennextjs-cloudflare/blob/d00b3a13e42e65aad76fba41774815726422cc39/packages/cloudflare/src/api/cloudflare-context.ts#L328
  */
 function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
