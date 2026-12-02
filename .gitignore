@@ -11,3 +11,6 @@ coverage
 /site/playwright-report/
 /site/blob-report/
 /site/playwright/.cache/
+
+# Next.js build output (cms/; Turbopack also writes one at the workspace root)
+.next
