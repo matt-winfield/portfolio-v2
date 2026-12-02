@@ -1,8 +1,25 @@
-import { DateTime } from "luxon";
-import { startOfCareer } from "@/features/content/experience";
+import {
+  json,
+  type HeadersFunction,
+  type LoaderFunctionArgs,
+  type MetaFunction,
+} from "@remix-run/node";
+import { useLoaderData } from "@remix-run/react";
+
 import { ArticleSummary } from "@/features/blog/articleSummary";
-import { articles } from "@/features/content/articles";
-import { MetaFunction } from "@remix-run/node";
+import { getContent } from "@/features/content/source.server";
+import { yearsSince } from "@/features/experience/yearsSince";
+
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  const { content, headers } = await getContent(request);
+  const [articles, startOfCareer] = await Promise.all([
+    content.getArticles(),
+    content.getStartOfCareer(),
+  ]);
+  return json({ articles, yearsOfExperience: yearsSince(startOfCareer) }, { headers });
+};
+
+export const headers: HeadersFunction = ({ loaderHeaders }) => loaderHeaders;
 
 export const meta: MetaFunction = () => {
   return [
@@ -14,12 +31,7 @@ export const meta: MetaFunction = () => {
 };
 
 export default function Blog() {
-  const now = new Date();
-  const experienceDuration = DateTime.fromJSDate(now).diff(
-    DateTime.fromJSDate(startOfCareer),
-    "years",
-  );
-  const yearsOfExperience = Math.floor(experienceDuration.years);
+  const { articles, yearsOfExperience } = useLoaderData<typeof loader>();
 
   return (
     <div className="container flex flex-col items-center">

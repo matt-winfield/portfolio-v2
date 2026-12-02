@@ -8,7 +8,7 @@ test("blog articles list loads and can navigate to an article", async ({ page })
   const element = page.getByText(articles[0].title);
   await expect(element).toBeVisible();
 
-  element.click();
+  await element.click();
 
   await page.waitForURL(`/blog/${articles[0].slug}`);
   expect(new URL(page.url()).pathname).toBe(`/blog/${articles[0].slug}`);

@@ -1,30 +1,36 @@
-import { TagList } from "@/features/blog/tagList";
-import { articles } from "@/features/content/articles";
-import syntaxHighlightingStyles from "@/styles/syntax-highlighting.css?url";
-import { cn, useImageFadeIn } from "@/utils/misc";
-import { LinksFunction, LoaderFunctionArgs } from "@remix-run/node";
-import { Link, Outlet, useLoaderData } from "@remix-run/react";
+import {
+  json,
+  type HeadersFunction,
+  type LinksFunction,
+  type LoaderFunctionArgs,
+} from "@remix-run/node";
+import { Link, useLoaderData } from "@remix-run/react";
 import { format } from "date-fns";
 import { ChevronLeft } from "lucide-react";
+
+import { TagList } from "@/features/blog/tagList";
+import { Body } from "@/features/content/body";
+import { getContent } from "@/features/content/source.server";
+import syntaxHighlightingStyles from "@/styles/syntax-highlighting.css?url";
+import { cn, useImageFadeIn } from "@/utils/misc";
 
 export const links: LinksFunction = () => {
   return [{ rel: "stylesheet", href: syntaxHighlightingStyles, as: "style" }].filter(Boolean);
 };
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const pathName = new URL(request.url).pathname;
-  const articleSlug = pathName.toLowerCase().split("/").pop();
-
-  const article = articles.find((a) => a.slug.toLowerCase() === articleSlug);
-
+/** One article, from whichever content source the `cms-content` flag picks. */
+export const loader = async ({ request, params }: LoaderFunctionArgs) => {
+  const { content, headers } = await getContent(request);
+  const article = params.slug ? await content.getArticle(params.slug) : undefined;
   if (!article) {
-    throw new Response("Not Found", { status: 404 });
+    throw new Response("Not Found", { status: 404, headers });
   }
-
-  return { article };
+  return json({ article }, { headers });
 };
 
-const ArticleLayout = () => {
+export const headers: HeadersFunction = ({ loaderHeaders }) => loaderHeaders;
+
+const ArticlePage = () => {
   const { article } = useLoaderData<typeof loader>();
   const { imageRef, imageClasses, props } = useImageFadeIn();
 
@@ -67,11 +73,11 @@ const ArticleLayout = () => {
             </div>
           )}
           <div className="text-lg">
-            <Outlet />
+            <Body body={article.body} />
           </div>
         </div>
       </div>
     </div>
   );
 };
-export default ArticleLayout;
+export default ArticlePage;

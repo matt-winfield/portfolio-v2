@@ -1,148 +1,119 @@
-import ReactIcon from "@/icons/react.svg?react";
-import TypeScriptIcon from "@/icons/typescript.svg?react";
-import CSharpIcon from "@/icons/csharp.svg?react";
-import DockerIcon from "@/icons/docker.svg?react";
-import AngularIcon from "@/icons/angular.svg?react";
-import GoogleCloudIcon from "@/icons/googlecloud.svg?react";
-import MySQLIcon from "@/icons/mysql.svg?react";
-import RemixIcon from "@/icons/remix.svg?react";
-import TailwindIcon from "@/icons/tailwindcss.svg?react";
-import PrismaIcon from "@/icons/prisma.svg?react";
-import SQLiteIcon from "@/icons/sqlite.svg?react";
-import NextJSIcon from "@/icons/nextdotjs.svg?react";
-import HTMLIcon from "@/icons/html5.svg?react";
-import CSSIcon from "@/icons/css3.svg?react";
-import JavaScriptIcon from "@/icons/javascript.svg?react";
-import PostgresIcon from "@/icons/postgresql.svg?react";
-import StyledComponentsIcon from "@/icons/styledcomponents.svg?react";
-import ReduxIcon from "@/icons/redux.svg?react";
-import GitIcon from "@/icons/git.svg?react";
-import ProgressiveWebAppsIcon from "@/icons/pwa.svg?react";
-import AmazonWebServicesIcon from "@/icons/amazonwebservices.svg?react";
-import AzureIcon from "@/icons/microsoftazure.svg?react";
-import MicrosoftIcon from "@/icons/microsoft.svg?react";
-import GithubActionsIcon from "@/icons/githubactions.svg?react";
+import type { Technology } from "./types";
 
-import { ComponentType, SVGProps } from "react";
-
-export type Technology = {
-  name: string;
-  icons: ComponentType<SVGProps<SVGSVGElement>>[];
-};
-
+/** The skills and technologies as they were hardcoded before the CMS. */
 export const react: Technology = {
   name: "React",
-  icons: [ReactIcon],
+  iconKeys: ["react"],
 };
 
 export const typescript: Technology = {
   name: "TypeScript",
-  icons: [TypeScriptIcon],
+  iconKeys: ["typescript"],
 };
 
 export const csharp: Technology = {
   name: "C#",
-  icons: [CSharpIcon],
+  iconKeys: ["csharp"],
 };
 
 export const docker: Technology = {
   name: "Docker",
-  icons: [DockerIcon],
+  iconKeys: ["docker"],
 };
 
 export const angular: Technology = {
   name: "Angular",
-  icons: [AngularIcon],
+  iconKeys: ["angular"],
 };
 
 export const signalr: Technology = {
   name: "SignalR",
-  icons: [MicrosoftIcon],
+  iconKeys: ["microsoft"],
 };
 
 export const googleCloud: Technology = {
   name: "Google Cloud Platform",
-  icons: [GoogleCloudIcon],
+  iconKeys: ["googlecloud"],
 };
 
 export const mysql: Technology = {
   name: "MySQL",
-  icons: [MySQLIcon],
+  iconKeys: ["mysql"],
 };
 
 export const remix: Technology = {
   name: "Remix",
-  icons: [RemixIcon],
+  iconKeys: ["remix"],
 };
 
 export const tailwind: Technology = {
   name: "Tailwind CSS",
-  icons: [TailwindIcon],
+  iconKeys: ["tailwindcss"],
 };
 
 export const prisma: Technology = {
   name: "Prisma",
-  icons: [PrismaIcon],
+  iconKeys: ["prisma"],
 };
 
 export const sqlite: Technology = {
   name: "SQLite",
-  icons: [SQLiteIcon],
+  iconKeys: ["sqlite"],
 };
 
 export const htmlCssJavascript: Technology = {
   name: "HTML, CSS, JavaScript",
-  icons: [HTMLIcon, CSSIcon, JavaScriptIcon],
+  iconKeys: ["html5", "css3", "javascript"],
 };
 
 export const nextjs: Technology = {
   name: "Next.js",
-  icons: [NextJSIcon],
+  iconKeys: ["nextdotjs"],
 };
 
 export const sql: Technology = {
   name: "SQL",
-  icons: [PostgresIcon],
+  iconKeys: ["postgresql"],
 };
 
 export const postgresql: Technology = {
   name: "PostgreSQL",
-  icons: [PostgresIcon],
+  iconKeys: ["postgresql"],
 };
 
 export const styledComponents: Technology = {
   name: "styled-components",
-  icons: [StyledComponentsIcon],
+  iconKeys: ["styledcomponents"],
 };
 
 export const redux: Technology = {
   name: "Redux",
-  icons: [ReduxIcon],
+  iconKeys: ["redux"],
 };
 
 export const git: Technology = {
   name: "Git",
-  icons: [GitIcon],
+  iconKeys: ["git"],
 };
 
 export const progressiveWebApps: Technology = {
   name: "Progressive Web Apps",
-  icons: [ProgressiveWebAppsIcon],
+  iconKeys: ["pwa"],
 };
 
 export const amazonWebServices: Technology = {
   name: "Amazon Web Services",
-  icons: [AmazonWebServicesIcon],
+  iconKeys: ["amazonwebservices"],
 };
 
 export const azure: Technology = {
   name: "Azure",
-  icons: [AzureIcon],
+  iconKeys: ["microsoftazure"],
 };
 
 export const githubActions: Technology = {
   name: "GitHub Actions",
-  icons: [GithubActionsIcon],
+  iconKeys: ["githubactions"],
 };
 
 export const technologies: Technology[] = [

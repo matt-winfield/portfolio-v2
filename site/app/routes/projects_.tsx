@@ -1,5 +1,9 @@
+import { json, type HeadersFunction, type LoaderFunctionArgs } from "@remix-run/node";
+import { useLoaderData } from "@remix-run/react";
+
 import { Button } from "@/components/ui/button";
-import { projects } from "@/features/content/projects";
+import { Body } from "@/features/content/body";
+import { getContent } from "@/features/content/source.server";
 import { TechnologyDisplay } from "@/features/technologyDisplay";
 import { cn } from "@/utils/misc";
 import { motion } from "framer-motion";
@@ -7,8 +11,16 @@ import { useState, MouseEvent } from "react";
 
 const fallbackImageUrl = "images/default-project-image.png";
 
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  const { content, headers } = await getContent(request);
+  return json({ projects: await content.getProjects() }, { headers });
+};
+
+export const headers: HeadersFunction = ({ loaderHeaders }) => loaderHeaders;
+
 export default function Projects() {
-  const [activeProject, setActiveProject] = useState(projects[0].slug);
+  const { projects } = useLoaderData<typeof loader>();
+  const [activeProject, setActiveProject] = useState(projects[0]?.slug);
 
   const onProjectClick = (slug: string, event: MouseEvent) => {
     setActiveProject(slug);
@@ -65,7 +77,7 @@ export default function Projects() {
               ))}
             </div>
             <div>
-              <project.content />
+              <Body body={project.body} />
             </div>
             <div className="my-1 flex flex-row gap-2 px-2">
               {project.codeUrl && (

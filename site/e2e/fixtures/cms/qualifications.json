@@ -1,0 +1,58 @@
+{
+  "docs": [
+    {
+      "id": 1,
+      "title": "BSc Digital and Technology Solutions (Software Engineering)",
+      "institution": "University of Essex",
+      "grade": "First Class Honours",
+      "order": 0,
+      "updatedAt": "2026-12-01T22:36:25.819Z",
+      "createdAt": "2026-12-01T22:36:25.819Z"
+    },
+    {
+      "id": 2,
+      "title": "A-Level Computer Science",
+      "institution": "Kesgrave High School",
+      "grade": "A",
+      "order": 1,
+      "updatedAt": "2026-12-01T22:36:25.853Z",
+      "createdAt": "2026-12-01T22:36:25.853Z"
+    },
+    {
+      "id": 3,
+      "title": "A-Level Mathematics",
+      "institution": "Kesgrave High School",
+      "grade": "B",
+      "order": 2,
+      "updatedAt": "2026-12-01T22:36:25.889Z",
+      "createdAt": "2026-12-01T22:36:25.889Z"
+    },
+    {
+      "id": 4,
+      "title": "A-Level Physics",
+      "institution": "Kesgrave High School",
+      "grade": "B",
+      "order": 3,
+      "updatedAt": "2026-12-01T22:36:25.925Z",
+      "createdAt": "2026-12-01T22:36:25.925Z"
+    },
+    {
+      "id": 5,
+      "title": "BTEC Engineering",
+      "institution": "Kesgrave High School",
+      "grade": "Distinction*",
+      "order": 4,
+      "updatedAt": "2026-12-01T22:36:25.963Z",
+      "createdAt": "2026-12-01T22:36:25.963Z"
+    }
+  ],
+  "hasNextPage": false,
+  "hasPrevPage": false,
+  "limit": 100,
+  "nextPage": null,
+  "page": 1,
+  "pagingCounter": 1,
+  "prevPage": null,
+  "totalDocs": 5,
+  "totalPages": 1
+}

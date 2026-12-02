@@ -1,8 +1,25 @@
-import { startOfCareer, experience } from "@/features/content/experience";
-import { qualifications } from "@/features/content/qualifications";
-import { ExperienceDateDisplay } from "@/features/experience/experienceDateDisplay";
+import { json, type HeadersFunction, type LoaderFunctionArgs } from "@remix-run/node";
+import { useLoaderData } from "@remix-run/react";
 import { motion } from "framer-motion";
-import { DateTime } from "luxon";
+
+import { getContent } from "@/features/content/source.server";
+import { ExperienceDateDisplay } from "@/features/experience/experienceDateDisplay";
+import { yearsSince } from "@/features/experience/yearsSince";
+
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  const { content, headers } = await getContent(request);
+  const [experience, qualifications, startOfCareer] = await Promise.all([
+    content.getExperience(),
+    content.getQualifications(),
+    content.getStartOfCareer(),
+  ]);
+  return json(
+    { experience, qualifications, yearsOfExperience: yearsSince(startOfCareer) },
+    { headers },
+  );
+};
+
+export const headers: HeadersFunction = ({ loaderHeaders }) => loaderHeaders;
 
 const animationVariants = {
   hidden: {
@@ -14,12 +31,7 @@ const animationVariants = {
 };
 
 export default function AboutPage() {
-  const now = new Date();
-  const experienceDuration = DateTime.fromJSDate(now).diff(
-    DateTime.fromJSDate(startOfCareer),
-    "years",
-  );
-  const yearsOfExperience = Math.floor(experienceDuration.years);
+  const { experience, qualifications, yearsOfExperience } = useLoaderData<typeof loader>();
 
   return (
     <div className="container">
@@ -37,19 +49,16 @@ export default function AboutPage() {
             transition={{ staggerChildren: 0.1 }}
             className="flex w-fit flex-col gap-5"
           >
-            {experience.map((experience) => (
+            {experience.map((role) => (
               <motion.div
                 variants={animationVariants}
-                key={experience.id}
+                key={role.id}
                 className="rounded-md bg-card px-3 py-2 text-xl"
               >
-                <div>{experience.title}</div>
+                <div>{role.title}</div>
                 <div className="flex flex-col text-sm text-muted-foreground">
-                  <span>{experience.company}</span>
-                  <ExperienceDateDisplay
-                    startDate={experience.startDate}
-                    endDate={experience.endDate}
-                  />
+                  <span>{role.company}</span>
+                  <ExperienceDateDisplay startDate={role.startDate} endDate={role.endDate} />
                 </div>
               </motion.div>
             ))}

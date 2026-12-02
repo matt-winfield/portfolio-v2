@@ -16,6 +16,7 @@ export default defineConfig({
       "**/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*",
     ],
     environment: "jsdom",
+    setupFiles: ["./vitest.setup.ts"],
     coverage: {
       include: ["app/**/*.{ts,tsx}"],
       all: true,

@@ -1,12 +1,22 @@
 import { DateTime, type DurationObjectUnits } from "luxon";
+import { useMemo } from "react";
+
 import { useTimeSince } from "./useTimeSince";
 
 interface DateDisplayProps {
-  startDate: Date;
-  endDate?: Date;
+  /** ISO date */
+  startDate: string;
+  /** ISO date; omitted for a current role */
+  endDate?: string;
 }
 
-export const ExperienceDateDisplay = ({ startDate, endDate }: DateDisplayProps) => {
+export const ExperienceDateDisplay = (props: DateDisplayProps) => {
+  // Parsed once per value, so useTimeSince's interval isn't reset on every render
+  const startDate = useMemo(() => new Date(props.startDate), [props.startDate]);
+  const endDate = useMemo(
+    () => (props.endDate ? new Date(props.endDate) : undefined),
+    [props.endDate],
+  );
   const timeSinceStart = useTimeSince(startDate);
 
   if (endDate) {

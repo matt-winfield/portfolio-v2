@@ -1,7 +1,6 @@
 import { MDXProvider } from "@mdx-js/react";
-import { LinksFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
+import type { LinksFunction, LoaderFunctionArgs, MetaFunction } from "@remix-run/node";
 import {
-  Link,
   Links,
   Meta,
   Scripts,
@@ -11,11 +10,14 @@ import {
   useMatches,
   useOutlet,
 } from "@remix-run/react";
-import { ChevronLeft } from "lucide-react";
 import { posthog } from "posthog-js";
 import { useEffect } from "react";
 import { GeneralErrorBoundary } from "./components/errorBoundary";
 import { mdxComponents } from "./components/mdx";
+import { NotFoundMessage } from "./components/notFound";
+import { PreviewBadge } from "./features/flags/previewBadge";
+import { evaluateFlags } from "./features/flags/flags.server";
+import { initPosthog } from "./features/flags/posthogClient";
 import { Footer } from "./features/footer";
 import { NavMenu } from "./features/navMenu";
 import { ThemeProvider, useTheme } from "./features/themes/themeProvider";
@@ -101,21 +103,37 @@ const Header = () => {
   );
 };
 
-export const loader: LoaderFunction = async ({ request }) => {
+export const loader = async ({ request }: LoaderFunctionArgs) => {
   const theme = getTheme(request);
+  const { flags, distinctId, betaOptIns } = await evaluateFlags(request);
+  // Opted-in previews that are on, for the preview badge
+  const previews = betaOptIns.filter((key) => flags[key]);
 
-  return { theme };
+  return {
+    theme,
+    flags,
+    distinctId: distinctId === "anonymous" ? undefined : distinctId,
+    previews,
+  };
 };
 
 export default function App() {
-  const { theme } = useLoaderData<typeof loader>();
+  const { theme, flags, distinctId, previews } = useLoaderData<typeof loader>();
   const matches = useMatches();
   const outlet = useOutlet();
   const location = useLocation();
   const isOnIndexPage = matches.find((m) => m.id === "routes/index");
 
   useEffect(() => {
+    initPosthog(flags, distinctId);
+    // Only once per page load; flags for later navigations come from the server
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     posthog.capture("$pageview");
+    // Re-run on every client-side navigation
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [location.pathname]);
 
   return (
@@ -125,6 +143,7 @@ export default function App() {
           <Header />
           <div className="flex-1 basis-[1px]">{outlet}</div>
           {!isOnIndexPage && <Footer />}
+          {previews.length > 0 && <PreviewBadge previews={previews} />}
         </div>
       </Layout>
     </ThemeProvider>
@@ -132,23 +151,9 @@ export default function App() {
 }
 
 export function ErrorBoundary() {
-  const location = useLocation();
-  return (
-    <GeneralErrorBoundary
-      statusHandlers={{
-        404: () => (
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-3">
-              <h1>We can&apos;t find this page:</h1>
-              <pre className="whitespace-pre-wrap break-all text-body-lg">{location.pathname}</pre>
-            </div>
-            <Link to="/" className="flex gap-1">
-              <ChevronLeft />
-              <span>Back to home</span>
-            </Link>
-          </div>
-        ),
-      }}
-    />
-  );
+  return <GeneralErrorBoundary statusHandlers={statusHandlers} />;
 }
+
+const statusHandlers = {
+  404: () => <NotFoundMessage backLinkClassName="flex gap-1" />,
+};

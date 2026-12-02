@@ -1,5 +1,5 @@
+import type { Technology } from "./types";
 import {
-  Technology,
   angular,
   csharp,
   docker,
@@ -14,15 +14,9 @@ import {
   tailwind,
   typescript,
 } from "./technologies";
-import RayTracingContent from "./projects/ray-tracing.mdx";
-import ChessContent from "./projects/chess.mdx";
-import QuizBuzzerContent from "./projects/lockdown-buzzer.mdx";
-import ChessChallengeContent from "./projects/mini-chess-bot.mdx";
-import PortfolioContent from "./projects/digital-portfolio.mdx";
-import type { MDXProps } from "mdx/types";
-import { ComponentType } from "react";
 
-export type Project = {
+/** A project as it was hardcoded before the CMS. Its body is an MDX document (mdxBodies.ts). */
+export type StaticProject = {
   slug: string;
   name: string;
   codeUrl: string;
@@ -31,11 +25,12 @@ export type Project = {
     url: string;
     altText: string;
   }>;
-  content: ComponentType<MDXProps>;
+  /** Key of its MDX body in mdxBodies.ts */
+  bodyKey: string;
   technologies: Technology[];
 };
 
-export const projects: Project[] = [
+export const projects: StaticProject[] = [
   {
     slug: "ray-tracing",
     name: "Ray Tracing",
@@ -47,7 +42,7 @@ export const projects: Project[] = [
         altText: "Ray tracing screenshot",
       },
     ],
-    content: RayTracingContent,
+    bodyKey: "projects/ray-tracing",
     technologies: [typescript, react],
   },
   {
@@ -61,7 +56,7 @@ export const projects: Project[] = [
         altText: "Chess screenshot",
       },
     ],
-    content: ChessContent,
+    bodyKey: "projects/chess",
     technologies: [typescript, csharp, docker, angular, signalr, googleCloud, mysql],
   },
   {
@@ -75,7 +70,7 @@ export const projects: Project[] = [
         altText: "Buzzer Screenshot",
       },
     ],
-    content: QuizBuzzerContent,
+    bodyKey: "projects/lockdown-buzzer",
     technologies: [typescript, csharp, angular, signalr],
   },
   {
@@ -89,7 +84,7 @@ export const projects: Project[] = [
         altText: "Chess Challenge Screenshot",
       },
     ],
-    content: ChessChallengeContent,
+    bodyKey: "projects/mini-chess-bot",
     technologies: [csharp],
   },
   {
@@ -103,7 +98,7 @@ export const projects: Project[] = [
         altText: "Digital portfolio screenshot",
       },
     ],
-    content: PortfolioContent,
+    bodyKey: "projects/digital-portfolio",
     technologies: [typescript, react, remix, docker, tailwind, prisma, sqlite, nextjs],
   },
 ];

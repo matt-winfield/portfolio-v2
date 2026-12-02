@@ -1,10 +1,10 @@
 import { Link } from "@remix-run/react";
-import { Article } from "../content/articles";
+import type { ArticleSummary as ArticleSummaryContent } from "../content/types";
 import { format } from "date-fns";
 import { TagList } from "./tagList";
 
 interface ArticleSummaryProps {
-  article: Article;
+  article: ArticleSummaryContent;
 }
 
 export const ArticleSummary = ({ article }: ArticleSummaryProps) => {

@@ -1,0 +1,268 @@
+{
+  "docs": [
+    {
+      "id": 1,
+      "name": "TypeScript",
+      "iconKeys": [
+        "typescript"
+      ],
+      "showOnSkillsPage": true,
+      "order": 0,
+      "updatedAt": "2026-12-01T22:36:24.101Z",
+      "createdAt": "2026-12-01T22:36:24.101Z"
+    },
+    {
+      "id": 2,
+      "name": "React",
+      "iconKeys": [
+        "react"
+      ],
+      "showOnSkillsPage": true,
+      "order": 1,
+      "updatedAt": "2026-12-01T22:36:24.146Z",
+      "createdAt": "2026-12-01T22:36:24.146Z"
+    },
+    {
+      "id": 3,
+      "name": "HTML, CSS, JavaScript",
+      "iconKeys": [
+        "html5",
+        "css3",
+        "javascript"
+      ],
+      "showOnSkillsPage": true,
+      "order": 2,
+      "updatedAt": "2026-12-01T22:36:24.191Z",
+      "createdAt": "2026-12-01T22:36:24.191Z"
+    },
+    {
+      "id": 4,
+      "name": "C#",
+      "iconKeys": [
+        "csharp"
+      ],
+      "showOnSkillsPage": true,
+      "order": 3,
+      "updatedAt": "2026-12-01T22:36:24.240Z",
+      "createdAt": "2026-12-01T22:36:24.240Z"
+    },
+    {
+      "id": 5,
+      "name": "SQL",
+      "iconKeys": [
+        "postgresql"
+      ],
+      "showOnSkillsPage": true,
+      "order": 4,
+      "updatedAt": "2026-12-01T22:36:24.290Z",
+      "createdAt": "2026-12-01T22:36:24.290Z"
+    },
+    {
+      "id": 6,
+      "name": "MySQL",
+      "iconKeys": [
+        "mysql"
+      ],
+      "showOnSkillsPage": true,
+      "order": 5,
+      "updatedAt": "2026-12-01T22:36:24.333Z",
+      "createdAt": "2026-12-01T22:36:24.333Z"
+    },
+    {
+      "id": 7,
+      "name": "PostgreSQL",
+      "iconKeys": [
+        "postgresql"
+      ],
+      "showOnSkillsPage": true,
+      "order": 6,
+      "updatedAt": "2026-12-01T22:36:24.375Z",
+      "createdAt": "2026-12-01T22:36:24.375Z"
+    },
+    {
+      "id": 8,
+      "name": "SQLite",
+      "iconKeys": [
+        "sqlite"
+      ],
+      "showOnSkillsPage": true,
+      "order": 7,
+      "updatedAt": "2026-12-01T22:36:24.420Z",
+      "createdAt": "2026-12-01T22:36:24.420Z"
+    },
+    {
+      "id": 9,
+      "name": "Tailwind CSS",
+      "iconKeys": [
+        "tailwindcss"
+      ],
+      "showOnSkillsPage": true,
+      "order": 8,
+      "updatedAt": "2026-12-01T22:36:24.462Z",
+      "createdAt": "2026-12-01T22:36:24.462Z"
+    },
+    {
+      "id": 10,
+      "name": "styled-components",
+      "iconKeys": [
+        "styledcomponents"
+      ],
+      "showOnSkillsPage": true,
+      "order": 9,
+      "updatedAt": "2026-12-01T22:36:24.501Z",
+      "createdAt": "2026-12-01T22:36:24.501Z"
+    },
+    {
+      "id": 11,
+      "name": "Prisma",
+      "iconKeys": [
+        "prisma"
+      ],
+      "showOnSkillsPage": true,
+      "order": 10,
+      "updatedAt": "2026-12-01T22:36:24.546Z",
+      "createdAt": "2026-12-01T22:36:24.546Z"
+    },
+    {
+      "id": 12,
+      "name": "Remix",
+      "iconKeys": [
+        "remix"
+      ],
+      "showOnSkillsPage": true,
+      "order": 11,
+      "updatedAt": "2026-12-01T22:36:24.591Z",
+      "createdAt": "2026-12-01T22:36:24.591Z"
+    },
+    {
+      "id": 13,
+      "name": "Next.js",
+      "iconKeys": [
+        "nextdotjs"
+      ],
+      "showOnSkillsPage": true,
+      "order": 12,
+      "updatedAt": "2026-12-01T22:36:24.638Z",
+      "createdAt": "2026-12-01T22:36:24.638Z"
+    },
+    {
+      "id": 14,
+      "name": "Angular",
+      "iconKeys": [
+        "angular"
+      ],
+      "showOnSkillsPage": true,
+      "order": 13,
+      "updatedAt": "2026-12-01T22:36:24.686Z",
+      "createdAt": "2026-12-01T22:36:24.686Z"
+    },
+    {
+      "id": 15,
+      "name": "Redux",
+      "iconKeys": [
+        "redux"
+      ],
+      "showOnSkillsPage": true,
+      "order": 14,
+      "updatedAt": "2026-12-01T22:36:24.736Z",
+      "createdAt": "2026-12-01T22:36:24.736Z"
+    },
+    {
+      "id": 16,
+      "name": "Progressive Web Apps",
+      "iconKeys": [
+        "pwa"
+      ],
+      "showOnSkillsPage": true,
+      "order": 15,
+      "updatedAt": "2026-12-01T22:36:24.782Z",
+      "createdAt": "2026-12-01T22:36:24.782Z"
+    },
+    {
+      "id": 17,
+      "name": "SignalR",
+      "iconKeys": [
+        "microsoft"
+      ],
+      "showOnSkillsPage": true,
+      "order": 16,
+      "updatedAt": "2026-12-01T22:36:24.829Z",
+      "createdAt": "2026-12-01T22:36:24.829Z"
+    },
+    {
+      "id": 18,
+      "name": "Google Cloud Platform",
+      "iconKeys": [
+        "googlecloud"
+      ],
+      "showOnSkillsPage": true,
+      "order": 17,
+      "updatedAt": "2026-12-01T22:36:24.873Z",
+      "createdAt": "2026-12-01T22:36:24.873Z"
+    },
+    {
+      "id": 19,
+      "name": "Azure",
+      "iconKeys": [
+        "microsoftazure"
+      ],
+      "showOnSkillsPage": true,
+      "order": 18,
+      "updatedAt": "2026-12-01T22:36:24.918Z",
+      "createdAt": "2026-12-01T22:36:24.918Z"
+    },
+    {
+      "id": 20,
+      "name": "Amazon Web Services",
+      "iconKeys": [
+        "amazonwebservices"
+      ],
+      "showOnSkillsPage": true,
+      "order": 19,
+      "updatedAt": "2026-12-01T22:36:24.965Z",
+      "createdAt": "2026-12-01T22:36:24.965Z"
+    },
+    {
+      "id": 21,
+      "name": "GitHub Actions",
+      "iconKeys": [
+        "githubactions"
+      ],
+      "showOnSkillsPage": true,
+      "order": 20,
+      "updatedAt": "2026-12-01T22:36:25.011Z",
+      "createdAt": "2026-12-01T22:36:25.010Z"
+    },
+    {
+      "id": 22,
+      "name": "Git",
+      "iconKeys": [
+        "git"
+      ],
+      "showOnSkillsPage": true,
+      "order": 21,
+      "updatedAt": "2026-12-01T22:36:25.059Z",
+      "createdAt": "2026-12-01T22:36:25.059Z"
+    },
+    {
+      "id": 23,
+      "name": "Docker",
+      "iconKeys": [
+        "docker"
+      ],
+      "showOnSkillsPage": true,
+      "order": 22,
+      "updatedAt": "2026-12-01T22:36:25.105Z",
+      "createdAt": "2026-12-01T22:36:25.105Z"
+    }
+  ],
+  "hasNextPage": false,
+  "hasPrevPage": false,
+  "limit": 100,
+  "nextPage": null,
+  "page": 1,
+  "pagingCounter": 1,
+  "prevPage": null,
+  "totalDocs": 23,
+  "totalPages": 1
+}

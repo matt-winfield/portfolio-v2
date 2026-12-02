@@ -1,4 +1,5 @@
-export type Article = {
+/** An article as it was hardcoded before the CMS. Its body is an MDX document (mdxBodies.ts). */
+export type StaticArticle = {
   slug: string;
   title: string;
   description?: string;
@@ -8,7 +9,7 @@ export type Article = {
   image?: string;
 };
 
-export const articles: Article[] = [
+export const articles: StaticArticle[] = [
   {
     slug: "full-stack-testing",
     title: "How to approach testing, for a full-stack application",
