@@ -29,7 +29,7 @@ cp .env.example .env
 pnpm install
 pnpm payload migrate     # local D1 (in .wrangler/state)
 pnpm seed                # import the site's original content
-pnpm dev                 # http://localhost:3000/admin, signed in as dev@localhost
+pnpm dev                 # http://localhost:3000/admin, signed in as dev@example.com
 ```
 
 Locally, D1 and R2 are emulated by wrangler and `PAYLOAD_DEV_AUTH=true` signs you in as a dev user, since there's no Cloudflare Access in front.

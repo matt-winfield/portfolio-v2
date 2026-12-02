@@ -13,3 +13,5 @@ next-env.d.ts
 # OpenNext and wrangler
 /.open-next
 /.wrangler
+# Written by `next dev`
+AGENTS.md

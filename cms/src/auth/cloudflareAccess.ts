@@ -63,7 +63,7 @@ export async function verifyAccessToken(
   }
 }
 
-const devUserEmail = "dev@localhost";
+const devUserEmail = "dev@example.com";
 
 async function authenticatedEmail(headers: Headers): Promise<string | undefined> {
   if (process.env.NODE_ENV !== "production" && process.env.PAYLOAD_DEV_AUTH === "true") {

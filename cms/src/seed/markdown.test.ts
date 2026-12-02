@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { prepareMarkdown, replaceImagePlaceholders } from "./markdown";
+import {
+  applyCodeHighlights,
+  prepareMarkdown,
+  replaceImagePlaceholders,
+  splitQuoteParagraphs,
+} from "./markdown";
 
 describe("prepareMarkdown", () => {
   it("normalises opening fence languages and leaves closing fences alone", () => {
@@ -42,18 +47,21 @@ describe("prepareMarkdown", () => {
     expect(prepareMarkdown("```csharp\nx\n```").markdown).toBe("```csharp\nx\n```");
   });
 
-  it("turns image lines into placeholder paragraphs and lists the files", () => {
+  it("turns image lines into placeholder paragraphs and lists the images", () => {
     const source = "Text\n![Folder structure](/images/a.png)\n![Other](/images/b.png)\nMore";
-    const { markdown, imageFiles } = prepareMarkdown(source);
-    expect(imageFiles).toEqual(["a.png", "b.png"]);
+    const { markdown, images } = prepareMarkdown(source);
+    expect(images).toEqual([
+      { file: "a.png", alt: "Folder structure" },
+      { file: "b.png", alt: "Other" },
+    ]);
     expect(markdown).toBe(
       "Text\n\n@@image:a.png|Folder structure@@\n\n\n@@image:b.png|Other@@\n\nMore",
     );
   });
 
   it("ignores image syntax inside code blocks", () => {
-    const { imageFiles } = prepareMarkdown("```md\n![x](/images/a.png)\n```");
-    expect(imageFiles).toEqual([]);
+    const { images } = prepareMarkdown("```md\n![x](/images/a.png)\n```");
+    expect(images).toEqual([]);
   });
 });
 
@@ -78,4 +86,44 @@ describe("replaceImagePlaceholders", () => {
 
 function paragraph(text: string) {
   return { type: "paragraph", children: [{ type: "text", text }] };
+}
+
+describe("code highlights and quote paragraphs", () => {
+  it("returns each code block's line highlights, in order", () => {
+    const source = "```ts {11}\na\n```\n```\nb\n```\n```tsx {7-19,28-30}\nc\n```";
+    const { markdown, codeHighlights } = prepareMarkdown(source);
+    expect(codeHighlights).toEqual(["{11}", "", "{7-19,28-30}"]);
+    expect(markdown).toContain("```tsx\nc");
+  });
+
+  it("applies highlights to code blocks in document order", () => {
+    const state = {
+      root: { type: "root", children: [codeBlock("a"), paragraph("x"), codeBlock("b")] },
+    };
+    const result = applyCodeHighlights(state, ["{1}", ""]);
+    expect(result.root.children?.[0]).toMatchObject({ fields: { highlightLines: "{1}" } });
+    expect(result.root.children?.[2]).not.toHaveProperty("fields.highlightLines");
+  });
+
+  it("marks blank quote lines and turns the markers into double line breaks", () => {
+    expect(prepareMarkdown("> a\n>\n> b").markdown).toBe("> a\n> @@paragraph@@\n> b");
+    const state = {
+      root: {
+        type: "root",
+        children: [
+          { type: "quote", children: [{ type: "text", text: "a@@paragraph@@b", format: 0 }] },
+        ],
+      },
+    };
+    expect(splitQuoteParagraphs(state).root.children?.[0]?.children?.map((n) => n.type)).toEqual([
+      "text",
+      "linebreak",
+      "linebreak",
+      "text",
+    ]);
+  });
+});
+
+function codeBlock(code: string) {
+  return { type: "block", fields: { blockType: "Code", code } };
 }

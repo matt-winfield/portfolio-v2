@@ -1,13 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "react",
-    "jsx-a11y",
-    "import",
-    "unicorn",
-    "vitest"
-  ],
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "vitest"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
@@ -27,6 +20,12 @@
     "site/app/features/content/payload-types.ts"
   ],
   "rules": {
-    "react/react-in-jsx-scope": "off"
+    "react/react-in-jsx-scope": "off",
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": ["__loaded"]
+      }
+    ]
   }
 }

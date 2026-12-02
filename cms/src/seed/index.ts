@@ -19,7 +19,12 @@ import {
   technologies,
 } from "./data/content";
 import { editor } from "../fields/richText";
-import { prepareMarkdown, replaceImagePlaceholders } from "./markdown";
+import {
+  applyCodeHighlights,
+  prepareMarkdown,
+  replaceImagePlaceholders,
+  splitQuoteParagraphs,
+} from "./markdown";
 
 /**
  * One-time import of the content that used to be hardcoded in the site. Create-only and
@@ -77,9 +82,9 @@ async function seedMedia(payload: Payload): Promise<Map<string, number | string>
     if (article.image) {
       files.set(article.image, article.title);
     }
-    const { imageFiles } = prepareMarkdown(readBody("articles", article.bodyFile));
-    for (const file of imageFiles) {
-      files.set(file, files.get(file) ?? file);
+    // Images in the body: their Markdown alt text becomes the media's alt text
+    for (const image of prepareMarkdown(readBody("articles", article.bodyFile)).images) {
+      files.set(image.file, files.get(image.file) ?? (image.alt || image.file));
     }
   }
 
@@ -262,9 +267,14 @@ function toLexical(
   source: string,
   mediaIds: Map<string, number | string>,
 ) {
-  const { markdown } = prepareMarkdown(source);
+  const { markdown, codeHighlights } = prepareMarkdown(source);
   const state = convertMarkdownToLexical({ editorConfig, markdown });
-  return replaceImagePlaceholders(state, (file) => required(mediaIds, file));
+  return splitQuoteParagraphs(
+    applyCodeHighlights(
+      replaceImagePlaceholders(state, (file) => required(mediaIds, file)),
+      codeHighlights,
+    ),
+  );
 }
 
 function readBody(kind: "articles" | "projects", file: string): string {
