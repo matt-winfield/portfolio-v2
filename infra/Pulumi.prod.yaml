@@ -3,3 +3,5 @@
 # POSTHOG_API_KEY, POSTHOG_HOST), never from here.
 config:
   portfolio:cmsHostname: cms.matt-winfield.com
+  # PostHog project with the site's analytics and feature flags (not secret)
+  portfolio:posthogProjectId: "25261"
