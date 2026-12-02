@@ -6,6 +6,24 @@
 
 > This repo is public. Keep account IDs, zone IDs, emails and anything else private out of it. Those values live in `infrastructure`, or are read at deploy time from Pulumi stack outputs.
 
+## Implementation notes (where the build differs from this plan)
+
+The plan below is kept as written. Where the implementation differs:
+
+- **Repo layout:** this repo is a pnpm workspace, against §3.2's "no workspace" decision. The Remix site moved to `site/`, alongside `cms/` and `infra/`, with one lockfile and **one oxlint and one oxfmt config at the root** for every package. The site's direct dependencies are pinned to the versions the old lockfile resolved. `site/Dockerfile` builds from the repository root. The site's tsconfig pins React 18 types, because `cms/` brings React 19's.
+- **CI:** one workflow, `.github/workflows/master.yml`, instead of a separate `cms.yml`. The Docker push runs after the CMS deploy on `master`. The Worker is deployed with `--secrets-file`, so its secrets go up in the same version, with no window without `PAYLOAD_SECRET`.
+- **CMS build scripts:** `build` is `next build` and `build:worker` is `opennextjs-cloudflare build`. OpenNext calls the package's own `build` script, so `build` must never call OpenNext; doing so recursed until the machine ran out of memory.
+- **Remote bindings:** the D1 and R2 bindings are marked `"remote": true`. That only takes effect with `PAYLOAD_REMOTE_BINDINGS=true` (CI's migrate and seed); builds and local dev stay local.
+- **ci-credentials:** the CI Cloudflare tokens are **account-owned** (`cloudflare.AccountToken`), like the existing infrastructure token. The minter is a **user** token with _Account API Tokens Write/Read_ and _Account Settings Read_, created with `npx cf user tokens create`. Permission groups are looked up by name _and_ scope, since some names exist at both account and zone level. The Pulumi token is an organization token with the Member role (`pulumiTokenKind: personal` falls back to a personal token).
+- **Content fidelity:** the CMS keeps everything the MDX had, and both sources render pixel-identically:
+  - `h1` headings are allowed in the editor.
+  - `tsx` is its own code language.
+  - Code blocks have a _Highlight lines_ field for rehype-pretty-code line highlights.
+  - Quote paragraph breaks are kept.
+  - Image alt text comes from the Markdown.
+- **Flags for first-time visitors:** visitors without posthog-js's cookie are evaluated as `anonymous`. Remix runs root and route loaders in parallel, so a server-generated ID can't be shared between them. That's fine for this rollout (opted-in visitors, then everyone).
+- **Local dev sign-in:** `PAYLOAD_DEV_AUTH=true` signs you in as `dev@example.com`. Payload's password login is off everywhere, so the database schema is the same locally and in production.
+
 ## 1. Goal
 
 Move the content that is currently hardcoded in the Remix app into a Payload CMS instance running on Cloudflare:
