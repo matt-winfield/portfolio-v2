@@ -36,15 +36,15 @@ Locally, D1 and R2 are emulated by wrangler and `PAYLOAD_DEV_AUTH=true` signs yo
 
 ## Scripts
 
-| Script                               | What                                                                          |
-| ------------------------------------ | ----------------------------------------------------------------------------- |
-| `pnpm dev`                           | Next.js dev server                                                            |
-| `pnpm build`                         | `next build` only. OpenNext calls this itself, so it must never call OpenNext |
-| `pnpm build:worker`                  | OpenNext build: `.open-next/worker.js` and assets                             |
-| `pnpm deploy`                        | Build and deploy the Worker (CI does this, see `.github/workflows/cms.yml`)   |
-| `pnpm check`                         | Typecheck, oxlint (warnings fail), oxfmt, unit tests                          |
-| `pnpm generate:types`                | Regenerate Cloudflare env types and the Payload types in the site's tree      |
-| `pnpm payload migrate:create <name>` | New migration after a schema change. Commit it with the change                |
+| Script                               | What                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------ |
+| `pnpm dev`                           | Next.js dev server                                                             |
+| `pnpm build`                         | `next build` only. OpenNext calls this itself, so it must never call OpenNext  |
+| `pnpm build:worker`                  | OpenNext build: `.open-next/worker.js` and assets                              |
+| `pnpm run deploy`                    | Build and deploy the Worker (CI does this, see `.github/workflows/master.yml`) |
+| `pnpm check`                         | Typecheck, oxlint (warnings fail), oxfmt, unit tests                           |
+| `pnpm generate:types`                | Regenerate Cloudflare env types and the Payload types in the site's tree       |
+| `pnpm payload migrate:create <name>` | New migration after a schema change. Commit it with the change                 |
 
 ## Schema changes
 
@@ -54,6 +54,6 @@ Locally, D1 and R2 are emulated by wrangler and `PAYLOAD_DEV_AUTH=true` signs yo
 
 ## Deploying
 
-Merging to `master` runs `.github/workflows/cms.yml`: Pulumi creates or updates the D1 database, R2 bucket, secrets and Access app (`infra/`), then CI migrates D1, builds and deploys the Worker, uploads its secrets and runs the seed.
+Merging to `master` runs `.github/workflows/master.yml`: Pulumi creates or updates the D1 database, R2 bucket, secrets and Access app (`infra/`), then CI migrates D1, builds and deploys the Worker, uploads its secrets and runs the seed.
 
 The Worker runs on the Workers Free plan (10 ms CPU per request). If it hits the CPU limit, see §11 of the plan for when and how to upgrade.

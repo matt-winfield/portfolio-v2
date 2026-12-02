@@ -13,7 +13,7 @@ const adminAccess = createAdminAccess(shared, cmsHostname);
 const workerSecrets = createWorkerSecrets();
 const cmsContentFlag = createCmsContentFlag(posthogProjectId);
 
-// Read by CI (.github/workflows/cms.yml) and written into cms/wrangler.jsonc by
+// Read by CI (.github/workflows/master.yml) and written into cms/wrangler.jsonc by
 // scripts/apply-outputs-to-wrangler.ts. Nothing is copied by hand.
 
 /** Public URL of the CMS. */
