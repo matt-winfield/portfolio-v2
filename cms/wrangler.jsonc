@@ -23,6 +23,9 @@
       // Placeholder. CI writes the real ID from the Pulumi output d1DatabaseId
       // (infra/scripts/apply-outputs-to-wrangler.ts). Local dev uses local D1, so this is fine.
       "database_id": "00000000-0000-0000-0000-000000000000",
+      // Used remotely only when PAYLOAD_REMOTE_BINDINGS=true (CI's migrate and seed steps, see
+      // src/payload.config.ts); local dev and builds always use the local emulation
+      "remote": true,
     },
   ],
   "r2_buckets": [
@@ -30,6 +33,7 @@
       "binding": "R2",
       // Created by Pulumi (infra/src/storage.ts); the name must match infra/src/config.ts
       "bucket_name": "portfolio-cms-media",
+      "remote": true,
     },
   ],
   "vars": {
