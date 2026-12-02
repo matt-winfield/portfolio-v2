@@ -48,14 +48,14 @@ All of these come from `ci-credentials` in `matt-winfield/infrastructure`.
 
 ## CI
 
-[`.github/workflows/master.yml`](../.github/workflows/master.yml) runs the checks and `pulumi preview` (posted on the PR) on pull requests, and `pulumi up` on merge to `master`, before deploying the CMS. **CI owns `up`**; run `pnpm preview` locally if you like, but apply through a PR.
+[`.github/workflows/master.yml`](../.github/workflows/master.yml) runs the checks and `pulumi preview` (posted on the PR) on pull requests, and `pulumi up` on merge to `master`, before deploying the CMS. **CI owns `up`**; run `pnpm run preview` locally if you like, but apply through a PR.
 
 ## Day to day
 
 ```bash
 pnpm install
 pnpm check      # typecheck, oxlint (warnings fail), oxfmt, tests
-pnpm preview    # pulumi preview --stack prod (needs the credentials above)
+pnpm run preview  # pulumi preview --stack prod (needs the credentials above)
 ```
 
 To regenerate the PostHog SDK (e.g. to upgrade the provider), run `pulumi package add terraform-provider posthog/posthog` and commit `sdks/posthog` and the `packages` entry in `Pulumi.yaml`.

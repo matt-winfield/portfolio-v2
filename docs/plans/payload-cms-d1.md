@@ -207,7 +207,7 @@ config:
       credentials: [pulumi] # its Cloudflare token stays as it is for now (see §5.1.6)
 ```
 
-Every repo that runs Pulumi in CI goes in this list with at least `pulumi`. Adding a future IaC repo means adding one entry and running `pnpm up`.
+Every repo that runs Pulumi in CI goes in this list with at least `pulumi`. Adding a future IaC repo means adding one entry and running `pnpm run up`.
 
 The account ID comes from `src/config.ts`, the same literal as `infrastructure/cloudflare/src/config.ts`. It's fine in that private repo.
 
@@ -309,7 +309,7 @@ export function createCloudflareTokens() {
 
 #### 5.1.5 Where it runs
 
-`infrastructure/cloudflare` is applied by CI on merge. `ci-credentials` is the exception: **the agent applies it locally** with `pnpm up`. Its inputs are root credentials: the token minter can create a token with any permission, and the `gh` token can write secrets into any listed repo. Those stay on the owner's machine rather than in GitHub.
+`infrastructure/cloudflare` is applied by CI on merge. `ci-credentials` is the exception: **the agent applies it locally** with `pnpm run up`. Its inputs are root credentials: the token minter can create a token with any permission, and the `gh` token can write secrets into any listed repo. Those stay on the owner's machine rather than in GitHub.
 
 - CI runs only `pnpm check` on PRs that touch `ci-credentials/`, since a preview would need the root credentials.
 - With no expiry, it only needs applying when something changes: adding a repo, changing scopes, or revoking a token. There's nothing to schedule.
@@ -318,7 +318,7 @@ export function createCloudflareTokens() {
 
 Today `infrastructure` has a hand-made `PULUMI_ACCESS_TOKEN` **repository secret** (see `cloudflare/README.md`). GitHub secrets can't be read back, so it isn't copied; the shared token replaces it.
 
-1. The first `pnpm up` writes the shared token into `infrastructure`'s `PULUMI_ACCESS_TOKEN` repository secret, overwriting the hand-made value. GitHub's API replaces an existing secret of the same name.
+1. The first `pnpm run up` writes the shared token into `infrastructure`'s `PULUMI_ACCESS_TOKEN` repository secret, overwriting the hand-made value. GitHub's API replaces an existing secret of the same name.
 2. Check that the Cloudflare workflow still works: `gh workflow run cloudflare.yml --repo matt-winfield/infrastructure`, then `gh run watch`. The preview and `up` should show no changes.
 3. The owner deletes the old token in Pulumi Cloud (Settings → Access tokens). It's the one not named `ci (all IaC repos, …)`, and its "last used" date stops changing after step 1.
 4. Update `cloudflare/README.md`'s Credentials table: `PULUMI_ACCESS_TOKEN` is now managed by `ci-credentials`.
@@ -403,7 +403,7 @@ It also asserts that the worker, D1 and R2 names match. It runs only in CI, and 
 
 ### 6.5 Local use
 
-`infra/README.md` follows the same structure as `infrastructure/cloudflare/README.md`: what's managed, the layout table, credentials, CI, day to day. The agent runs `pnpm preview` locally, with a Cloudflare token and PostHog key in its env, to check the code. **CI owns `up`.**
+`infra/README.md` follows the same structure as `infrastructure/cloudflare/README.md`: what's managed, the layout table, credentials, CI, day to day. The agent runs `pnpm run preview` locally, with a Cloudflare token and PostHog key in its env, to check the code. **CI owns `up`.**
 
 ## 7. Phase 3: `cms/` (Payload on Workers, deployed by wrangler)
 
@@ -804,10 +804,10 @@ Workers Free gives **10 ms CPU per request** and 100k requests/day. A request ov
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | 0   | Prerequisites (§4). Mint the token minter with `cf`. Ask the owner for the GitHub OAuth App and the PostHog key                                                        | local          | All present                                                                                                             |
 | 1   | `infrastructure` PR: the `ci-credentials` project (§5.1) and the `cloudflare-dns` IdP and outputs (§5.2). Set the new config secrets with `pulumi config set --secret` | infrastructure | `pnpm check` green, and the `cloudflare` preview shows only the new IdP and outputs                                     |
-| 2   | After the owner merges: CI applies `cloudflare-dns`, the agent runs `pnpm up` in `ci-credentials`, then does the Pulumi token migration (§5.1.6)                       | local + CI     | §5 "Done when"                                                                                                          |
+| 2   | After the owner merges: CI applies `cloudflare-dns`, the agent runs `pnpm run up` in `ci-credentials`, then does the Pulumi token migration (§5.1.6)                       | local + CI     | §5 "Done when"                                                                                                          |
 | 3   | Branch in `portfolio-v2`. Scaffold `cms/` (§7.1 gotchas), add collections, the Access strategy and `migrate:create`                                                    | local          | `pnpm --dir cms dev` works with local D1, and autoLogin reaches the admin                                               |
 | 4   | Seed, run locally                                                                                                                                                      | local          | All content in the local admin, code blocks render                                                                      |
-| 5   | `infra/` project (§6). `pulumi stack init matt-winfield-org/portfolio/prod`, then `pnpm preview` locally                                                               | local          | Preview shows D1, R2, the secret, the Access app and the flag, and the StackReference resolves. **Do not `up` locally** |
+| 5   | `infra/` project (§6). `pulumi stack init matt-winfield-org/portfolio/prod`, then `pnpm run preview` locally                                                               | local          | Preview shows D1, R2, the secret, the Access app and the flag, and the StackReference resolves. **Do not `up` locally** |
 | 6   | Site changes and flag plumbing (§8, §9.2–9.3) against the local CMS                                                                                                    | local          | Typecheck, unit and parity tests pass. e2e passes in `flag-off` and `flag-on`. Flag-off is pixel-identical to `master`  |
 | 7   | Workflows (§10), `.dockerignore`, `infra/README.md`, README section                                                                                                    | local          | `actionlint` clean                                                                                                      |
 | 8   | Open **one PR**                                                                                                                                                        | GitHub         | `check` and `infra-preview` green, and the owner reviews                                                                |
