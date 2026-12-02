@@ -9,18 +9,18 @@ Tests should be written from the perspective of the user, and know as little abo
 
 This means that tests should be written in a way that reflects how a user would interact with the application. For example:
 
-- Click the button with text "OK", then the modal should close
-  - **NOT** When the button with ID "submit-button" is clicked, then the modal should close
-  - **NOT** When the button is clicked, then a `closeModal` function is called/action is dispatched
-  - **NOT** When the button is clicked, then the `modalMock.close` function is called
+-   Click the button with text "OK", then the modal should close
+    -   **NOT** When the button with ID "submit-button" is clicked, then the modal should close
+    -   **NOT** When the button is clicked, then a `closeModal` function is called/action is dispatched
+    -   **NOT** When the button is clicked, then the `modalMock.close` function is called
 
 This approach ensures that tests are resilient to changes in the implementation details - the component can be refactored without having to update the tests.
 
 If you have to mock implementation details, then you are coupling the tests to the implementation, and they will break when the implementation changes.
 
-- Only network requests, databases, randomness, time, and third-party systems should be mocked.
-- Do not mock implementation details of your own code, such as functions, components, or classes.
-- Avoid mocking third-party libraries unless absolutely necessary, as this ties the tests to the specific implementation of that library.
+-   Only network requests, databases, randomness, time, and third-party systems should be mocked.
+-   Do not mock implementation details of your own code, such as functions, components, or classes.
+-   Avoid mocking third-party libraries unless absolutely necessary, as this ties the tests to the specific implementation of that library.
 
 If you have to change tests when you change the implementation, then those tests provide no confidence that your change is safe, and are just a maintenance burden that slows down development.
 
@@ -58,9 +58,9 @@ Nobody seems to agree on the exact definition on what is a "unit" vs "component"
 
 For example, a test for a React component which renders some other components
 
-- Some say it's a unit test because it's a single thing that you can construct in one line with a single interface and outputs (The buttons/text within the rendered output).
-- Some say it's a component test because you're rendering a component and it's not purely logic (there's UI, state, the React framework etc.).
-- Some say it's an integration test because you are combining multiple components into another system.
+-   Some say it's a unit test because it's a single thing that you can construct in one line with a single interface and outputs (The buttons/text within the rendered output).
+-   Some say it's a component test because you're rendering a component and it's not purely logic (there's UI, state, the React framework etc.).
+-   Some say it's an integration test because you are combining multiple components into another system.
 
 I think trying to agree on a name for this is a waste of time. I don't care what label you want to put on this test. It does not change how the test is written, just keep it as user-focused as possible.
 
@@ -72,7 +72,7 @@ For end-to-end tests, your entire infrastructure (frontend, APIs and databases) 
 
 Any dependencies that cannot be included in the stack (e.g. third party APIs) should be mocked.
 
-- Consider writing contract tests for those mocked dependencies that assert that they conform to the expected API.
+-   Consider writing contract tests for those mocked dependencies that assert that they conform to the expected API.
 
 ## Use test-driven development (most of the time)
 
@@ -84,21 +84,21 @@ This also ensures high test coverage, as you are writing tests for every feature
 
 ### Great use cases for tdd
 
-- Fixing a bug
-- Pure functions (mainly utility libraries, or packages/libraries with public API e.g. A/B testing library)
-- (Well-Defined) UI components with design specifications
-- API endpoints
-  - This really extends to anything with clearly defined inputs and outputs - Mock as little as possible (don't mock third party libraries, do mock network requests)
+-   Fixing a bug
+-   Pure functions (mainly utility libraries, or packages/libraries with public API e.g. A/B testing library)
+-   (Well-Defined) UI components with design specifications
+-   API endpoints
+    -   This really extends to anything with clearly defined inputs and outputs - Mock as little as possible (don't mock third party libraries, do mock network requests)
 
 ### When not to use TDD
 
-- Experimental UI components or prototypes
-  - If there is a rough idea of the feature functionality but we want to play with it, it's impractical to TDD - Writing tests for logic first before writing any UI code may encourage overly complex implementation. In this situation, it's best to experiment with the UI components/flow first (with no-op or very basic logic handlers), then write UI level tests for the logic, then implement the logic. This still achieves the same end result of good test coverage, and high level tests that are not tied to the implementation details.
-- Exploratory development/Proof of Concept
-  - TDD forces you to decide on the interface a solution will have upfront - This is not what we want when quickly exploring multiple potential solutions to a problem.
-  - In this case we do not want to limit our ability to rapidly experiment with different ideas.
-- Tooling/scripts
-  - Often there are some helper scripts or tools that are written to help out developers, generate documentation or reports etc. These are often some variation of "read files from file system, extract information, write new files", and due to the heavy filesystem reliance would be overly cumbersome to write tests for, and as long as this is only for internal use/not a production system they would not provide much value. If it has complicated logic I might write tests for those functions, but not the file reading/writing.
+-   Experimental UI components or prototypes
+    -   If there is a rough idea of the feature functionality but we want to play with it, it's impractical to TDD - Writing tests for logic first before writing any UI code may encourage overly complex implementation. In this situation, it's best to experiment with the UI components/flow first (with no-op or very basic logic handlers), then write UI level tests for the logic, then implement the logic. This still achieves the same end result of good test coverage, and high level tests that are not tied to the implementation details.
+-   Exploratory development/Proof of Concept
+    -   TDD forces you to decide on the interface a solution will have upfront - This is not what we want when quickly exploring multiple potential solutions to a problem.
+    -   In this case we do not want to limit our ability to rapidly experiment with different ideas.
+-   Tooling/scripts
+    -   Often there are some helper scripts or tools that are written to help out developers, generate documentation or reports etc. These are often some variation of "read files from file system, extract information, write new files", and due to the heavy filesystem reliance would be overly cumbersome to write tests for, and as long as this is only for internal use/not a production system they would not provide much value. If it has complicated logic I might write tests for those functions, but not the file reading/writing.
 
 ### Be careful not to take TDD too far
 

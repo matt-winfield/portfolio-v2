@@ -6,9 +6,9 @@ We're going to use [remix-18next](https://github.com/sergiodxa/remix-i18next) to
 
 # Aims
 
-- Be able to translate our app into multiple languages
-- Be able to split our translations into multiple files, and only download them as and when we need them.
-- Full type-safety for namespaces and translation keys, to avoid typos and to give us auto-complete in the editor.
+-   Be able to translate our app into multiple languages
+-   Be able to split our translations into multiple files, and only download them as and when we need them.
+-   Full type-safety for namespaces and translation keys, to avoid typos and to give us auto-complete in the editor.
 
 ## Step 1: Create a new project
 
@@ -73,8 +73,8 @@ In `en/common.json`, place the following contents:
 
 ```json
 {
-  "title": "Hello, world!",
-  "subtitle": "Testing translations!"
+    "title": "Hello, world!",
+    "subtitle": "Testing translations!"
 }
 ```
 
@@ -82,8 +82,8 @@ In `es/common.json`:
 
 ```json
 {
-  "title": "¡Hola Mundo!",
-  "subtitle": "¡Probando traducciones!"
+    "title": "¡Hola Mundo!",
+    "subtitle": "¡Probando traducciones!"
 }
 ```
 
@@ -91,7 +91,7 @@ In `en/first-feature.json`, place the following contents:
 
 ```json
 {
-  "test": "Test"
+    "test": "Test"
 }
 ```
 
@@ -99,7 +99,7 @@ In `es/first-feature.json`, place the following contents:
 
 ```json
 {
-  "test": "Prueba"
+    "test": "Prueba"
 }
 ```
 
@@ -109,15 +109,15 @@ In the `app` folder, create an `i18n.ts` file with the following contents:
 
 ```ts
 export default {
-  // This is the list of languages your application supports
-  supportedLngs: ["en", "es"],
-  // This is the language you want to use in case
-  // if the user language is not in the supportedLngs
-  fallbackLng: "en",
-  // The default namespace to use if not specified
-  defaultNS: "common",
-  // Suspense is important, it prevents the page from loading until we have the translations
-  react: { useSuspense: true },
+    // This is the list of languages your application supports
+    supportedLngs: ['en', 'es'],
+    // This is the language you want to use in case
+    // if the user language is not in the supportedLngs
+    fallbackLng: 'en',
+    // The default namespace to use if not specified
+    defaultNS: 'common',
+    // Suspense is important, it prevents the page from loading until we have the translations
+    react: { useSuspense: true },
 };
 ```
 
@@ -126,23 +126,23 @@ This file is used to configure `i18next`. The `useSuspense: true` option is impo
 Also inside the `app` folder, create an `i18next.server.ts` file with the following contents:
 
 ```ts
-import { resolve } from "node:path";
-import Backend from "i18next-fs-backend";
-import { RemixI18Next } from "remix-i18next";
-import i18n from "#app/i18n.ts";
+import { resolve } from 'node:path';
+import Backend from 'i18next-fs-backend';
+import { RemixI18Next } from 'remix-i18next';
+import i18n from '#app/i18n.ts';
 
 let i18next = new RemixI18Next({
-  detection: {
-    supportedLanguages: i18n.supportedLngs,
-    fallbackLanguage: i18n.fallbackLng,
-  },
-  i18next: {
-    ...i18n,
-    backend: {
-      loadPath: resolve("./public/locales/{{lng}}/{{ns}}.json"),
+    detection: {
+        supportedLanguages: i18n.supportedLngs,
+        fallbackLanguage: i18n.fallbackLng,
     },
-  },
-  plugins: [Backend],
+    i18next: {
+        ...i18n,
+        backend: {
+            loadPath: resolve('./public/locales/{{lng}}/{{ns}}.json'),
+        },
+    },
+    plugins: [Backend],
 });
 
 export default i18next;
@@ -153,60 +153,60 @@ This is the configuration that will run on the server-side to get the translatio
 Now update `entry.client.tsx` with the following code:
 
 ```tsx
-import { RemixBrowser } from "@remix-run/react";
-import * as i18next from "i18next";
-import { type i18n as i18nType, type Module } from "i18next";
-import LanguageDetector from "i18next-browser-languagedetector";
-import Backend from "i18next-http-backend";
-import { startTransition, StrictMode } from "react";
-import { hydrateRoot } from "react-dom/client";
-import { I18nextProvider, initReactI18next } from "react-i18next";
-import { getInitialNamespaces } from "remix-i18next";
-import i18n from "#app/i18n.ts";
+import { RemixBrowser } from '@remix-run/react';
+import * as i18next from 'i18next';
+import { type i18n as i18nType, type Module } from 'i18next';
+import LanguageDetector from 'i18next-browser-languagedetector';
+import Backend from 'i18next-http-backend';
+import { startTransition, StrictMode } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { I18nextProvider, initReactI18next } from 'react-i18next';
+import { getInitialNamespaces } from 'remix-i18next';
+import i18n from '#app/i18n.ts';
 
-if (ENV.MODE === "production" && ENV.SENTRY_DSN) {
-  import("./utils/monitoring.client.tsx").then(({ init }) => init());
+if (ENV.MODE === 'production' && ENV.SENTRY_DSN) {
+    import('./utils/monitoring.client.tsx').then(({ init }) => init());
 }
 
 async function hydrate() {
-  await i18next
-    .use(initReactI18next) // Tell i18next to use the react-i18next plugin
-    .use(LanguageDetector as unknown as Module) // Setup a client-side language detector
-    .use(Backend) // Setup your backend
-    .init({
-      ...i18n, // spread the configuration
-      // This function detects the namespaces your routes rendered while SSR use
-      ns: getInitialNamespaces(),
-      backend: { loadPath: "/locales/{{lng}}/{{ns}}.json" },
-      detection: {
-        // Here only enable htmlTag detection, we'll detect the language only
-        // server-side with remix-i18next, by using the `<html lang>` attribute
-        // we can communicate to the client the language detected server-side
-        order: ["htmlTag"],
-        // Because we only use htmlTag, there's no reason to cache the language
-        // on the browser, so we disable it
-        caches: [],
-      },
-    });
+    await i18next
+        .use(initReactI18next) // Tell i18next to use the react-i18next plugin
+        .use(LanguageDetector as unknown as Module) // Setup a client-side language detector
+        .use(Backend) // Setup your backend
+        .init({
+            ...i18n, // spread the configuration
+            // This function detects the namespaces your routes rendered while SSR use
+            ns: getInitialNamespaces(),
+            backend: { loadPath: '/locales/{{lng}}/{{ns}}.json' },
+            detection: {
+                // Here only enable htmlTag detection, we'll detect the language only
+                // server-side with remix-i18next, by using the `<html lang>` attribute
+                // we can communicate to the client the language detected server-side
+                order: ['htmlTag'],
+                // Because we only use htmlTag, there's no reason to cache the language
+                // on the browser, so we disable it
+                caches: [],
+            },
+        });
 
-  startTransition(() => {
-    hydrateRoot(
-      document,
-      <I18nextProvider i18n={i18next as unknown as i18nType}>
-        <StrictMode>
-          <RemixBrowser />
-        </StrictMode>
-      </I18nextProvider>,
-    );
-  });
+    startTransition(() => {
+        hydrateRoot(
+            document,
+            <I18nextProvider i18n={i18next as unknown as i18nType}>
+                <StrictMode>
+                    <RemixBrowser />
+                </StrictMode>
+            </I18nextProvider>,
+        );
+    });
 }
 
 if (window.requestIdleCallback) {
-  window.requestIdleCallback(hydrate);
+    window.requestIdleCallback(hydrate);
 } else {
-  // Safari doesn't support requestIdleCallback
-  // https://caniuse.com/requestidlecallback
-  window.setTimeout(hydrate, 1);
+    // Safari doesn't support requestIdleCallback
+    // https://caniuse.com/requestidlecallback
+    window.setTimeout(hydrate, 1);
 }
 ```
 
@@ -254,19 +254,19 @@ This configures the server-side to find the browser language from the request ob
 Finally, in `root.tsx,` add the locale to the `loader` function (if you don't have a root loader, you'll need to create this. It's already created in the epic stack template):
 
 ```ts
-import i18next from "./i18next.server.ts";
+import i18next from './i18next.server.ts';
 
 // ...
 
 export async function loader({ request }: DataFunctionArgs) {
-  const locale = await i18next.getLocale(request);
+    const locale = await i18next.getLocale(request);
 
-  // ... Other stuff you might need to load in your root loader
+    // ... Other stuff you might need to load in your root loader
 
-  return json({
-    locale,
-    // ... Anything else your loader was returning
-  });
+    return json({
+        locale,
+        // ... Anything else your loader was returning
+    });
 }
 ```
 
@@ -277,34 +277,34 @@ That was a lot of configuration! But now everything is ready to use, so let's ad
 Edit the `index` page of your application. For most Remix apps this will be directly in the `app/routes` folder, but if you're using the Epic Stack template like me, this is located at `app/routes/marketing+/index.tsx`. Change the content to this code:
 
 ```tsx
-import { type MetaFunction } from "@remix-run/node";
-import { useTranslation } from "react-i18next";
+import { type MetaFunction } from '@remix-run/node';
+import { useTranslation } from 'react-i18next';
 
-export const meta: MetaFunction = () => [{ title: "Epic Notes" }];
+export const meta: MetaFunction = () => [{ title: 'Epic Notes' }];
 
 export default function Index() {
-  const { t } = useTranslation();
-  return (
-    <main className="relative min-h-screen sm:flex sm:items-center sm:justify-center">
-      <div className="relative sm:pb-16 sm:pt-8">
-        <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-          <div className="relative shadow-xl sm:overflow-hidden sm:rounded-2xl">
-            <div className="absolute inset-0">
-              <div className="absolute inset-0 bg-[color:rgba(30,23,38,0.5)] mix-blend-multiply" />
+    const { t } = useTranslation();
+    return (
+        <main className="relative min-h-screen sm:flex sm:items-center sm:justify-center">
+            <div className="relative sm:pb-16 sm:pt-8">
+                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                    <div className="relative shadow-xl sm:overflow-hidden sm:rounded-2xl">
+                        <div className="absolute inset-0">
+                            <div className="absolute inset-0 bg-[color:rgba(30,23,38,0.5)] mix-blend-multiply" />
+                        </div>
+                        <div className="lg:pt-18 relative px-4 pb-8 pt-8 sm:px-6 sm:pb-14 sm:pt-16 lg:px-8 lg:pb-20">
+                            <h1 className="text-center text-mega font-extrabold tracking-tight sm:text-8xl lg:text-9xl">
+                                <span>{t('title')}</span>
+                            </h1>
+                            <h2 className="text-center text-2xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+                                <span>{t('subtitle')}</span>
+                            </h2>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div className="lg:pt-18 relative px-4 pb-8 pt-8 sm:px-6 sm:pb-14 sm:pt-16 lg:px-8 lg:pb-20">
-              <h1 className="text-center text-mega font-extrabold tracking-tight sm:text-8xl lg:text-9xl">
-                <span>{t("title")}</span>
-              </h1>
-              <h2 className="text-center text-2xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-                <span>{t("subtitle")}</span>
-              </h2>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-  );
+        </main>
+    );
 }
 ```
 
@@ -317,8 +317,8 @@ You might notice that when you type `t('` you don't get any suggestions as to wh
 You can use different namespaces (translation files) by specifying them in the `useTranslation()` hook:
 
 ```ts
-const { t } = useTranslation("first-feature"); // Just one namespace
-const { t } = useTranslation(["common", "first-feature"]); // Multiple namespaces
+const { t } = useTranslation('first-feature'); // Just one namespace
+const { t } = useTranslation(['common', 'first-feature']); // Multiple namespaces
 ```
 
 For example, in the about.tsx file, change the content to this code:
@@ -364,24 +364,24 @@ You can now add as many translations and namespaces as you want, and each page w
 
 We can add full type-safety to this system, which gives us some key benefits:
 
-- **Compile-time type checking of namespaces and keys** - typos or missing namespaces / keys will be found easily
-- **Autocomplete** - Your editor will suggest valid namespaces/keys as you type them, which is very helpful when you have hundreds of translations
+-   **Compile-time type checking of namespaces and keys** - typos or missing namespaces / keys will be found easily
+-   **Autocomplete** - Your editor will suggest valid namespaces/keys as you type them, which is very helpful when you have hundreds of translations
 
 We do this by extending the i18next `CustomTypeOptions` interface, as described in the i18next documentation. Add the following to the top of the `i18n.ts` file:
 
 ```ts
-import "i18next";
-import type common from "#public/locales/en/common.json";
-import type firstFeature from "#public/locales/en/first-feature.json";
+import 'i18next';
+import type common from '#public/locales/en/common.json';
+import type firstFeature from '#public/locales/en/first-feature.json';
 
-declare module "i18next" {
-  interface CustomTypeOptions {
-    defaultNS: "ns1";
-    resources: {
-      common: typeof common;
-      "first-feature": typeof firstFeature;
-    };
-  }
+declare module 'i18next' {
+    interface CustomTypeOptions {
+        defaultNS: 'ns1';
+        resources: {
+            common: typeof common;
+            'first-feature': typeof firstFeature;
+        };
+    }
 }
 
 // ... The previous content goes here
