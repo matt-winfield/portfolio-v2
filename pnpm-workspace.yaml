@@ -1,0 +1,15 @@
+packages:
+  - site
+  - cms
+  - infra
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+  sharp: false
+  unrs-resolver: false
+  protobufjs: false
+  # Postinstall only prints a funding message
+  core-js: false
+  # Generated PostHog SDK (infra, `pulumi package add`); its postinstall compiles it with tsc
+  "@pulumi/posthog@file:infra/sdks/posthog": true

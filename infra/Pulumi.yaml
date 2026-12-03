@@ -1,0 +1,15 @@
+name: portfolio
+description: portfolio-v2's Cloudflare resources (CMS database, media bucket, Access app) and its PostHog feature flag
+runtime:
+  name: nodejs
+  options:
+    packagemanager: pnpm
+packages:
+  # PostHog's Terraform provider, bridged by `pulumi package add terraform-provider posthog/posthog`.
+  # The generated SDK is committed in sdks/posthog.
+  posthog:
+    source: terraform-provider
+    version: 1.5.1
+    parameters:
+      - posthog/posthog
+      - 1.1.4

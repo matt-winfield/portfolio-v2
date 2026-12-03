@@ -1,0 +1,26 @@
+{
+  "name": "portfolio-infra",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm test",
+    "preview": "pulumi preview --stack prod",
+    "up": "pulumi up --stack prod",
+    "apply-outputs": "tsx scripts/apply-outputs-to-wrangler.ts"
+  },
+  "dependencies": {
+    "@pulumi/cloudflare": "6.24.0",
+    "@pulumi/posthog": "file:sdks/posthog",
+    "@pulumi/pulumi": "3.276.0",
+    "@pulumi/random": "4.21.6",
+    "jsonc-parser": "3.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

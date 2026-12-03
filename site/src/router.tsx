@@ -1,0 +1,37 @@
+import { QueryClient } from "@tanstack/react-query";
+import { createRouter } from "@tanstack/react-router";
+import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+
+import { GeneralErrorBoundary } from "./components/errorBoundary";
+import { NotFound } from "./components/notFound";
+import { routeTree } from "./routeTree.gen";
+
+/**
+ * A router per request (Start calls this for each SSR request and once in the browser), each with
+ * its own QueryClient, so no data is shared between visitors.
+ */
+export function getRouter() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: 60_000 } },
+  });
+
+  const router = createRouter({
+    routeTree,
+    context: { queryClient },
+    scrollRestoration: true,
+    defaultPreload: "intent",
+    // React Query decides freshness, not the router's preload cache
+    defaultPreloadStaleTime: 0,
+    defaultNotFoundComponent: NotFound,
+    defaultErrorComponent: ({ error }) => <GeneralErrorBoundary error={error} />,
+  });
+
+  setupRouterSsrQueryIntegration({ router, queryClient });
+  return router;
+}
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: ReturnType<typeof getRouter>;
+  }
+}

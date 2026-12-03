@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "ignorePatterns": [
+    "**/node_modules",
+    "**/build",
+    "**/coverage",
+    "**/.next",
+    "**/.open-next",
+    "**/.wrangler",
+    "cms/src/app/(payload)",
+    "cms/src/migrations/[0-9]*",
+    "cms/src/migrations/index.ts",
+    "cms/cloudflare-env.d.ts",
+    "infra/sdks",
+    "site/src/features/content/payload-types.ts",
+    "**/dist",
+    "site/src/routeTree.gen.ts",
+    "site/worker-configuration.d.ts",
+    "site/dist-*"
+  ],
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": ["__loaded"]
+      }
+    ],
+    "typescript/no-import-type-side-effects": "error"
+  }
+}

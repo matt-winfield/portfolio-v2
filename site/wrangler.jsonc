@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio-site",
+  // A custom entry (src/server.ts) that wraps TanStack Start's handler with the apex → www redirect
+  "main": "./src/server.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  // The site's hostnames. Custom domains, so wrangler creates and owns their DNS records and
+  // certificates. The apex only redirects to www (src/server.ts).
+  "routes": [
+    { "pattern": "www.matt-winfield.com", "custom_domain": true },
+    { "pattern": "matt-winfield.com", "custom_domain": true },
+  ],
+  // The CMS Worker (cms/), called directly instead of over the public internet
+  "services": [{ "binding": "CMS", "service": "portfolio-cms" }],
+  "vars": {
+    // Public CMS URL: media links in content point at it, and it's the fallback when there's no
+    // CMS binding (local dev, e2e)
+    "CMS_URL": "https://cms.matt-winfield.com",
+  },
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+
+  // Local and test configurations, selected with CLOUDFLARE_ENV. Never deployed: bindings and
+  // vars aren't inherited, so each one lists everything it needs.
+  "env": {
+    // pnpm dev: a CMS running locally (cms/, pnpm dev)
+    "dev": {
+      "vars": { "CMS_URL": "http://localhost:3000" },
+    },
+    // Playwright (playwright.config.ts): the mock CMS, with the cms-content flag forced off or on
+    "e2e-flag-off": {
+      "vars": { "CMS_URL": "http://localhost:3101", "FLAG_OVERRIDES": "cms-content=false" },
+    },
+    "e2e-flag-on": {
+      "vars": { "CMS_URL": "http://localhost:3101", "FLAG_OVERRIDES": "cms-content=true" },
+    },
+  },
+}
