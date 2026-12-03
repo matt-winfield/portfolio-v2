@@ -25,7 +25,7 @@ This repo is public, so nothing private (account ID, Access IDs) is stored here.
 | `index.ts`                             | Wires the modules together and declares the stack outputs CI reads                         |
 | `src/config.ts`                        | Stack config and resource names shared with `cms/wrangler.jsonc`                           |
 | `src/shared.ts`                        | `StackReference` to infrastructure's `cloudflare-dns` stack                                |
-| `src/database.ts`                      | D1 (`protect`ed), and the previous database until it's deleted                             |
+| `src/database.ts`                      | D1 (`protect`ed)                                                                           |
 | `src/storage.ts`                       | R2 (`protect`ed)                                                                           |
 | `src/secrets.ts`                       | The Worker's secrets                                                                       |
 | `src/access.ts`                        | Access app for `/admin`                                                                    |
