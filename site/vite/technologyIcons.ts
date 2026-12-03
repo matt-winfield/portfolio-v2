@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -69,58 +70,94 @@ const overrideFileName = /^[a-z0-9_-]+\.svg$/;
 const cacheDir = path.join(siteDir, "node_modules/.cache");
 
 /**
- * Copies the icons unless the same, complete set is already there (dev restarts, multiple builds).
- * Each run fills a folder of its own beside the destination (the same disk, so renaming works) and
- * then swaps it in, so a run never sees, or marks as done, a folder another run is still filling.
+ * Copies the icons into `destination` unless the same set is already there (dev restarts, multiple
+ * builds). Runs that overlap (a dev server and a build, say) take turns through a lock file, so
+ * only one fills and swaps in a folder at a time; the others then find it up to date.
  */
-function copyTechnologyIcons(destination: string): void {
+export function copyTechnologyIcons(destination: string): void {
   const icons = listTechnologyIcons();
   const overrides = fs
     .readdirSync(overridesDir)
     .map((name) => `${name}:${fs.statSync(path.join(overridesDir, name)).mtimeMs}`);
   const stamp = JSON.stringify({ simpleIcons: simpleIconsVersion(), overrides });
-  // Kept outside the public folder, so it isn't deployed
-  const stampFile = path.join(cacheDir, "technology-icons.json");
-  const upToDate =
+  // In node_modules/.cache, so neither is deployed; one pair per destination
+  const id = createHash("sha256").update(destination).digest("hex").slice(0, 12);
+  const stampFile = path.join(cacheDir, `technology-icons-${id}.json`);
+  const lockFile = path.join(cacheDir, `technology-icons-${id}.lock`);
+  const upToDate = () =>
     fs.existsSync(stampFile) &&
     fs.readFileSync(stampFile, "utf8") === stamp &&
-    hasEveryIcon(destination, icons);
-  if (upToDate) return;
+    holdsTheseIcons(destination, icons);
 
-  const staging = `${destination}.staging-${process.pid}-${Date.now()}`;
-  fs.mkdirSync(staging, { recursive: true });
-  for (const icon of icons) {
-    fs.copyFileSync(icon.file, path.join(staging, `${icon.key}.svg`));
-  }
-
-  const retired = `${staging}-old`;
-  let movedAside = false;
-  try {
-    fs.renameSync(destination, retired);
-    movedAside = true;
-  } catch (error) {
-    // Not there yet, or another run just moved it aside
-    if (errorCode(error) !== "ENOENT") throw error;
-  }
-  try {
-    fs.renameSync(staging, destination);
-  } catch (error) {
-    const anotherRunPublished =
-      ["ENOTEMPTY", "EEXIST"].includes(errorCode(error) ?? "") && hasEveryIcon(destination, icons);
-    if (!anotherRunPublished) {
-      // Put the previous icons back, and keep this run's copy for a look
-      if (movedAside && !fs.existsSync(destination)) fs.renameSync(retired, destination);
-      throw error;
-    }
+  if (upToDate()) return;
+  withLock(lockFile, () => {
+    // Another run may have copied them while this one waited
+    if (upToDate()) return;
+    // Beside the destination, on the same disk, so the rename is instant
+    const staging = `${destination}.staging-${process.pid}`;
     fs.rmSync(staging, { recursive: true, force: true });
-  }
-  fs.rmSync(retired, { recursive: true, force: true });
-  fs.mkdirSync(cacheDir, { recursive: true });
-  fs.writeFileSync(stampFile, stamp);
+    fs.mkdirSync(staging, { recursive: true });
+    for (const icon of icons) {
+      fs.copyFileSync(icon.file, path.join(staging, `${icon.key}.svg`));
+    }
+    fs.rmSync(destination, { recursive: true, force: true });
+    fs.renameSync(staging, destination);
+    fs.writeFileSync(stampFile, stamp);
+  });
 }
 
-function hasEveryIcon(folder: string, icons: TechnologyIcon[]): boolean {
-  return icons.every((icon) => fs.existsSync(path.join(folder, `${icon.key}.svg`)));
+/** Lock files older than this are left over from a run that crashed */
+const staleLockMs = 2 * 60 * 1000;
+
+/** Runs `task` while holding `lockFile`, waiting for any other run that holds it. */
+function withLock(lockFile: string, task: () => void): void {
+  fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+  const giveUpAt = Date.now() + staleLockMs * 2;
+  for (;;) {
+    try {
+      // "wx" fails if the file exists: only one run can create it
+      fs.closeSync(fs.openSync(lockFile, "wx"));
+      break;
+    } catch (error) {
+      if (errorCode(error) !== "EEXIST") throw error;
+      if (Date.now() - lockCreatedAt(lockFile) > staleLockMs) {
+        fs.rmSync(lockFile, { force: true });
+        continue;
+      }
+      if (Date.now() > giveUpAt) {
+        throw new Error(`Timed out waiting for ${lockFile}`, { cause: error });
+      }
+      // Config loading is synchronous, so wait without an event loop
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    }
+  }
+  try {
+    task();
+  } finally {
+    fs.rmSync(lockFile, { force: true });
+  }
+}
+
+/** When the lock file was created, or now if it has just gone */
+function lockCreatedAt(lockFile: string): number {
+  try {
+    return fs.statSync(lockFile).mtimeMs;
+  } catch {
+    return Date.now();
+  }
+}
+
+/**
+ * Whether `folder` has every icon, with the current contents for the overrides (which can change
+ * between runs). Simple Icons files only change with its version, which the stamp covers.
+ */
+function holdsTheseIcons(folder: string, icons: TechnologyIcon[]): boolean {
+  return icons.every((icon) => {
+    const copy = path.join(folder, `${icon.key}.svg`);
+    if (!fs.existsSync(copy)) return false;
+    if (!icon.file.startsWith(overridesDir)) return true;
+    return fs.readFileSync(copy, "utf8") === fs.readFileSync(icon.file, "utf8");
+  });
 }
 
 function errorCode(error: unknown): string | undefined {
