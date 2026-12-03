@@ -13,3 +13,14 @@ allowBuilds:
   core-js: false
   # Generated PostHog SDK (infra, `pulumi package add`); its postinstall compiles it with tsc
   "@pulumi/posthog@file:infra/sdks/posthog": true
+
+# Security fixes for transitive dependencies whose parents pin vulnerable ranges (Dependabot)
+overrides:
+  # @lexical/headless (Payload's rich text) pins ^20
+  happy-dom: ">=21.0.4 <22"
+  # drizzle-kit → @esbuild-kit/core-utils pins ~0.18.20
+  "esbuild@<0.25.0": ">=0.25.0"
+  # miniflare and @cloudflare/vite-plugin pin 8.21.0 / 8.22.0
+  "ws@>=8.0.0 <8.23.0": ">=8.23.0 <9"
+  # @node-minify/terser (OpenNext) pins 5.46.0
+  "terser@>=5.0.0 <5.51.3": ">=5.51.3 <6"
