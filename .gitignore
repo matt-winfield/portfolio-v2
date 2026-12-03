@@ -1,19 +1,23 @@
+# Dependencies, caches and local env
 node_modules
 .cache
 .env
+.dev.vars*
 *.log
 .DS_Store
 coverage
+*.tsbuildinfo
 
-# site
-/site/dist
-/site/.wrangler
-/site/test-results/
-/site/playwright-report/
-/site/blob-report/
-/site/playwright/.cache/
-
-# Next.js build output (cms/; Turbopack also writes one at the workspace root)
+# Build output, in any package
+build/
+dist/
+dist-*/
 .next
-/site/dist-e2e-*
-/site/.dev.vars*
+.open-next
+.wrangler
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
