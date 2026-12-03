@@ -11,7 +11,7 @@ export default defineConfig({
   },
   plugins: [viteReact()],
   test: {
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "vite/**/*.test.ts"],
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     globals: true,

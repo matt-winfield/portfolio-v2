@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "generate:icon-options": "node scripts/generate-cms-icon-options.ts"
   },
   "dependencies": {
     "@mdx-js/react": "3.0.1",
@@ -61,14 +62,14 @@
     "@vitest/coverage-v8": "5.1.2",
     "autoprefixer": "10.4.19",
     "jsdom": "28.1.0",
+    "simple-icons": "^16.39.0",
     "tailwindcss": "3.4.3",
     "typescript": "5.9.3",
     "vite": "8.4.1",
-    "vite-plugin-svgr": "5.2.0",
     "vitest": "5.1.2",
     "wrangler": "4.170.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   }
 }

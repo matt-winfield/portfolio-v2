@@ -239,35 +239,7 @@ export interface Project {
 export interface Technology {
   id: number;
   name: string;
-  /**
-   * Icons shown for this technology, in order
-   */
-  iconKeys: (
-    | 'amazonwebservices'
-    | 'angular'
-    | 'csharp'
-    | 'css3'
-    | 'docker'
-    | 'git'
-    | 'githubactions'
-    | 'googlecloud'
-    | 'html5'
-    | 'javascript'
-    | 'microsoft'
-    | 'microsoftazure'
-    | 'mysql'
-    | 'nextdotjs'
-    | 'postgresql'
-    | 'prisma'
-    | 'pwa'
-    | 'react'
-    | 'redux'
-    | 'remix'
-    | 'sqlite'
-    | 'styledcomponents'
-    | 'tailwindcss'
-    | 'typescript'
-  )[];
+  iconKeys: string[];
   /**
    * List this on the skills page
    */

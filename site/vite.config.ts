@@ -6,7 +6,8 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { type Options, rehypePrettyCode } from "rehype-pretty-code";
 import { defineConfig } from "vite";
-import svgr from "vite-plugin-svgr";
+
+import { technologyIcons } from "./vite/technologyIcons";
 
 /** Code highlighting for the MDX content. CMS code blocks use the same options (highlight.server.ts). */
 const prettyCodeOptions: Options = {};
@@ -35,6 +36,7 @@ export default defineConfig({
       }),
     },
     viteReact({ include: /\.(mdx|tsx?|jsx?)$/ }),
-    svgr(),
+    // Every technology icon as its own static file (src/features/technologyIcon.tsx)
+    technologyIcons(),
   ],
 });

@@ -21,7 +21,7 @@ export interface ContentSource {
 
 export interface Technology {
   name: string;
-  /** Icon keys (src/icons file names); see technologyIcons.tsx. */
+  /** Icon keys: Simple Icons slugs, or src/icons/technologies file names. See technologyIcon.tsx. */
   iconKeys: string[];
 }
 
