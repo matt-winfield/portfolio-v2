@@ -127,7 +127,7 @@ async function seedTechnologies(payload: Payload): Promise<Map<string, number | 
       data: {
         name: technology.name,
         iconKeys: technology.iconKeys as never,
-        showOnSkillsPage: true,
+        showOnSkillsPage: technology.showOnSkillsPage ?? true,
         order,
       },
       overrideAccess: true,

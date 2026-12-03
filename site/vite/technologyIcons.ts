@@ -70,8 +70,8 @@ const cacheDir = path.join(siteDir, "node_modules/.cache");
 
 /**
  * Copies the icons unless the same, complete set is already there (dev restarts, multiple builds).
- * Each run fills a folder of its own and then swaps it in, so a run never sees, or marks as done,
- * a folder another run is still filling.
+ * Each run fills a folder of its own beside the destination (the same disk, so renaming works) and
+ * then swaps it in, so a run never sees, or marks as done, a folder another run is still filling.
  */
 function copyTechnologyIcons(destination: string): void {
   const icons = listTechnologyIcons();
@@ -84,28 +84,45 @@ function copyTechnologyIcons(destination: string): void {
   const upToDate =
     fs.existsSync(stampFile) &&
     fs.readFileSync(stampFile, "utf8") === stamp &&
-    icons.every((icon) => fs.existsSync(path.join(destination, `${icon.key}.svg`)));
+    hasEveryIcon(destination, icons);
   if (upToDate) return;
 
-  // In node_modules/.cache, on the same disk as public/ so renaming is instant
-  const staging = path.join(cacheDir, `technology-icons-${process.pid}-${Date.now()}`);
+  const staging = `${destination}.staging-${process.pid}-${Date.now()}`;
   fs.mkdirSync(staging, { recursive: true });
   for (const icon of icons) {
     fs.copyFileSync(icon.file, path.join(staging, `${icon.key}.svg`));
   }
 
   const retired = `${staging}-old`;
+  let movedAside = false;
   try {
     fs.renameSync(destination, retired);
-  } catch {
-    // Not there yet, or another run just moved it
+    movedAside = true;
+  } catch (error) {
+    // Not there yet, or another run just moved it aside
+    if (errorCode(error) !== "ENOENT") throw error;
   }
   try {
     fs.renameSync(staging, destination);
-  } catch {
-    // Another run published its complete copy first; that one is just as good
+  } catch (error) {
+    const anotherRunPublished =
+      ["ENOTEMPTY", "EEXIST"].includes(errorCode(error) ?? "") && hasEveryIcon(destination, icons);
+    if (!anotherRunPublished) {
+      // Put the previous icons back, and keep this run's copy for a look
+      if (movedAside && !fs.existsSync(destination)) fs.renameSync(retired, destination);
+      throw error;
+    }
     fs.rmSync(staging, { recursive: true, force: true });
   }
   fs.rmSync(retired, { recursive: true, force: true });
+  fs.mkdirSync(cacheDir, { recursive: true });
   fs.writeFileSync(stampFile, stamp);
+}
+
+function hasEveryIcon(folder: string, icons: TechnologyIcon[]): boolean {
+  return icons.every((icon) => fs.existsSync(path.join(folder, `${icon.key}.svg`)));
+}
+
+function errorCode(error: unknown): string | undefined {
+  return error instanceof Error && "code" in error ? String(error.code) : undefined;
 }

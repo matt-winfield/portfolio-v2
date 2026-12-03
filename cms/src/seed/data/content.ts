@@ -9,6 +9,8 @@ export const startOfCareer = "2018-09-03T00:00:00.000Z";
 export interface SeedTechnology {
   name: string;
   iconKeys: string[];
+  /** Defaults to true */
+  showOnSkillsPage?: boolean;
 }
 
 /** In skills-page order. */
@@ -39,6 +41,11 @@ export const technologies: SeedTechnology[] = [
   { name: "GitHub Actions", iconKeys: ["githubactions"] },
   { name: "Git", iconKeys: ["git"] },
   { name: "Docker", iconKeys: ["docker"] },
+  // Added with the rewrite (also created by the 20261203 migration, which runs first)
+  { name: "Cloudflare", iconKeys: ["cloudflare"] },
+  { name: "Payload CMS", iconKeys: ["payloadcms"] },
+  { name: "Pulumi", iconKeys: ["pulumi"] },
+  { name: "Vitest", iconKeys: ["vitest"], showOnSkillsPage: false },
 ];
 
 export interface SeedProject {
@@ -127,6 +134,11 @@ export const projects: SeedProject[] = [
       "Prisma",
       "SQLite",
       "Next.js",
+      "Cloudflare",
+      "Payload CMS",
+      "Pulumi",
+      "Vitest",
+      "GitHub Actions",
     ],
   },
 ];
