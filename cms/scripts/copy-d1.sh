@@ -5,12 +5,13 @@
 #
 #   scripts/copy-d1.sh copy <from> <to> <to's ID> [--local]
 #     Before the Worker deploy. Skips if the live CMS Worker already uses <to>. Otherwise empties
-#     <to> (nothing uses it yet) and copies <from> into it afresh, so a failed deploy never leaves a
+#     <to> (unless it has ever been used) and copies <from> into it afresh, so a failed deploy never leaves a
 #     stale copy for a later one to switch to. Then checks every table's row count matches.
 #
 #   scripts/copy-d1.sh check <from> <to> [--local]
-#     After the Worker deploy. Fails if <from> has an edit newer than anything in <to>: one saved in
-#     the old database between the copy and the switch, which needs making again.
+#     After the Worker deploy. Records in <to> that the Worker has used it, so a later copy (after
+#     a rollback) never empties it. Then fails if <from> has an edit newer than anything in <to>:
+#     one saved in the old database between the copy and the switch, which needs making again.
 #
 # Remote runs need CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. With <from> and <to> the same
 # (rolled back, infra/src/config.ts), both do nothing.
@@ -24,6 +25,11 @@ worker=portfolio-cms
 
 # Tables to copy: not SQLite's or Cloudflare's own
 tables_sql="select name from sqlite_master where type = 'table' and name not like 'sqlite_%' and name not like '_cf_%' order by name"
+# Written into <to> by `check` once the Worker has used it. A database with it may hold edits made
+# nowhere else, so `copy` never empties it
+went_live_table=cms_database_went_live
+# Tables with edit times. Not SQLite's or Cloudflare's own: D1 won't let them be inspected
+edited_tables_sql="select m.name from sqlite_master m where m.type = 'table' and m.name not like 'sqlite_%' and m.name not like '_cf_%' and exists (select 1 from pragma_table_info(m.name) where name = 'updated_at') order by m.name"
 
 main() {
   if [[ $from == "$to" ]]; then
@@ -65,6 +71,12 @@ copy() {
 
   local existing
   existing=$(query "$to" "$tables_sql")
+  if [[ $existing == *"\"$went_live_table\""* ]]; then
+    echo "$to has been the CMS's database, so it may hold edits $from doesn't, and the CMS now uses" >&2
+    echo "$from (rolled back?). Stopping rather than replace it. Move any edits between the two by" >&2
+    echo "hand, then drop $went_live_table from $to to let this copy $from into it again." >&2
+    return 1
+  fi
   if [[ $existing != "[]" ]]; then
     # Left by an earlier deploy that didn't switch the Worker over; nothing reads it
     echo "Emptying $to (an earlier copy that was never used)..."
@@ -103,8 +115,17 @@ copy() {
 }
 
 check() {
+  # The Worker uses <to> now (this runs after the deploy): record that first, whatever the check finds
+  query "$to" "create table if not exists $went_live_table (at text not null); insert into $went_live_table select strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where not exists (select 1 from $went_live_table)" >/dev/null
+
   local tables newest_from newest_to missed
-  tables=$(query "$to" "select m.name from sqlite_master m where m.type = 'table' and exists (select 1 from pragma_table_info(m.name) where name = 'updated_at') order by m.name")
+  # Tables with edit times in both databases: one a later migration added exists only in <to>, and
+  # <from> can't have edits to it
+  tables=$(node -e '
+    const names = (json) => JSON.parse(json).map((row) => row.name);
+    const inFrom = names(process.argv[2]);
+    console.log(JSON.stringify(names(process.argv[1]).filter((t) => inFrom.includes(t)).map((name) => ({ name }))));
+  ' "$(query "$to" "$edited_tables_sql")" "$(query "$from" "$edited_tables_sql")")
   newest_from=$(query "$from" "$(newest_edits_sql "$tables")")
   newest_to=$(query "$to" "$(newest_edits_sql "$tables")")
   # shellcheck disable=SC2016 # JavaScript, not shell, expansions
