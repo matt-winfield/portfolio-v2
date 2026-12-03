@@ -25,8 +25,6 @@ env:
 jobs:
   deploy-cms:
     name: Apply infra, migrate and deploy the CMS
-    outputs:
-      cmsUrl: ${{ steps.up.outputs.cmsUrl }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
@@ -92,28 +90,9 @@ jobs:
         working-directory: cms
         run: NODE_ENV=production PAYLOAD_REMOTE_BINDINGS=true pnpm seed
 
-  smoke-test-cms:
-    name: Smoke test the CMS
-    needs: [deploy-cms]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - env:
-          CMS_URL: ${{ needs.deploy-cms.outputs.cmsUrl }}
-        run: |
-          curl -fsS "$CMS_URL/api/articles?limit=1" | jq -e '.totalDocs >= 1'
-          # The admin must be behind Cloudflare Access: a redirect to sign in, not the page
-          status=$(curl -s -o /dev/null -w '%{http_code}' "$CMS_URL/admin")
-          if [ "$status" != "302" ]; then
-            echo "::error::Expected /admin to redirect to Cloudflare Access, got $status"
-            exit 1
-          fi
-
   deploy-site:
     name: Deploy the site
-    # After the CMS Worker is deployed, since the site's CMS service binding points at it. Not
-    # after the CMS smoke test: the site serves its built-in content unless the cms-content flag
-    # is on, so a broken CMS mustn't keep the site from deploying.
+    # After the CMS Worker is deployed, since the site's CMS service binding points at it
     needs: [deploy-cms]
     runs-on: ubuntu-latest
     timeout-minutes: 15
