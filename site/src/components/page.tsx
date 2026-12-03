@@ -26,16 +26,28 @@ export function Page({
   );
 }
 
-/** A page's title, with an optional introduction underneath. */
-export function PageHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {
+/** A page's title, with an optional introduction underneath and something beside them. */
+export function PageHeader({
+  title,
+  children,
+  aside,
+}: {
+  title: ReactNode;
+  children?: ReactNode;
+  /** Shown before the title and introduction: above them on small screens, beside them otherwise */
+  aside?: ReactNode;
+}) {
   return (
-    <header className="mb-10 sm:mb-14">
-      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
-      {children && (
-        <div className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
-          {children}
-        </div>
-      )}
+    <header className="mb-10 flex flex-col gap-6 sm:mb-14 sm:flex-row sm:items-center sm:gap-10">
+      {aside}
+      <div>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
+        {children && (
+          <div className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+            {children}
+          </div>
+        )}
+      </div>
     </header>
   );
 }

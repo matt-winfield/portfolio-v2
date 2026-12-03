@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Page, PageHeader, SectionHeading } from "@/components/page";
 import { contentQueries } from "@/features/content/queries";
 import { ExperienceDateDisplay } from "@/features/experience/experienceDateDisplay";
+import { DepthPhoto } from "@/features/profilePhoto/depthPhoto";
 
 export const Route = createFileRoute("/about")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(contentQueries.about()),
@@ -27,7 +28,15 @@ function AboutPage() {
 
   return (
     <Page wide>
-      <PageHeader title="About">
+      <PageHeader
+        title="About"
+        aside={
+          <DepthPhoto
+            sizes="(min-width: 640px) 160px, 112px"
+            className="size-28 ring-1 ring-border sm:size-40"
+          />
+        }
+      >
         <p>
           My name is Matt Winfield. I&apos;m a software developer with over {yearsOfExperience}{" "}
           years of experience. I&apos;m passionate about building high quality software, learning
