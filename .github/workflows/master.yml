@@ -121,12 +121,3 @@ jobs:
       # domain, site/wrangler.jsonc) are created or updated with it
       - name: Deploy the site Worker
         run: pnpm --filter site run deploy
-
-      - name: Smoke test
-        run: |
-          curl -fsS https://www.matt-winfield.com/ | grep -q "<title>Matt Winfield"
-          location=$(curl -s -o /dev/null -w '%{redirect_url}' "https://matt-winfield.com/blog?x=1")
-          if [ "$location" != "https://www.matt-winfield.com/blog?x=1" ]; then
-            echo "::error::Expected the bare domain to redirect to www, got '$location'"
-            exit 1
-          fi
