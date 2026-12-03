@@ -1,5 +1,5 @@
 /**
- * The site's content as it was hardcoded in the Remix app (app/features/content/*.ts) before the
+ * The site's content as it was hardcoded in the site (originally app/features/content/*.ts) before the
  * CMS. The seed imports it once; after that the CMS is the source of truth. Bodies are the
  * original MDX files, copied as Markdown into ./articles and ./projects.
  */

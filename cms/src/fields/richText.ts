@@ -36,8 +36,8 @@ export const editor = lexicalEditor({
 });
 
 /**
- * Payload's code block, plus a field for rehype-pretty-code line highlights, which the site
- * applies when it highlights the code (e.g. "{11}" or "{7-19,28-30}").
+ * Payload's code block, plus "Highlight lines": line numbers picked by clicking the code
+ * (src/components/HighlightLinesField.tsx). The site highlights them with rehype-pretty-code.
  */
 function codeBlock() {
   const options = { languages: codeLanguages, defaultLanguage: "typescript" };
@@ -49,9 +49,12 @@ function codeBlock() {
         ...base.fields,
         {
           name: "highlightLines",
-          type: "text",
+          type: "number",
+          hasMany: true,
           label: "Highlight lines",
-          admin: { description: 'Lines to highlight, e.g. "{1}" or "{7-19,28-30}"' },
+          admin: {
+            components: { Field: "/components/HighlightLinesField#HighlightLinesField" },
+          },
         },
       ],
     },

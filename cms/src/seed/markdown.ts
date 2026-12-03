@@ -71,8 +71,8 @@ export function prepareMarkdown(source: string): {
 }
 
 /**
- * Sets each code block's `highlightLines` from `prepareMarkdown`'s `codeHighlights`, in document
- * order.
+ * Sets each code block's `highlightLines` from `prepareMarkdown`'s `codeHighlights` (fence
+ * metadata such as "{7-19,28-30}"), in document order, as line numbers.
  */
 export function applyCodeHighlights<T extends { root: LexicalNode }>(
   state: T,
@@ -84,14 +84,27 @@ export function applyCodeHighlights<T extends { root: LexicalNode }>(
       node.type === "block" &&
       (node.fields as { blockType?: string } | undefined)?.blockType === "Code"
     ) {
-      const highlightLines = codeHighlights[index++] ?? "";
-      return highlightLines
+      const highlightLines = parseLineHighlights(codeHighlights[index++] ?? "");
+      return highlightLines.length > 0
         ? { ...node, fields: { ...(node.fields as object), highlightLines } }
         : node;
     }
     return node.children ? { ...node, children: node.children.map(visit) } : node;
   };
   return { ...state, root: visit(state.root) };
+}
+
+/** rehype-pretty-code line-highlight metadata as line numbers: "{7-9,12}" → [7, 8, 9, 12]. */
+export function parseLineHighlights(meta: string): number[] {
+  const ranges = /\{([\d,\s-]+)\}/.exec(meta)?.[1] ?? "";
+  return ranges
+    .split(",")
+    .map((range) => range.trim())
+    .filter(Boolean)
+    .flatMap((range) => {
+      const [start = 0, end = start] = range.split("-").map(Number);
+      return Array.from({ length: end - start + 1 }, (_, offset) => start + offset);
+    });
 }
 
 /**

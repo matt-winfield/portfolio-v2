@@ -2187,7 +2187,7 @@
                 "code": "import { flatRoutes } from 'remix-flat-routes';\n\n/**\n * @type {import('@remix-run/dev').AppConfig}\n */\nexport default {\n    cacheDirectory: './node_modules/.cache/remix',\n    ignoredRouteFiles: ['**/*'],\n    serverModuleFormat: 'esm',\n    serverPlatform: 'node',\n    serverDependenciesToBundle: ['remix-i18next', 'accept-language-parser'],\n    tailwind: true,\n    postcss: true,\n    watchPaths: ['./tailwind.config.ts'],\n    routes: async (defineRoutes) => {\n        return flatRoutes('routes', defineRoutes, {\n            ignoredRouteFiles: [\n                '.*',\n                '**/*.css',\n                '**/*.test.{js,jsx,ts,tsx}',\n                '**/__*.*',\n            ],\n        });\n    },\n};",
                 "language": "typescript",
                 "id": "6b0f4be911cbd44d9144cf4a",
-                "highlightLines": "{11}"
+                "highlightLines": [11]
               }
             },
             {
@@ -2958,7 +2958,7 @@
                 "code": "export default async function handleRequest(...args: DocRequestArgs) {\n    // ...\n    const callbackName = isbot(request.headers.get('user-agent'))\n    ? 'onAllReady'\n    : 'onShellReady'\n\n    let instance = createInstance()\n    let lng = await i18next.getLocale(request)\n    let ns = i18next.getRouteNamespaces(remixContext)\n\n    await instance\n        .use(initReactI18next) // Tell our instance to use react-i18next\n        .use(Backend) // Setup our backend\n        .init({\n            ...i18n, // spread the configuration\n            lng, // The locale we detected above\n            ns, // The namespaces the routes about to render wants to use\n            backend: { loadPath: resolve('./public/locales/{{lng}}/{{ns}}.json') },\n                })\n\n    const nonce = String(loadContext.cspNonce) ?? undefined\n    return new Promise(async (resolve, reject) => {\n        let didError = false\n\t\tconst timings = makeTimings('render', 'renderToPipeableStream')\n\n        const { pipe, abort } = renderToPipeableStream(\n            <NonceProvider value={nonce}>\n                <I18nextProvider i18n={instance}>\n                    <RemixServer context={remixContext} url={request.url} />\n                </I18nextProvider>\n             </NonceProvider>,\n         // ...",
                 "language": "tsx",
                 "id": "6b0f4be911cbd44d9144cf52",
-                "highlightLines": "{7-19,28-30}"
+                "highlightLines": [7,8,9,10,11,12,13,14,15,16,17,18,19,28,29,30]
               }
             },
             {

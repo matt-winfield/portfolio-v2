@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   applyCodeHighlights,
+  parseLineHighlights,
   prepareMarkdown,
   replaceImagePlaceholders,
   splitQuoteParagraphs,
@@ -101,8 +102,14 @@ describe("code highlights and quote paragraphs", () => {
       root: { type: "root", children: [codeBlock("a"), paragraph("x"), codeBlock("b")] },
     };
     const result = applyCodeHighlights(state, ["{1}", ""]);
-    expect(result.root.children?.[0]).toMatchObject({ fields: { highlightLines: "{1}" } });
+    expect(result.root.children?.[0]).toMatchObject({ fields: { highlightLines: [1] } });
     expect(result.root.children?.[2]).not.toHaveProperty("fields.highlightLines");
+  });
+
+  it("parses line highlights into line numbers", () => {
+    expect(parseLineHighlights("{11}")).toEqual([11]);
+    expect(parseLineHighlights("{7-9,28-30}")).toEqual([7, 8, 9, 28, 29, 30]);
+    expect(parseLineHighlights("")).toEqual([]);
   });
 
   it("marks blank quote lines and turns the markers into double line breaks", () => {
