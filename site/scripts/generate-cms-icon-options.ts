@@ -2,6 +2,10 @@
  * Writes the CMS's icon choices (cms/src/collections/technologyIconOptions.ts) from the icons the
  * site serves: Simple Icons plus src/icons/technologies. Run after updating simple-icons or adding
  * an icon: `pnpm --filter site generate:icon-options`.
+ *
+ * It never drops an icon the CMS already offers, since live content may use it. If a Simple Icons
+ * update removed some, it stops and says how to keep them. To drop one on purpose (nothing uses
+ * it), pass `--drop <key>` for each.
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -15,6 +19,26 @@ const output = path.join(repoRoot, "cms/src/collections/technologyIconOptions.ts
 const icons = listTechnologyIcons().toSorted((a, b) =>
   a.title.localeCompare(b.title, "en", { sensitivity: "base" }),
 );
+const removed = previousKeys().filter(
+  (key) => !icons.some((icon) => icon.key === key) && !keysToDrop().includes(key),
+);
+if (removed.length > 0) {
+  const version = previousSimpleIconsVersion();
+  console.error(
+    [
+      `The CMS offers these icons, but they're no longer available: ${removed.join(", ")}.`,
+      "Content may use them, so keep each one: save the SVG from the previous Simple Icons version",
+      "into site/src/icons/technologies/, then run this again.",
+      ...removed.map(
+        (key) =>
+          `  curl -fsSo src/icons/technologies/${key}.svg https://cdn.jsdelivr.net/npm/simple-icons@${version}/icons/${key}.svg`,
+      ),
+      "If nothing uses one, drop it instead with --drop <key>.",
+    ].join("\n"),
+  );
+  process.exit(1);
+}
+
 const lines = icons.map(
   ({ key, title }) =>
     `  { label: ${JSON.stringify(`${title} (${key})`)}, value: ${JSON.stringify(key)} },`,
@@ -34,3 +58,25 @@ ${lines.join("\n")}
 // Formatted as the commit hook would, so regenerating gives no diff
 execFileSync(path.join(repoRoot, "node_modules/.bin/oxfmt"), [output], { stdio: "inherit" });
 console.log(`Wrote ${icons.length} icon options to ${path.relative(process.cwd(), output)}`);
+
+/** The keys the CMS offers now, from the file this script wrote last time */
+function previousKeys(): string[] {
+  if (!fs.existsSync(output)) return [];
+  return [...fs.readFileSync(output, "utf8").matchAll(/value: "([^"]+)"/g)].map(
+    (match) => match[1],
+  );
+}
+
+/** The Simple Icons version the current file was generated from */
+function previousSimpleIconsVersion(): string {
+  if (!fs.existsSync(output)) return "latest";
+  return /from simple-icons (\S+)/.exec(fs.readFileSync(output, "utf8"))?.[1] ?? "latest";
+}
+
+/** Keys passed as `--drop <key>` */
+function keysToDrop(): string[] {
+  const args = process.argv.slice(2);
+  return args.flatMap((arg, index) =>
+    arg === "--drop" && args[index + 1] ? [args[index + 1]] : [],
+  );
+}
