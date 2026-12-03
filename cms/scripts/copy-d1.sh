@@ -149,16 +149,20 @@ check() {
     [[ $changed == "[]" ]] && continue
     local ids
     ids=$(node -e 'console.log(JSON.parse(process.argv[1]).map((row) => row.id).join(", "))' "$changed")
+    # Plain assignments, not a process substitution, so a failed query stops the check (set -e)
+    local copied flagged row
+    copied=$(query "$to" "select id, updated_at from \"$table\" where id in ($ids)")
     # shellcheck disable=SC2016 # JavaScript, not shell, expansions
-    while IFS= read -r row; do
-      [[ -n $row ]] && missed+=("$row")
-    done < <(node -e '
+    flagged=$(node -e '
       const [table, changed, copied] = [process.argv[1], JSON.parse(process.argv[2]), JSON.parse(process.argv[3])];
       for (const row of changed) {
         const copy = copied.find((other) => other.id === row.id);
         if (!copy || copy.updated_at < row.updated_at) console.log(`${table} ${row.id} (edited ${row.updated_at})`);
       }
-    ' "$table" "$changed" "$(query "$to" "select id, updated_at from \"$table\" where id in ($ids)")")
+    ' "$table" "$changed" "$copied")
+    while IFS= read -r row; do
+      [[ -n $row ]] && missed+=("$row")
+    done <<<"$flagged"
   done
 
   if [[ ${#missed[@]} -gt 0 ]]; then
