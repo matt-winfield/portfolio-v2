@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { technologyIconOptions } from "../../cms/src/collections/technologyIconOptions";
 import technologiesFixture from "../e2e/fixtures/cms/technologies.json";
 import * as technologies from "../src/features/content/technologies";
+import { iconKeyPattern } from "../src/features/technologyIcon";
 import { listTechnologyIcons } from "./technologyIcons";
 
 const icons = new Map(listTechnologyIcons().map((icon) => [icon.key, icon]));
@@ -12,6 +13,10 @@ describe("technology icons", () => {
   it("has a file for every icon", () => {
     const missing = [...icons.values()].filter((icon) => !fs.existsSync(icon.file));
     expect(missing).toEqual([]);
+  });
+
+  it("has keys the site will render", () => {
+    expect([...icons.keys()].filter((key) => !iconKeyPattern.test(key))).toEqual([]);
   });
 
   // Regenerate with `pnpm generate:icon-options` if a Simple Icons update removed one

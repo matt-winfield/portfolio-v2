@@ -40,6 +40,11 @@ export function listTechnologyIcons(): TechnologyIcon[] {
     icons.set(slug, { key: slug, title, file: path.join(simpleIconsDir, "icons", `${slug}.svg`) });
   }
   for (const name of fs.readdirSync(overridesDir).filter((file) => file.endsWith(".svg"))) {
+    if (!overrideFileName.test(name)) {
+      throw new Error(
+        `src/icons/technologies/${name}: icon file names may only use a-z, 0-9, "_" and "-"`,
+      );
+    }
     const file = path.join(overridesDir, name);
     const title = /<title>(.*?)<\/title>/.exec(fs.readFileSync(file, "utf8"))?.[1] ?? name;
     const key = name.replace(/\.svg$/, "");
@@ -59,26 +64,48 @@ export function simpleIconsVersion(): string {
 const siteDir = path.resolve(import.meta.dirname, "..");
 const simpleIconsDir = path.join(siteDir, "node_modules/simple-icons");
 const overridesDir = path.join(siteDir, "src/icons/technologies");
+/** Matches TechnologyIcon's key check (src/features/technologyIcon.tsx) */
+const overrideFileName = /^[a-z0-9_-]+\.svg$/;
+const cacheDir = path.join(siteDir, "node_modules/.cache");
 
-/** Copies the icons unless the same set was already copied (dev restarts, multiple builds). */
+/**
+ * Copies the icons unless the same, complete set is already there (dev restarts, multiple builds).
+ * Each run fills a folder of its own and then swaps it in, so a run never sees, or marks as done,
+ * a folder another run is still filling.
+ */
 function copyTechnologyIcons(destination: string): void {
+  const icons = listTechnologyIcons();
   const overrides = fs
     .readdirSync(overridesDir)
     .map((name) => `${name}:${fs.statSync(path.join(overridesDir, name)).mtimeMs}`);
   const stamp = JSON.stringify({ simpleIcons: simpleIconsVersion(), overrides });
   // Kept outside the public folder, so it isn't deployed
-  const stampFile = path.join(siteDir, "node_modules/.cache/technology-icons.json");
-  const copied =
-    fs.existsSync(destination) &&
+  const stampFile = path.join(cacheDir, "technology-icons.json");
+  const upToDate =
     fs.existsSync(stampFile) &&
-    fs.readFileSync(stampFile, "utf8") === stamp;
-  if (copied) return;
+    fs.readFileSync(stampFile, "utf8") === stamp &&
+    icons.every((icon) => fs.existsSync(path.join(destination, `${icon.key}.svg`)));
+  if (upToDate) return;
 
-  fs.rmSync(destination, { recursive: true, force: true });
-  fs.mkdirSync(destination, { recursive: true });
-  for (const icon of listTechnologyIcons()) {
-    fs.copyFileSync(icon.file, path.join(destination, `${icon.key}.svg`));
+  // In node_modules/.cache, on the same disk as public/ so renaming is instant
+  const staging = path.join(cacheDir, `technology-icons-${process.pid}-${Date.now()}`);
+  fs.mkdirSync(staging, { recursive: true });
+  for (const icon of icons) {
+    fs.copyFileSync(icon.file, path.join(staging, `${icon.key}.svg`));
   }
-  fs.mkdirSync(path.dirname(stampFile), { recursive: true });
+
+  const retired = `${staging}-old`;
+  try {
+    fs.renameSync(destination, retired);
+  } catch {
+    // Not there yet, or another run just moved it
+  }
+  try {
+    fs.renameSync(staging, destination);
+  } catch {
+    // Another run published its complete copy first; that one is just as good
+    fs.rmSync(staging, { recursive: true, force: true });
+  }
+  fs.rmSync(retired, { recursive: true, force: true });
   fs.writeFileSync(stampFile, stamp);
 }

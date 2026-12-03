@@ -1,5 +1,8 @@
-/** Icon keys are Simple Icons slugs (or src/icons/technologies file names) */
-const iconKeyPattern = /^[a-z0-9_]+$/;
+/**
+ * Icon keys are Simple Icons slugs or src/icons/technologies file names; vite/technologyIcons.ts
+ * rejects override file names that don't match
+ */
+export const iconKeyPattern = /^[a-z0-9_-]+$/;
 
 /**
  * A technology's icon, in the accent colour. It's a static file per icon (copied by

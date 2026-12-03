@@ -4,7 +4,8 @@ import type { MigrateDownArgs, MigrateUpArgs } from "@payloadcms/db-d1-sqlite";
  * Content, not schema: adds the technologies behind the rewritten portfolio (Cloudflare, Payload
  * CMS, Pulumi, Vitest) and links them, with GitHub Actions, to the Digital Portfolio project. Also
  * gives TanStack Start its own icon. Idempotent, and it skips anything that doesn't exist yet (a
- * fresh database, where the seed runs after migrations).
+ * fresh database, where the seed runs after migrations). A technology that already exists keeps its
+ * ID and order but gets the icons and skills page setting below.
  */
 
 const projectSlug = "portfolio";
@@ -20,7 +21,11 @@ const newTechnologies = [
 const existingTechnologies = ["GitHub Actions"];
 
 export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
-  const tanstack = await findTechnology(payload, req, ["Tanstack Start", "TanStack Start"]);
+  // The canonical spelling first: if both exist, renaming the old one would clash with it. An
+  // old-spelling row left beside the canonical one is left for an editor to remove
+  const tanstack =
+    (await findTechnology(payload, req, ["TanStack Start"])) ??
+    (await findTechnology(payload, req, ["Tanstack Start"]));
   if (tanstack) {
     await payload.update({
       collection: "technologies",
@@ -43,6 +48,12 @@ export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
   for (const technology of newTechnologies) {
     const existing = await findTechnology(payload, req, [technology.name]);
     if (existing) {
+      await payload.update({
+        collection: "technologies",
+        id: existing.id,
+        data: { iconKeys: technology.iconKeys, showOnSkillsPage: technology.showOnSkillsPage },
+        req,
+      });
       ids.push(existing.id);
       continue;
     }
@@ -73,35 +84,12 @@ export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
   });
 }
 
-export async function down({ payload, req }: MigrateDownArgs): Promise<void> {
-  const removed: (number | string)[] = [];
-  for (const { name } of newTechnologies) {
-    const existing = await findTechnology(payload, req, [name]);
-    if (existing) removed.push(existing.id);
-  }
-  const githubActions = await findTechnology(payload, req, existingTechnologies);
-
-  const project = await findProject(payload, req);
-  if (project) {
-    const linked = (project.technologies ?? []).map((technology) =>
-      typeof technology === "object" ? technology.id : technology,
-    );
-    await payload.update({
-      collection: "projects",
-      id: project.id,
-      data: {
-        technologies: linked.filter(
-          (id) => !removed.includes(id) && id !== githubActions?.id,
-        ),
-      },
-      req,
-    });
-  }
-  for (const id of removed) {
-    await payload.delete({ collection: "technologies", id, req });
-  }
-  // TanStack Start keeps its name and icon: they were corrections, not new content
-}
+/**
+ * Deliberately does nothing. `up` can't tell afterwards which technologies and links it added and
+ * which already existed (an editor may have added Cloudflare first), so undoing it could delete or
+ * unlink content it didn't create. Revert in the admin instead; running `up` again is safe.
+ */
+export async function down(_args: MigrateDownArgs): Promise<void> {}
 
 type Payload = MigrateUpArgs["payload"];
 type Req = MigrateUpArgs["req"];

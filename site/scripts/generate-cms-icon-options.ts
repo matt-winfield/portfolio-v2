@@ -27,13 +27,10 @@ if (removed.length > 0) {
   console.error(
     [
       `The CMS offers these icons, but they're no longer available: ${removed.join(", ")}.`,
-      "Content may use them, so keep each one: save the SVG from the previous Simple Icons version",
-      "into site/src/icons/technologies/, then run this again.",
-      ...removed.map(
-        (key) =>
-          `  curl -fsSo src/icons/technologies/${key}.svg https://cdn.jsdelivr.net/npm/simple-icons@${version}/icons/${key}.svg`,
-      ),
-      "If nothing uses one, drop it instead with --drop <key>.",
+      "Content may use them, so keep each one in site/src/icons/technologies/. From the",
+      "repository root:",
+      ...removed.map((key) => `  ${recoveryCommand(key, version)}`),
+      "Then run this again. If nothing uses one, drop it instead with --drop <key>.",
     ].join("\n"),
   );
   process.exit(1);
@@ -79,4 +76,18 @@ function keysToDrop(): string[] {
   return args.flatMap((arg, index) =>
     arg === "--drop" && args[index + 1] ? [args[index + 1]] : [],
   );
+}
+
+/**
+ * How to get a removed icon back: from Git if it was a local override (deleted by mistake), or else
+ * from the Simple Icons version the options were last generated from
+ */
+function recoveryCommand(key: string, version: string): string {
+  const file = `site/src/icons/technologies/${key}.svg`;
+  try {
+    execFileSync("git", ["cat-file", "-e", `HEAD:${file}`], { cwd: repoRoot, stdio: "ignore" });
+    return `git checkout HEAD -- ${file}`;
+  } catch {
+    return `curl -fsSo ${file} https://cdn.jsdelivr.net/npm/simple-icons@${version}/icons/${key}.svg`;
+  }
 }
