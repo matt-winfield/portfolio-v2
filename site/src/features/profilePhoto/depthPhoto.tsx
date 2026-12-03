@@ -29,7 +29,9 @@ export function DepthPhoto({ className, sizes, priority = false }: DepthPhotoPro
     <div
       ref={wrapperRef}
       className={cn(
-        "relative aspect-square shrink-0 touch-none overflow-hidden rounded-full",
+        "relative aspect-square shrink-0 overflow-hidden rounded-full",
+        // Dragging over the photo moves it, so it mustn't scroll the page; the plain image can
+        ready && "touch-none",
         className,
       )}
     >

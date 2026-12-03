@@ -1,9 +1,13 @@
-pre code {
+/*
+ * The inline code classes also reach code inside <pre> (the CMS renderer gives every <code> them);
+ * `[class]` makes this beat those single-class utilities, so it undoes them there.
+ */
+pre code,
+pre code[class] {
   display: grid;
   min-width: 100%;
   padding: 1rem 0;
-  /* The InlineCode styles also reach code inside <pre>; undo them there */
-  background: transparent !important;
+  background: transparent;
   border-radius: 0;
   font-size: inherit;
 }

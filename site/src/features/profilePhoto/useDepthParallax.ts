@@ -1,4 +1,4 @@
-import { type RefObject, useEffect } from "react";
+import { type RefObject, useEffect, useSyncExternalStore } from "react";
 
 import { createDepthRenderer, type DepthRenderer } from "./depthRenderer";
 import { ease, type Offset, orientationToOffset, pointerToOffset, touchToOffset } from "./parallax";
@@ -28,12 +28,15 @@ interface Refs {
  * - Nothing: a slow, small drift
  */
 export function useDepthParallax({ wrapperRef, imageRef, canvasRef, onReadyChange }: Refs) {
+  const reducedMotion = usePrefersReducedMotion();
+
   useEffect(() => {
     const wrapper = wrapperRef.current;
     const image = imageRef.current;
     const canvas = canvasRef.current;
     if (!wrapper || !image || !canvas) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Turning reduced motion on reruns this effect: the cleanup stops everything first
+    if (reducedMotion) return;
 
     let renderer: DepthRenderer | null = null;
     let cancelled = false;
@@ -170,7 +173,22 @@ export function useDepthParallax({ wrapperRef, imageRef, canvasRef, onReadyChang
       wrapper.style.transform = "";
       onReadyChange(false);
     };
-  }, [wrapperRef, imageRef, canvasRef, onReadyChange]);
+  }, [wrapperRef, imageRef, canvasRef, onReadyChange, reducedMotion]);
+}
+
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+/** Whether the visitor asks for reduced motion, kept up to date. False on the server. */
+function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = matchMedia(reducedMotionQuery);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => matchMedia(reducedMotionQuery).matches,
+    () => false,
+  );
 }
 
 /** iOS only gives orientation readings after a permission prompt, which we don't show. */

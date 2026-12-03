@@ -117,7 +117,8 @@ export function createDepthRenderer(
       gl.deleteTexture(depthTexture);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // The context itself is kept: losing it would stop a later renderer on this canvas starting
+      // (when reduced motion is turned off again), and the browser frees it with the canvas
     },
   };
 }
