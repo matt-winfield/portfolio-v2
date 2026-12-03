@@ -32,8 +32,8 @@ function AboutPage() {
         title="About"
         aside={
           <DepthPhoto
-            sizes="(min-width: 640px) 160px, 112px"
-            className="size-28 ring-1 ring-border sm:size-40"
+            sizes="(min-width: 640px) 144px, 100px"
+            className="size-[100px] ring-1 ring-border sm:size-36"
           />
         }
       >

@@ -62,8 +62,8 @@ export const AnimatedGradients = () => {
           >
             <DepthPhoto
               priority
-              sizes="(min-width: 768px) 208px, 144px"
-              className="size-36 ring-1 ring-white/25 md:size-52"
+              sizes="(min-width: 768px) 188px, 130px"
+              className="size-[130px] ring-1 ring-white/25 md:size-[188px]"
             />
           </motion.div>
           <div className="flex flex-col items-center md:items-start">

@@ -1,7 +1,7 @@
 import type { Offset } from "./parallax";
 
 /** How far the nearest and furthest pixels move at full offset, as a fraction of the photo's width */
-const STRENGTH = 0.02;
+const STRENGTH = 0.026;
 /** Zooms in slightly, so shifted pixels never come from outside the photo */
 const ZOOM = 1.06;
 /** The depth (0 far, 1 near) that stays still; nearer pixels move one way, further ones the other */
