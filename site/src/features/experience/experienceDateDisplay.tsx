@@ -53,7 +53,9 @@ export const ExperienceDateDisplay = (props: DateDisplayProps) => {
 
   return (
     <>
-      {startDate.getFullYear()} - now ({timeSinceStart})
+      {startDate.getFullYear()} - now (
+      {/* It ticks every second, so the server's time is a little behind by the time it hydrates */}
+      <span suppressHydrationWarning>{timeSinceStart}</span>)
     </>
   );
 };
