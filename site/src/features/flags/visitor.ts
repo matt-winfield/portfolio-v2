@@ -7,6 +7,8 @@ export interface Visitor {
   flags: Flags;
   /** Flags this visitor opted in to at /beta */
   betaOptIns: FlagKey[];
+  /** Previewing drafts from the CMS: opened a Preview link from the CMS admin (features/preview) */
+  preview: boolean;
 }
 
 /**

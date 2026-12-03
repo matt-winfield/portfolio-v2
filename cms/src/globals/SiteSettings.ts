@@ -1,10 +1,13 @@
 import type { GlobalConfig } from "payload";
 
-import { anyone, authenticated } from "../access";
+import { authenticated, drafts } from "../access";
+import { previewOn, publishedOrPreview } from "../preview";
 
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
-  access: { read: anyone, update: authenticated },
+  admin: { preview: previewOn(() => "/about") },
+  access: { read: publishedOrPreview, update: authenticated },
+  versions: drafts,
   fields: [
     {
       name: "startOfCareer",

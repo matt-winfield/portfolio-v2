@@ -19,6 +19,11 @@
     // CMS binding (local dev, e2e)
     "CMS_URL": "https://cms.matt-winfield.com",
   },
+  // Set by CI from Pulumi (infra/src/secrets.ts). Locally, put a value in .dev.vars
+  "secrets": {
+    // Shared with the CMS: checks its Preview links and lets the site read drafts (features/preview)
+    "required": ["PREVIEW_SECRET"],
+  },
   "observability": { "enabled": true },
   "upload_source_maps": true,
 
@@ -28,13 +33,23 @@
     // pnpm dev: a CMS running locally (cms/, pnpm dev)
     "dev": {
       "vars": { "CMS_URL": "http://localhost:3000" },
+      // From .dev.vars: the CMS's PREVIEW_SECRET (its .env), to try draft previews
+      "secrets": { "required": ["PREVIEW_SECRET"] },
     },
     // Playwright (playwright.config.ts): the mock CMS, with the cms-content flag forced off or on
     "e2e-flag-off": {
-      "vars": { "CMS_URL": "http://localhost:3101", "FLAG_OVERRIDES": "cms-content=false" },
+      "vars": {
+        "CMS_URL": "http://localhost:3101",
+        "FLAG_OVERRIDES": "cms-content=false",
+        "PREVIEW_SECRET": "e2e-preview-secret",
+      },
     },
     "e2e-flag-on": {
-      "vars": { "CMS_URL": "http://localhost:3101", "FLAG_OVERRIDES": "cms-content=true" },
+      "vars": {
+        "CMS_URL": "http://localhost:3101",
+        "FLAG_OVERRIDES": "cms-content=true",
+        "PREVIEW_SECRET": "e2e-preview-secret",
+      },
     },
   },
 }

@@ -1,15 +1,18 @@
 import type { CollectionConfig } from "payload";
 
-import { publicContent } from "../access";
+import { draftContent, drafts } from "../access";
+import { previewOn } from "../preview";
 
 export const Qualifications: CollectionConfig = {
   slug: "qualifications",
   admin: {
+    preview: previewOn(() => "/about"),
     useAsTitle: "title",
     defaultColumns: ["title", "institution", "grade", "order"],
   },
   defaultSort: "order",
-  access: publicContent,
+  access: draftContent,
+  versions: drafts,
   fields: [
     { name: "title", type: "text", required: true },
     { name: "institution", type: "text", required: true },

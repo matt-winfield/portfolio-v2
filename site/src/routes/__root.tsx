@@ -16,6 +16,7 @@ import { initPosthog } from "@/features/flags/posthogClient";
 import { getVisitor } from "@/features/flags/visitor.functions";
 import { Footer } from "@/features/footer";
 import { NavMenu } from "@/features/navMenu";
+import { PreviewBanner } from "@/features/preview/previewBanner";
 import { getTheme } from "@/features/themes/theme.functions";
 import { ThemeProvider, useTheme } from "@/features/themes/themeProvider";
 import { ThemeSwitch } from "@/features/themes/themeSwitcher";
@@ -106,6 +107,7 @@ function App() {
       </div>
       {!isOnIndexPage && <Footer />}
       {visitor.previews.length > 0 && <PreviewBadge previews={visitor.previews} />}
+      {visitor.preview && <PreviewBanner />}
     </div>
   );
 }

@@ -5,7 +5,7 @@ Cloudflare and PostHog resources that belong to this repo, managed with [Pulumi]
 Managed here:
 
 - The CMS's **D1 database** `portfolio-cms-weur` (in Western Europe, near visitors: every CMS query waits on it) and **R2 bucket** `portfolio-cms-media` (both `protect`ed)
-- The CMS Worker's **secrets** (`PAYLOAD_SECRET`, generated here), uploaded by CI
+- The CMS and site Workers' **secrets** (`PAYLOAD_SECRET`, and `PREVIEW_SECRET` for draft previews, which both share; generated here), uploaded by CI
 - The **Cloudflare Access app** in front of `cms.matt-winfield.com/admin` (GitHub login, one-time PIN fallback)
 - The **PostHog feature flag** `cms-content`, which switches the site between hardcoded and CMS content
 
@@ -27,7 +27,7 @@ This repo is public, so nothing private (account ID, Access IDs) is stored here.
 | `src/shared.ts`                        | `StackReference` to infrastructure's `cloudflare-dns` stack                                |
 | `src/database.ts`                      | D1 (`protect`ed)                                                                           |
 | `src/storage.ts`                       | R2 (`protect`ed)                                                                           |
-| `src/secrets.ts`                       | The Worker's secrets                                                                       |
+| `src/secrets.ts`                       | The CMS and site Workers' secrets                                                          |
 | `src/access.ts`                        | Access app for `/admin`                                                                    |
 | `src/feature-flags.ts`                 | PostHog flag `cms-content`                                                                 |
 | `scripts/apply-outputs-to-wrangler.ts` | Writes stack outputs into `cms/wrangler.jsonc` in CI                                       |

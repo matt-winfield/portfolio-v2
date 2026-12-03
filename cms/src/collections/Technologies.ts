@@ -1,16 +1,19 @@
 import type { CollectionConfig } from "payload";
 
-import { publicContent } from "../access";
+import { draftContent, drafts } from "../access";
+import { previewOn } from "../preview";
 import { technologyIconOptions } from "./technologyIconOptions";
 
 export const Technologies: CollectionConfig = {
   slug: "technologies",
   admin: {
+    preview: previewOn(() => "/skills"),
     useAsTitle: "name",
     defaultColumns: ["name", "showOnSkillsPage", "order"],
   },
   defaultSort: "order",
-  access: publicContent,
+  access: draftContent,
+  versions: drafts,
   fields: [
     { name: "name", type: "text", required: true, unique: true },
     {

@@ -10,7 +10,7 @@ const shared = sharedInfrastructure();
 const database = createDatabase(shared.accountId);
 const bucket = createMediaBucket(shared.accountId);
 const adminAccess = createAdminAccess(shared, cmsHostname);
-const workerSecrets = createWorkerSecrets();
+const secrets = createWorkerSecrets();
 const cmsContentFlag = createCmsContentFlag(posthogProjectId);
 
 // Read by CI (.github/workflows/master.yml) and written into cms/wrangler.jsonc by
@@ -27,6 +27,8 @@ export const r2BucketName = bucket.name;
 export const accessTeamDomain = shared.access.apply((access) => access.teamDomain);
 /** The admin Access app's AUD tag; the Worker only accepts JWTs for it. Not secret. */
 export const accessAud = adminAccess.aud;
-/** The Worker's secrets as JSON for `wrangler secret bulk`. Secret. */
-export { workerSecrets };
+/** The CMS Worker's secrets as JSON for `wrangler secret bulk`. Secret. */
+export const workerSecrets = secrets.cms;
+/** The site Worker's secrets, likewise. Secret. */
+export const siteWorkerSecrets = secrets.site;
 export const featureFlagKey = cmsContentFlag.key;
