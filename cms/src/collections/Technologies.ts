@@ -1,37 +1,7 @@
 import type { CollectionConfig } from "payload";
 
 import { publicContent } from "../access";
-
-/**
- * Icons the site can render: the SVG file names in the site's app/icons. Keep in sync with the
- * site's iconKey → component map (app/features/content/technologyIcons.ts).
- */
-export const technologyIconKeys = [
-  "amazonwebservices",
-  "angular",
-  "csharp",
-  "css3",
-  "docker",
-  "git",
-  "githubactions",
-  "googlecloud",
-  "html5",
-  "javascript",
-  "microsoft",
-  "microsoftazure",
-  "mysql",
-  "nextdotjs",
-  "postgresql",
-  "prisma",
-  "pwa",
-  "react",
-  "redux",
-  "remix",
-  "sqlite",
-  "styledcomponents",
-  "tailwindcss",
-  "typescript",
-] as const;
+import { technologyIconOptions } from "./technologyIconOptions";
 
 export const Technologies: CollectionConfig = {
   slug: "technologies",
@@ -48,11 +18,14 @@ export const Technologies: CollectionConfig = {
       type: "select",
       hasMany: true,
       required: true,
-      admin: { description: "Icons shown for this technology, in order" },
-      options: technologyIconKeys.map((key) => ({
-        label: key,
-        value: key,
-      })),
+      admin: {
+        description:
+          "Icons shown for this technology, in order. Any brand on simpleicons.org; search by name",
+      },
+      // Generated from the icons the site serves (site/scripts/generate-cms-icon-options.ts)
+      options: technologyIconOptions,
+      // A plain string[], not a union of thousands of keys, in the generated types
+      typescriptSchema: [() => ({ type: "array", items: { type: "string" } })],
     },
     {
       name: "showOnSkillsPage",

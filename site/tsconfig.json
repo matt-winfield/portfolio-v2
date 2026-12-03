@@ -7,16 +7,12 @@
     "jsx": "react-jsx",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "types": [
-      "./worker-configuration.d.ts",
-      "vite/client",
-      "vitest/globals",
-      "vite-plugin-svgr/client"
-    ],
+    "types": ["./worker-configuration.d.ts", "vite/client", "vitest/globals"],
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
     "allowJs": true,
+    "allowImportingTsExtensions": true,
     "strict": true,
     "noUncheckedIndexedAccess": false,
     "skipLibCheck": true,

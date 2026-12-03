@@ -31,6 +31,14 @@ Run the CMS (see [`cms/README.md`](../cms/README.md)) on http://localhost:3000, 
 FLAG_OVERRIDES=cms-content=true
 ```
 
+## Technology icons
+
+Technologies (skills and projects) show icons by key: any [Simple Icons](https://simpleicons.org/) slug, or a file in `src/icons/technologies/` for brands Simple Icons has dropped (a file there also replaces a Simple Icons icon with the same name).
+
+- `vite/technologyIcons.ts` copies every icon into `public/technology-icons/` (ignored by Git) when dev or a build starts, so each is its own static file.
+- `src/features/technologyIcon.tsx` draws one with a CSS mask in the accent colour. Icons aren't in the JS bundle, and the browser only downloads the ones on the page.
+- The CMS offers every icon by brand name. Its options are generated: after updating `simple-icons` or adding a file to `src/icons/technologies/`, run `pnpm --filter site generate:icon-options` and commit `cms/src/collections/technologyIconOptions.ts`. A unit test checks that every option and content key has an icon.
+
 ## Profile photo
 
 `src/features/profilePhoto/` shows the photo in a circle with a depth effect: a WebGL shader shifts each pixel by its depth as the mouse moves, the phone tilts (Android; iOS would need a permission prompt), or a finger drags over it. With reduced motion, no WebGL, or before it loads, the plain image shows.

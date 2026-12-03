@@ -1,7 +1,7 @@
 import { forwardRef } from "react";
 
-import { technologyIcons } from "./content/technologyIcons";
 import type { Technology } from "./content/types";
+import { TechnologyIcon } from "./technologyIcon";
 
 interface TechnologyDisplayProps {
   technology: Technology;
@@ -16,15 +16,9 @@ export const TechnologyDisplay = forwardRef<HTMLDivElement, TechnologyDisplayPro
     >
       {technology.iconKeys.length > 0 && (
         <div className="flex items-center justify-center gap-1">
-          {technology.iconKeys.map((iconKey, index) => {
-            const Icon = technologyIcons[iconKey];
-            return Icon ? (
-              <Icon
-                key={`${technology.name}-${index}`}
-                className="h-[1em] w-[1em] fill-accent-foreground"
-              />
-            ) : null;
-          })}
+          {technology.iconKeys.map((iconKey, index) => (
+            <TechnologyIcon key={`${iconKey}-${index}`} iconKey={iconKey} />
+          ))}
         </div>
       )}
       <span>{technology.name}</span>
