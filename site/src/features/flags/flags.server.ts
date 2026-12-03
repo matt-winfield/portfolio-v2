@@ -23,6 +23,7 @@ export async function evaluateFlags(distinctId: string, betaOptIns: FlagKey[]): 
   );
   try {
     const values = await client().getAllFlags(distinctId, { personProperties });
+    warnAboutMissingFlags(values);
     return Object.fromEntries(
       (Object.keys(flagDefaults) as FlagKey[]).map((key) => [key, values[key] === true]),
     ) as Flags;
@@ -30,6 +31,20 @@ export async function evaluateFlags(distinctId: string, betaOptIns: FlagKey[]): 
     console.error("Feature flag evaluation failed; using defaults", error);
     return { ...flagDefaults };
   }
+}
+
+/**
+ * PostHog leaves out flags that don't exist or are disabled, which reads as "off". That's the
+ * right fallback but it shouldn't be silent: a missing flag means nobody, opted in or not, gets it.
+ */
+export function warnAboutMissingFlags(values: Record<string, unknown>): FlagKey[] {
+  const missing = (Object.keys(flagDefaults) as FlagKey[]).filter((key) => !(key in values));
+  if (missing.length > 0) {
+    console.warn(
+      `PostHog returned no value for ${missing.join(", ")} (flag missing or disabled), so it's off for everyone`,
+    );
+  }
+  return missing;
 }
 
 let posthog: PostHog | undefined;

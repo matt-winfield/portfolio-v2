@@ -69,8 +69,14 @@ function Beta() {
               {feature.optedIn ? " (opted in)" : ""}.
             </div>
           </div>
+          {feature.optedIn && !feature.on && (
+            <p className="text-sm text-foreground-danger">
+              You&apos;re opted in, but the flag isn&apos;t on for you, so you&apos;re not
+              previewing anything. Its beta condition in PostHog is missing or disabled.
+            </p>
+          )}
           <Button onClick={() => toggle(feature.key, !feature.optedIn)}>
-            {feature.optedIn ? "Stop previewing" : "Preview"}
+            {feature.optedIn ? "Opt out" : "Opt in"}
           </Button>
         </div>
       ))}

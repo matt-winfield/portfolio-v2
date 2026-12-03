@@ -88,6 +88,21 @@ test("the beta page shows which content source is in use", async ({ page }, test
   await expect(page.getByText(source)).toBeVisible();
 });
 
+test("the beta page says when an opt-in isn't taking effect", async ({ page }, testInfo) => {
+  await page.goto("/beta");
+  await page.getByRole("button", { name: "Opt in" }).click();
+  await expect(page.getByRole("button", { name: "Opt out" })).toBeVisible();
+
+  const warning = page.getByText("you're not previewing anything");
+  if (testInfo.project.name === "flag-on") {
+    await expect(warning).toBeHidden();
+    await expect(page.getByRole("link", { name: "CMS preview" })).toBeVisible();
+  } else {
+    await expect(warning).toBeVisible();
+    await expect(page.getByRole("link", { name: "CMS preview" })).toBeHidden();
+  }
+});
+
 test("server functions work from the site but reject cross-site calls", async ({
   page,
   context,
@@ -98,7 +113,7 @@ test("server functions work from the site but reject cross-site calls", async ({
   const call = page.waitForRequest(
     (request) => request.method() === "POST" && request.url().includes("/_serverFn/"),
   );
-  await page.getByRole("button", { name: "Preview" }).click();
+  await page.getByRole("button", { name: "Opt in" }).click();
   const request = await call;
   await expect(page.getByText("(opted in)")).toBeVisible();
   expect((await context.cookies()).some((cookie) => cookie.name === "ff_beta")).toBe(true);
