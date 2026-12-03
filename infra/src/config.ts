@@ -16,6 +16,8 @@ export const posthogProjectId = config.require("posthogProjectId");
  * Which D1 database the CMS Worker uses: the one in Western Europe, or the previous one (North
  * America) to roll back. Both stay declared, so switching never deletes either. To switch, change
  * this and `database_name` in cms/wrangler.jsonc together (CI checks they match), then deploy.
+ * Switching copies nothing back: edits made in the Western Europe database since the move aren't in
+ * the previous one, so pause editing and make them there by hand first if they need keeping.
  */
 export const activeDatabase: "weur" | "previous" = "weur";
 

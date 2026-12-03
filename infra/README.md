@@ -4,7 +4,7 @@ Cloudflare and PostHog resources that belong to this repo, managed with [Pulumi]
 
 Managed here:
 
-- The CMS's **D1 database** `portfolio-cms-weur` (in Western Europe) and **R2 bucket** `portfolio-cms-media` (both `protect`ed). The previous database, `portfolio-cms`, was in North America, which made every CMS request wait on transatlantic queries. It's kept, unused, as a fallback until the move is confirmed. To roll back, switch `activeDatabase` in `src/config.ts` (and `database_name` in `cms/wrangler.jsonc`) instead of reverting, so neither protected database is deleted; `src/database.ts` says how to remove the old one later
+- The CMS's **D1 database** `portfolio-cms-weur` (in Western Europe) and **R2 bucket** `portfolio-cms-media` (both `protect`ed). The previous database, `portfolio-cms`, was in North America, which made every CMS request wait on transatlantic queries. It's kept, unused, as a fallback until the move is confirmed. To roll back, switch `activeDatabase` in `src/config.ts` (and `database_name` in `cms/wrangler.jsonc`) instead of reverting, so neither protected database is deleted. A rollback doesn't copy edits made since the move back to the old database: pause editing and redo them there first if they matter; `src/database.ts` says how to remove the old one later
 - The CMS Worker's **secrets** (`PAYLOAD_SECRET`, generated here), uploaded by CI
 - The **Cloudflare Access app** in front of `cms.matt-winfield.com/admin` (GitHub login, one-time PIN fallback)
 - The **PostHog feature flag** `cms-content`, which switches the site between hardcoded and CMS content
