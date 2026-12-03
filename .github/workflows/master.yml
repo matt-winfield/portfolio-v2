@@ -1,150 +1,30 @@
 name: Master
 
-# Checks every pull request. On merge to master: applies infra/ (Pulumi), migrates and deploys the
-# CMS Worker, then publishes the site's Docker image.
+# Deploys on merge to master (pull requests are checked by pr.yml): applies infra/ (Pulumi),
+# migrates, deploys and seeds the CMS Worker, then deploys the site Worker.
 #
-# Credentials come from the `preview` and `production` GitHub environments, which are managed by
+# Credentials come from the `production` GitHub environment, which is managed by
 # matt-winfield/infrastructure's ci-credentials project (never set them by hand):
-#   CLOUDFLARE_API_TOKEN (secret)      read-only in preview, deploy token in production
+#   CLOUDFLARE_API_TOKEN (secret)      deploy token
 #   PULUMI_ACCESS_TOKEN (secret)       Pulumi Cloud state
-#   POSTHOG_PERSONAL_API_KEY (secret)  creates the cms-content feature flag
-#   CLOUDFLARE_ACCOUNT_ID, PULUMI_ORG, POSTHOG_HOST (variables)
-# DOCKER_USERNAME and DOCKER_TOKEN are repository secrets.
+#   POSTHOG_PERSONAL_API_KEY (secret)  manages the cms-content feature flag
+#   CLOUDFLARE_ACCOUNT_ID, POSTHOG_HOST (variables)
 on:
   push:
-    branches: [main, master]
-  pull_request:
-    branches: [main, master]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  REGISTRY: docker.io
-  IMAGE_NAME: matthewwin/portfolio
   STACK: matt-winfield-org/portfolio/prod
-  # Payload only needs a real secret at runtime; builds and type generation just need one set
+  # Payload only needs a real secret at runtime; builds just need one set
   PAYLOAD_SECRET: ci-build-only
 
 jobs:
-  check:
-    name: Lint, typecheck, test and build
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Lint (warnings fail) and format
-        run: pnpm lint && pnpm format:check
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Unit tests
-        run: pnpm test
-
-      - name: Payload types are up to date
-        run: |
-          pnpm --filter portfolio-cms generate:types:payload
-          if ! git diff --exit-code -- site/app/features/content/payload-types.ts; then
-            echo "::error::Run 'pnpm generate:types' in cms/ and commit site/app/features/content/payload-types.ts"
-            exit 1
-          fi
-
-      - name: Build the site
-        run: pnpm --filter site build
-
-      # Local bindings only (PAYLOAD_REMOTE_BINDINGS unset), so no Cloudflare credentials needed
-      - name: Build the CMS Worker
-        run: pnpm --filter portfolio-cms build:worker
-
-      - name: CMS Worker size (Cloudflare's limit is 64 MiB uncompressed)
-        working-directory: cms
-        run: |
-          pnpm exec wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker"
-          size=$(stat -c %s "$RUNNER_TEMP/worker/worker.js")
-          echo "worker.js is $((size / 1048576)) MiB" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$size" -gt $((48 * 1048576)) ]; then
-            echo "::error::worker.js is over the 48 MiB budget"
-            exit 1
-          fi
-
-  e2e:
-    name: End-to-end (flag off and on)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - run: pnpm --filter site exec playwright install --with-deps chromium
-
-      # Starts a mock CMS and the site twice, with FLAG_OVERRIDES forcing cms-content off and on
-      # (site/playwright.config.ts). ALLOW_FLAG_OVERRIDES is set only here.
-      - run: pnpm --filter site test:e2e
-
-  infra-preview:
-    name: Pulumi preview
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    environment: preview
-    permissions:
-      contents: read
-      pull-requests: write
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
-      POSTHOG_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
-      POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile --filter portfolio-infra...
-
-      - uses: pulumi/actions@96c7761824268174e0d2a4e8c7d75671eebd24a7 # v7.1.0
-        with:
-          command: preview
-          stack-name: ${{ env.STACK }}
-          work-dir: infra
-          upsert: true
-          comment-on-pr: true
-          diff: true
-
   deploy-cms:
     name: Apply infra, migrate and deploy the CMS
-    needs: [check, e2e]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
@@ -222,47 +102,43 @@ jobs:
             exit 1
           fi
 
-  push_to_registry:
-    name: Push Docker image to Docker Hub
+  deploy-site:
+    name: Deploy the site
+    # After the CMS, which the site's CMS service binding points at
+    needs: [deploy-cms]
     runs-on: ubuntu-latest
-    needs: [check, e2e, deploy-cms]
-    # After the CMS deploy on master (so new pages never go live before the CMS has content);
-    # on pull requests, deploy-cms is skipped
-    if: always() && needs.check.result == 'success' && needs.e2e.result == 'success' && (needs.deploy-cms.result == 'success' || needs.deploy-cms.result == 'skipped')
-    permissions:
-      packages: write
-      contents: read
-      attestations: write
-      id-token: write
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: deploy-production-site
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - name: Check out the repo
-        uses: actions/checkout@v4
-
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_TOKEN }}
+          persist-credentials: false
 
-      - name: Extract metadata (tags, labels) for Docker
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.IMAGE_NAME }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - name: Build and push Docker image
-        id: push
-        uses: docker/build-push-action@v5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          context: .
-          file: ./site/Dockerfile
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          node-version: 24
+          cache: pnpm
 
-      - name: Generate artifact attestation
-        uses: actions/attest-build-provenance@v1
-        with:
-          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          subject-digest: ${{ steps.push.outputs.digest }}
-          push-to-registry: true
+      - run: pnpm install --frozen-lockfile --filter site...
+
+      # Builds with Vite and deploys with wrangler; the Worker's custom domains (www and the bare
+      # domain, site/wrangler.jsonc) are created or updated with it
+      - name: Deploy the site Worker
+        run: pnpm --filter site run deploy
+
+      - name: Smoke test
+        run: |
+          curl -fsS https://www.matt-winfield.com/ | grep -q "<title>Matt Winfield"
+          location=$(curl -s -o /dev/null -w '%{redirect_url}' "https://matt-winfield.com/blog?x=1")
+          if [ "$location" != "https://www.matt-winfield.com/blog?x=1" ]; then
+            echo "::error::Expected the bare domain to redirect to www, got '$location'"
+            exit 1
+          fi
