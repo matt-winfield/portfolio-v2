@@ -64,18 +64,29 @@ jobs:
       - name: Write Pulumi outputs into wrangler.jsonc
         run: pulumi stack output --json --stack "$STACK" --cwd infra | pnpm --filter portfolio-infra --silent apply-outputs ../cms/wrangler.jsonc
 
+      # Built before the copy, so the copy and the switch to the new database are close together
+      - name: Build the CMS Worker
+        run: pnpm --filter portfolio-cms build:worker
+
+      # The database is moving to Western Europe (infra/src/database.ts). Until the Worker uses the
+      # new one, each deploy copies the content over afresh; once it does, this does nothing.
+      # Remove it, and the check after the deploy, once the previous database is deleted.
+      - name: Copy the content into the new D1 database
+        working-directory: cms
+        run: |
+          output() { pulumi stack output "$1" --stack "$STACK" --cwd ../infra; }
+          scripts/copy-d1.sh copy "$(output previousD1DatabaseName)" "$(output d1DatabaseName)" "$(output d1DatabaseId)"
+
       - name: Record a D1 restore point
         working-directory: cms
         run: |
           echo "## D1 before migrating" >> "$GITHUB_STEP_SUMMARY"
-          pnpm exec wrangler d1 time-travel info portfolio-cms | tee -a "$GITHUB_STEP_SUMMARY"
+          name=$(pulumi stack output d1DatabaseName --stack "$STACK" --cwd ../infra)
+          pnpm exec wrangler d1 time-travel info "$name" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Migrate D1
         working-directory: cms
         run: NODE_ENV=production PAYLOAD_REMOTE_BINDINGS=true pnpm payload migrate
-
-      - name: Build the CMS Worker
-        run: pnpm --filter portfolio-cms build:worker
 
       # Secrets go up with the new version, so the Worker never runs without them
       - name: Deploy the CMS Worker with its secrets
@@ -85,6 +96,13 @@ jobs:
           trap 'rm -f "$secrets"' EXIT
           pulumi stack output workerSecrets --show-secrets --stack "$STACK" --cwd ../infra > "$secrets"
           pnpm exec opennextjs-cloudflare deploy -- --secrets-file "$secrets"
+
+      # An edit saved in the old database between the copy and the switch isn't in the new one
+      - name: Check no CMS edits were missed by the copy
+        working-directory: cms
+        run: |
+          output() { pulumi stack output "$1" --stack "$STACK" --cwd ../infra; }
+          scripts/copy-d1.sh check "$(output previousD1DatabaseName)" "$(output d1DatabaseName)"
 
       - name: Seed the original content (create-only)
         working-directory: cms
