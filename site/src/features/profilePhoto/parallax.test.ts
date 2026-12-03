@@ -9,15 +9,15 @@ describe("pointerToOffset", () => {
     expect(pointerToOffset({ x: 200, y: 200 }, photo, viewport)).toEqual({ x: 0, y: 0 });
   });
 
-  it("scales by half the viewport and clamps to -1..1", () => {
-    expect(pointerToOffset({ x: 450, y: 0 }, photo, viewport)).toEqual({ x: 0.5, y: -0.5 });
-    expect(pointerToOffset({ x: 5000, y: -5000 }, photo, viewport)).toEqual({ x: 1, y: -1 });
+  it("is reversed, scaled by half the viewport, and clamped to -1..1", () => {
+    expect(pointerToOffset({ x: 450, y: 0 }, photo, viewport)).toEqual({ x: -0.5, y: 0.5 });
+    expect(pointerToOffset({ x: 5000, y: -5000 }, photo, viewport)).toEqual({ x: -1, y: 1 });
   });
 });
 
 describe("touchToOffset", () => {
-  it("maps the photo's edges to -1 and 1", () => {
-    expect(touchToOffset({ x: 100, y: 300 }, photo)).toEqual({ x: -1, y: 1 });
+  it("maps the photo's edges to 1 and -1, reversed", () => {
+    expect(touchToOffset({ x: 100, y: 300 }, photo)).toEqual({ x: 1, y: -1 });
     expect(touchToOffset({ x: 200, y: 200 }, photo)).toEqual({ x: 0, y: 0 });
   });
 });

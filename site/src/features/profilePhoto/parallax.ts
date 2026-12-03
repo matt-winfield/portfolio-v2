@@ -6,7 +6,8 @@ export interface Offset {
 
 /**
  * The offset for a mouse position: how far the pointer is from the photo's centre, relative to
- * half the viewport, so moving across the whole window covers the whole range.
+ * half the viewport, so moving across the whole window covers the whole range. It's reversed, so
+ * the photo turns towards the pointer.
  */
 export function pointerToOffset(
   pointer: { x: number; y: number },
@@ -16,19 +17,22 @@ export function pointerToOffset(
   const centreX = photo.left + photo.width / 2;
   const centreY = photo.top + photo.height / 2;
   return {
-    x: clamp((pointer.x - centreX) / (viewport.width / 2)),
-    y: clamp((pointer.y - centreY) / (viewport.height / 2)),
+    x: clamp((centreX - pointer.x) / (viewport.width / 2)),
+    y: clamp((centreY - pointer.y) / (viewport.height / 2)),
   };
 }
 
-/** The offset for a finger dragged over the photo: its position within the photo. */
+/**
+ * The offset for a finger dragged over the photo, from its position within the photo. It's
+ * reversed, so the photo turns towards the finger.
+ */
 export function touchToOffset(
   touch: { x: number; y: number },
   photo: { left: number; top: number; width: number; height: number },
 ): Offset {
   return {
-    x: clamp(((touch.x - photo.left) / photo.width) * 2 - 1),
-    y: clamp(((touch.y - photo.top) / photo.height) * 2 - 1),
+    x: clamp(1 - ((touch.x - photo.left) / photo.width) * 2),
+    y: clamp(1 - ((touch.y - photo.top) / photo.height) * 2),
   };
 }
 
