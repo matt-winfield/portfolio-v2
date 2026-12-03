@@ -10,18 +10,20 @@
 
 The plan below is kept as written. Where the implementation differs:
 
-- **Repo layout:** this repo is a pnpm workspace, against §3.2's "no workspace" decision. The Remix site moved to `site/`, alongside `cms/` and `infra/`, with one lockfile and **one oxlint and one oxfmt config at the root** for every package. The site's direct dependencies are pinned to the versions the old lockfile resolved. `site/Dockerfile` builds from the repository root. The site's tsconfig pins React 18 types, because `cms/` brings React 19's.
-- **CI:** one workflow, `.github/workflows/master.yml`, instead of a separate `cms.yml`. The Docker push runs after the CMS deploy on `master`. The Worker is deployed with `--secrets-file`, so its secrets go up in the same version, with no window without `PAYLOAD_SECRET`.
+- **Repo layout:** this repo is a pnpm workspace, against §3.2's "no workspace" decision. The site moved to `site/`, alongside `cms/` and `infra/`, with one lockfile and **one oxlint and one oxfmt config at the root** for every package.
+- **The site is TanStack Start on Cloudflare Workers, and the VPS is retired.** Remix, Docker and Docker Hub are gone. The site Worker (`site/wrangler.jsonc`) owns `www.matt-winfield.com` and the bare domain as custom domains, redirects the bare domain to `www` itself, calls the CMS through a service binding, and proxies PostHog (`/ingest`) and Plausible (`/pl`) on its own domain. The VPS's DNS records, Caddy and Portainer are removed in matt-winfield/infrastructure, and meal-thyme moved to a custom domain so nothing relies on the wildcard record.
+- **CI:** `.github/workflows/pr.yml` checks pull requests; `.github/workflows/master.yml` only deploys (infra, CMS, then site). The CMS Worker is deployed with `--secrets-file`, so its secrets go up in the same version, with no window without `PAYLOAD_SECRET`.
 - **CMS build scripts:** `build` is `next build` and `build:worker` is `opennextjs-cloudflare build`. OpenNext calls the package's own `build` script, so `build` must never call OpenNext; doing so recursed until the machine ran out of memory.
 - **Remote bindings:** the committed `cms/wrangler.jsonc` has no `"remote": true`; OpenNext's build would otherwise need a Cloudflare token. CI's deploy job marks the D1 and R2 bindings remote, through `infra/scripts/apply-outputs-to-wrangler.ts`, before migrating, seeding and building, with `PAYLOAD_REMOTE_BINDINGS=true` for the payload CLI.
 - **ci-credentials:** the CI Cloudflare tokens are **account-owned** (`cloudflare.AccountToken`), like the existing infrastructure token. The minter is a **user** token with _Account API Tokens Write/Read_ and _Account Settings Read_, created with `npx cf user tokens create`. Permission groups are looked up by name _and_ scope, since some names exist at both account and zone level. The Pulumi token is an organization token with the Member role (`pulumiTokenKind: personal` falls back to a personal token).
 - **Content fidelity:** the CMS keeps everything the MDX had, and both sources render pixel-identically:
   - `h1` headings are allowed in the editor.
   - `tsx` is its own code language.
-  - Code blocks have a _Highlight lines_ field for rehype-pretty-code line highlights.
+  - Code blocks have a _Highlight lines_ field: the code's lines, clicked (or shift-clicked for a range) to highlight them. It stores line numbers, which the site turns into rehype-pretty-code's line highlights.
   - Quote paragraph breaks are kept.
   - Image alt text comes from the Markdown.
-- **Flags for first-time visitors:** visitors without posthog-js's cookie are evaluated as `anonymous`. Remix runs root and route loaders in parallel, so a server-generated ID can't be shared between them. That's fine for this rollout (opted-in visitors, then everyone).
+- **Flags for first-time visitors:** a global request middleware gives every visitor a distinct ID before anything evaluates flags (posthog-js's cookie, else the site's `ph_distinct_id` cookie, else a new one, set as `ph_distinct_id`), and evaluates the flags once per request. posthog-js is bootstrapped with the same ID and flags, so a first visit and every later one get the same, sticky bucket.
+- **No fallback:** if the CMS fails, a flag-on visitor sees an error page; the site never silently serves the built-in content instead. CMS errors show in the site Worker's analytics and logs, which replace the `cms_fetch_failed` event in §11.
 - **Local dev sign-in:** `PAYLOAD_DEV_AUTH=true` signs you in as `dev@example.com`. Payload's password login is off everywhere, so the database schema is the same locally and in production.
 
 ## 1. Goal

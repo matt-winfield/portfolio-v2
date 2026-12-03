@@ -1,7 +1,7 @@
 {
   "name": "portfolio-v2",
   "private": true,
-  "description": "Matt Winfield's portfolio: the Remix site, its Payload CMS and their infrastructure",
+  "description": "Matt Winfield's portfolio: the site, its Payload CMS and their infrastructure",
   "scripts": {
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
