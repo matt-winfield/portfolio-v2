@@ -87,3 +87,34 @@ test("the beta page shows which content source is in use", async ({ page }, test
   const source = testInfo.project.name === "flag-on" ? "the CMS" : "the site's built-in content";
   await expect(page.getByText(source)).toBeVisible();
 });
+
+test("server functions work from the site but reject cross-site calls", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/beta");
+
+  // A real call from the page: opting in sets the beta cookie
+  const call = page.waitForRequest(
+    (request) => request.method() === "POST" && request.url().includes("/_serverFn/"),
+  );
+  await page.getByRole("button", { name: "Preview" }).click();
+  const request = await call;
+  await expect(page.getByText("(opted in)")).toBeVisible();
+  expect((await context.cookies()).some((cookie) => cookie.name === "ff_beta")).toBe(true);
+
+  // Replayed from the site it's accepted; replayed as if from another site it's refused
+  const { "content-length": _, ...headers } = request.headers();
+  const replay = (extraHeaders: Record<string, string>) =>
+    page.request.fetch(request.url(), {
+      method: "POST",
+      headers: { ...headers, ...extraHeaders },
+      data: request.postDataBuffer() ?? undefined,
+    });
+  expect((await replay({ "sec-fetch-site": "same-origin" })).status()).toBe(200);
+  const crossSite = await replay({
+    "sec-fetch-site": "cross-site",
+    origin: "https://evil.example",
+  });
+  expect(crossSite.status()).toBe(403);
+});
