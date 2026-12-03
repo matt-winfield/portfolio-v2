@@ -31,6 +31,17 @@ Run the CMS (see [`cms/README.md`](../cms/README.md)) on http://localhost:3000, 
 FLAG_OVERRIDES=cms-content=true
 ```
 
+## Profile photo
+
+`src/features/profilePhoto/` shows the photo in a circle with a depth effect: a WebGL shader shifts each pixel by its depth as the mouse moves, the phone tilts (Android; iOS would need a permission prompt), or a finger drags over it. With reduced motion, no WebGL, or before it loads, the plain image shows.
+
+The images in `public/images/` were made once, outside the repo's dependencies:
+
+- `profile-{416,768}.{avif,webp}`: a square crop of the original, resized and encoded with [sharp](https://sharp.pixelplumbing.com/) (AVIF quality 50, WebP 75). sharp drops the EXIF data, including any location.
+- `profile-depth.webp`: a depth map (white is near) of the 768px crop, from [Depth Anything V2 small](https://huggingface.co/onnx-community/depth-anything-v2-small) run with `@huggingface/transformers`' `depth-estimation` pipeline. It's resized to 384px, normalised and blurred slightly (radius 1.2), so edges don't tear.
+
+To change the photo, regenerate all five files from the same crop, so the depth map lines up.
+
 ## Checks
 
 ```bash

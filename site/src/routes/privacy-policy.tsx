@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { PropsWithChildren } from "react";
 
+import { Page } from "@/components/page";
 import { cn } from "@/utils/misc";
 
 export const Route = createFileRoute("/privacy-policy")({
@@ -20,7 +21,7 @@ const Heading = ({ children, className }: PropsWithChildren<{ className?: string
 };
 
 const Heading2 = ({ children, className }: PropsWithChildren<{ className?: string }>) => (
-  <h2 className={cn("my-5 text-xl font-bold", className)}>{children}</h2>
+  <h2 className={cn("mb-3 mt-10 text-xl font-bold tracking-tight", className)}>{children}</h2>
 );
 
 const Heading3 = ({ children, className }: PropsWithChildren<{ className?: string }>) => (
@@ -43,8 +44,8 @@ const Link = ({
 
 function PrivacyPolicy() {
   return (
-    <main className="text container">
-      <Heading className="my-6 text-3xl font-bold">Privacy Policy</Heading>
+    <Page className="leading-relaxed">
+      <Heading className="mb-4 mt-0 text-4xl tracking-tight sm:text-5xl">Privacy Policy</Heading>
       <Paragraph className="my-2 text-muted-foreground">Last updated: June 14, 2024</Paragraph>
       <Paragraph>
         This Privacy Policy describes the policies and procedures on the collection, use and
@@ -55,14 +56,14 @@ function PrivacyPolicy() {
         We use Your Personal data to provide and improve the Services. By using the Services, You
         agree to the collection and use of information in accordance with this Privacy Policy.
       </Paragraph>
-      <Heading2 className="my-5 text-2xl font-bold">Interpretation and Definitions</Heading2>
-      <Heading3 className="my-3 text-xl font-bold">Interpretation</Heading3>
+      <Heading2 className="text-2xl">Interpretation and Definitions</Heading2>
+      <Heading3 className="text-xl">Interpretation</Heading3>
       <Paragraph>
         The words of which the initial letter is capitalized have meanings defined under the
         following conditions. The following definitions shall have the same meaning regardless of
         whether they appear in singular or in plural.
       </Paragraph>
-      <Heading3 className="my-3 text-xl font-bold">Definitions</Heading3>
+      <Heading3 className="text-xl">Definitions</Heading3>
       <Paragraph>For the purposes of this Privacy Policy:</Paragraph>
       <List>
         <li>
@@ -456,6 +457,6 @@ function PrivacyPolicy() {
         You are advised to review this Privacy Policy periodically for any changes. Changes to this
         Privacy Policy are effective when they are posted on this page.
       </Paragraph>
-    </main>
+    </Page>
   );
 }

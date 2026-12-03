@@ -4,7 +4,11 @@ import { getErrorMessage } from "@/utils/misc";
 
 /** A full-width message for error and not-found pages. */
 export function PageMessage({ children }: { children: ReactNode }) {
-  return <div className="container flex items-center justify-center p-20 text-h2">{children}</div>;
+  return (
+    <div className="mx-auto w-full max-w-3xl px-5 pt-16 text-3xl font-bold tracking-tight sm:text-4xl">
+      {children}
+    </div>
+  );
 }
 
 /** Shown when a route fails to load or render (the router's default error component). */

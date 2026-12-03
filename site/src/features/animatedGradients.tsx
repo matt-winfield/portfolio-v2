@@ -1,6 +1,8 @@
 import { easeInOut, motion, useAnimate, useMotionTemplate, useMotionValue } from "framer-motion";
 import { useEffect } from "react";
 
+import { DepthPhoto } from "@/features/profilePhoto/depthPhoto";
+
 export const AnimatedGradients = () => {
   const [scope, animate] = useAnimate();
   const x1 = useMotionValue(90);
@@ -52,10 +54,25 @@ export const AnimatedGradients = () => {
         }}
       />
       <div className="container flex h-full items-center justify-center md:justify-start">
-        <div className="flex flex-col items-center md:items-start">
-          <div className="text-center text-5xl font-bold md:text-7xl">Matt Winfield</div>
-          <div className="text-center text-2xl text-muted-foreground md:text-3xl">
-            Software Developer
+        <div className="flex flex-col items-center gap-6 md:flex-row md:gap-10">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6 }}
+          >
+            <DepthPhoto
+              priority
+              sizes="(min-width: 768px) 188px, 130px"
+              className="size-[130px] ring-1 ring-white/25 md:size-[188px]"
+            />
+          </motion.div>
+          <div className="flex flex-col items-center md:items-start">
+            <h1 className="text-center text-5xl font-bold tracking-tight md:text-left md:text-7xl">
+              Matt Winfield
+            </h1>
+            <p className="mt-2 text-center text-2xl font-medium text-foreground/70 md:text-left md:text-3xl">
+              Software Developer
+            </p>
           </div>
         </div>
       </div>

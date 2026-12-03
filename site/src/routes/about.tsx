@@ -2,8 +2,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 
+import { Page, PageHeader, SectionHeading } from "@/components/page";
 import { contentQueries } from "@/features/content/queries";
 import { ExperienceDateDisplay } from "@/features/experience/experienceDateDisplay";
+import { DepthPhoto } from "@/features/profilePhoto/depthPhoto";
 
 export const Route = createFileRoute("/about")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(contentQueries.about()),
@@ -25,59 +27,64 @@ function AboutPage() {
   } = useSuspenseQuery(contentQueries.about());
 
   return (
-    <div className="container">
-      <p className="mx-auto mb-8 mt-2 max-w-3xl text-center text-2xl text-muted-foreground sm:px-5">
-        My name is Matt Winfield. I&apos;m a software developer with over {yearsOfExperience} years
-        of experience. I&apos;m passionate about building high quality software, learning new
-        technologies and helping others.
-      </p>
-      <div className="flex flex-col justify-center gap-10 sm:flex-row sm:items-start">
-        <div className="flex flex-col items-center justify-center">
-          <div className="mb-2 text-2xl">Experience</div>
-          <motion.div
+    <Page wide>
+      <PageHeader
+        title="About"
+        aside={
+          <DepthPhoto
+            sizes="(min-width: 640px) 144px, 88px"
+            className="size-[88px] ring-1 ring-border sm:size-36"
+          />
+        }
+      >
+        <p>
+          My name is Matt Winfield. I&apos;m a software developer with over {yearsOfExperience}{" "}
+          years of experience. I&apos;m passionate about building high quality software, learning
+          new technologies and helping others.
+        </p>
+      </PageHeader>
+      <div className="grid gap-14 md:grid-cols-2 md:gap-12">
+        <section>
+          <SectionHeading>Experience</SectionHeading>
+          <motion.ol
             initial="hidden"
             animate="visible"
-            transition={{ staggerChildren: 0.1 }}
-            className="flex w-fit flex-col gap-5"
+            transition={{ staggerChildren: 0.06 }}
+            className="divide-y border-y"
           >
             {experience.map((role) => (
-              <motion.div
-                variants={animationVariants}
-                key={role.id}
-                className="rounded-md bg-card px-3 py-2 text-xl"
-              >
-                <div>{role.title}</div>
-                <div className="flex flex-col text-sm text-muted-foreground">
+              <motion.li variants={animationVariants} key={role.id} className="py-4">
+                <div className="font-semibold">{role.title}</div>
+                <div className="mt-1 flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground">
                   <span>{role.company}</span>
-                  <ExperienceDateDisplay startDate={role.startDate} endDate={role.endDate} />
+                  <span className="tabular-nums">
+                    <ExperienceDateDisplay startDate={role.startDate} endDate={role.endDate} />
+                  </span>
                 </div>
-              </motion.div>
+              </motion.li>
             ))}
-          </motion.div>
-        </div>
-        <div className="flex flex-col items-center justify-center">
-          <div className="mb-2 text-2xl">Qualifications</div>
-          <motion.div
+          </motion.ol>
+        </section>
+        <section>
+          <SectionHeading>Qualifications</SectionHeading>
+          <motion.ul
             initial="hidden"
             animate="visible"
-            transition={{ staggerChildren: 0.1 }}
-            className="flex w-fit flex-col gap-5"
+            transition={{ staggerChildren: 0.06 }}
+            className="divide-y border-y"
           >
             {qualifications.map((qualification) => (
-              <motion.div
-                variants={animationVariants}
-                key={qualification.id}
-                className="rounded-md bg-card px-3 py-2 text-xl"
-              >
-                <div>{qualification.title}</div>
-                <div className="text-sm text-muted-foreground">
-                  {qualification.grade} - {qualification.institution}
+              <motion.li variants={animationVariants} key={qualification.id} className="py-4">
+                <div className="font-semibold">{qualification.title}</div>
+                <div className="mt-1 flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground">
+                  <span>{qualification.institution}</span>
+                  <span>{qualification.grade}</span>
                 </div>
-              </motion.div>
+              </motion.li>
             ))}
-          </motion.div>
-        </div>
+          </motion.ul>
+        </section>
       </div>
-    </div>
+    </Page>
   );
 }

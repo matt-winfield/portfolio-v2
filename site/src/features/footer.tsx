@@ -1,17 +1,16 @@
 import { Link } from "@tanstack/react-router";
+
 import { ThemeSwitch } from "@/features/themes/themeSwitcher";
 
 export const Footer = () => {
   return (
-    <div className="mb-2 mt-10 flex flex-col items-center justify-between gap-2 px-5 text-muted-foreground sm:flex-row">
-      <div className="flex items-center gap-5">
-        <Link to="/privacy-policy" className="transition-colors hover:text-accent-foreground">
-          Privacy Policy
+    <footer className="mt-20 border-t">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4 text-sm text-muted-foreground">
+        <Link to="/privacy-policy" className="transition-colors hover:text-foreground">
+          Privacy policy
         </Link>
-      </div>
-      <div className="flex items-center gap-5">
         <ThemeSwitch />
       </div>
-    </div>
+    </footer>
   );
 };
