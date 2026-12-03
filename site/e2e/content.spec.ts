@@ -35,7 +35,8 @@ test("projects page shows each project with its image and description", async ({
   await page.goto("/projects");
 
   for (const project of projects) {
-    await page.getByRole("button", { name: project.name, exact: true }).click();
+    await page.getByRole("link", { name: project.name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`[?&]project=${project.slug}`));
     const image = page.getByRole("img", { name: project.images[0]?.altText });
     await expect(image).toBeVisible();
     await expect(image).toHaveJSProperty("complete", true);
@@ -53,6 +54,31 @@ test("an article renders headings, highlighted code and images", async ({ page }
   await expect(page.locator("pre[data-language]").first()).toBeVisible();
   expect(await page.locator("pre[data-language]").count()).toBeGreaterThan(10);
   await expect(page.getByRole("img", { name: "Folder structure" }).first()).toBeVisible();
+});
+
+test("a project can be linked to directly", async ({ page }) => {
+  const project = projects[1]!;
+  await page.goto(`/projects?project=${project.slug}`);
+  await expect(page.getByRole("img", { name: project.images[0]?.altText })).toBeVisible();
+});
+
+test("the analytics proxies don't identify the visitor", async ({ request }) => {
+  const response = await request.get("/pl/js/script.js");
+  expect(response.headers()["set-cookie"] ?? "").not.toContain("ph_distinct_id");
+});
+
+test("a first-time visitor gets a distinct ID that posthog-js is bootstrapped with", async ({
+  page,
+  context,
+}) => {
+  const response = await page.goto("/about");
+  const cookie = (await context.cookies()).find((c) => c.name === "ph_distinct_id");
+  expect(cookie?.value).toMatch(/^[0-9a-f-]{36}$/);
+  expect(await response?.text()).toContain(cookie!.value);
+
+  await page.goto("/skills");
+  const after = (await context.cookies()).find((c) => c.name === "ph_distinct_id");
+  expect(after?.value).toBe(cookie?.value);
 });
 
 test("the beta page shows which content source is in use", async ({ page }, testInfo) => {

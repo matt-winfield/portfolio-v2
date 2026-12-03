@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Every test runs twice: against the site with the `cms-content` flag forced off (hardcoded
+ * Every test runs twice: against the site with the `cms-content` flag forced off (built-in
  * content) and forced on (content from a mock CMS serving recorded fixtures, e2e/cms-mock).
  * FLAG_OVERRIDES replaces PostHog, so no test depends on PostHog or the deployed CMS.
  */
@@ -28,25 +28,23 @@ export default defineConfig({
       url: mockCmsUrl,
       reuseExistingServer: !process.env.CI,
     },
-    {
-      command: "pnpm dev --port 3000 --strictPort",
-      url: "http://localhost:3000",
-      reuseExistingServer: !process.env.CI,
-      env: flagEnv("false"),
-    },
-    {
-      command: "pnpm dev --port 3001 --strictPort",
-      url: "http://localhost:3001",
-      reuseExistingServer: !process.env.CI,
-      env: flagEnv("true"),
-    },
+    // The built Worker in workerd, once per flag state: the e2e-* environments in wrangler.jsonc
+    // set FLAG_OVERRIDES (so PostHog isn't called) and point CMS_URL at the mock CMS
+    serveBuild("e2e-flag-off", 3000),
+    serveBuild("e2e-flag-on", 3001),
   ],
 });
 
-function flagEnv(cmsContent: "true" | "false"): Record<string, string> {
+/**
+ * Builds the site for a wrangler environment and serves the built Worker with `wrangler dev`
+ * (workerd). Not `vite preview`: Vite allows one preview server per project, and this needs two.
+ */
+function serveBuild(environment: string, port: number) {
+  const outDir = `dist-${environment}`;
   return {
-    CMS_URL: mockCmsUrl,
-    FLAG_OVERRIDES: `cms-content=${cmsContent}`,
-    ALLOW_FLAG_OVERRIDES: "1",
+    command: `CLOUDFLARE_ENV=${environment} vite build --outDir ${outDir} && wrangler dev --config ${outDir}/server/wrangler.json --port ${port} --inspector-port ${port + 6000}`,
+    url: `http://localhost:${port}`,
+    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
   };
 }

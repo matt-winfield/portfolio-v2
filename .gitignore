@@ -6,7 +6,8 @@ node_modules
 coverage
 
 # site
-/site/build
+/site/dist
+/site/.wrangler
 /site/test-results/
 /site/playwright-report/
 /site/blob-report/
@@ -14,3 +15,5 @@ coverage
 
 # Next.js build output (cms/; Turbopack also writes one at the workspace root)
 .next
+/site/dist-e2e-*
+/site/.dev.vars*

@@ -1,26 +1,32 @@
-import { vitePlugin as remix } from "@remix-run/dev";
-import { installGlobals } from "@remix-run/node";
-import { defineConfig } from "vite";
-import tsconfigPaths from "vite-tsconfig-paths";
-import { flatRoutes } from "remix-flat-routes";
+import { fileURLToPath } from "node:url";
+
+import { cloudflare } from "@cloudflare/vite-plugin";
 import mdx from "@mdx-js/rollup";
-import rehypePrettyCode, { Options } from "rehype-pretty-code";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { type Options, rehypePrettyCode } from "rehype-pretty-code";
+import { defineConfig } from "vite";
 import svgr from "vite-plugin-svgr";
 
-installGlobals();
-
+/** Code highlighting for the MDX content. CMS code blocks use the same options (highlight.server.ts). */
 const prettyCodeOptions: Options = {};
 
 export default defineConfig({
-  plugins: [
-    remix({
-      // We're using https://github.com/kiliman/remix-flat-routes so disable the Remix routing
-      ignoredRouteFiles: ["**/.*"],
-      routes: async (defineRoutes) => {
-        return flatRoutes("routes", defineRoutes);
+  resolve: {
+    tsconfigPaths: true,
+    // Keeps Shiki's full bundle out of the Worker (see the stub)
+    alias: [
+      {
+        find: /^shiki$/,
+        replacement: fileURLToPath(new URL("./src/features/content/shikiStub.ts", import.meta.url)),
       },
-    }),
-    tsconfigPaths(),
+    ],
+  },
+  plugins: [
+    // Runs the app in workerd (dev) and builds the Worker; must come before tanstackStart()
+    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    tanstackStart(),
+    // MDX bodies of the built-in content (src/features/content/mdxBodies.ts)
     {
       enforce: "pre",
       ...mdx({
@@ -28,6 +34,7 @@ export default defineConfig({
         rehypePlugins: [[rehypePrettyCode, prettyCodeOptions]],
       }),
     },
+    viteReact({ include: /\.(mdx|tsx?|jsx?)$/ }),
     svgr(),
   ],
 });

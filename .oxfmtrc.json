@@ -13,11 +13,15 @@
     "cms/src/migrations/index.ts",
     "cms/cloudflare-env.d.ts",
     "infra/sdks",
-    "site/app/features/content/payload-types.ts",
+    "site/src/features/content/payload-types.ts",
     "site/e2e/fixtures",
-    "site/app/features/content/articles",
-    "site/app/features/content/projects",
+    "site/src/features/content/articles",
+    "site/src/features/content/projects",
     "cms/src/seed/data/articles",
-    "cms/src/seed/data/projects"
+    "cms/src/seed/data/projects",
+    "**/dist",
+    "site/src/routeTree.gen.ts",
+    "site/worker-configuration.d.ts",
+    "site/dist-*"
   ]
 }

@@ -1,0 +1,161 @@
+import { env } from "cloudflare:workers";
+
+import { absoluteMediaUrl, type LexicalNode, prepareRichText } from "./cmsRichText.server";
+import type * as Cms from "./payload-types";
+import type {
+  Article,
+  ArticleSummary,
+  ContentSource,
+  Project,
+  Qualification,
+  Role,
+  Technology,
+} from "./types";
+
+/** Content from the CMS (cms/), read anonymously from its REST API. */
+export const cmsSource: ContentSource = {
+  name: "cms",
+  getArticles: async () =>
+    (await find<Cms.Article>("articles", { sort: "-publishedAt", depth: "1" })).map((doc) =>
+      mapArticleSummary(doc, env.CMS_URL),
+    ),
+  getArticle: async (slug) => {
+    const [doc] = await find<Cms.Article>("articles", {
+      "where[slug][equals]": slug.toLowerCase(),
+      depth: "1",
+      limit: "1",
+    });
+    return doc && mapArticle(doc, env.CMS_URL);
+  },
+  getProjects: async () =>
+    Promise.all(
+      (await find<Cms.Project>("projects", { sort: "order", depth: "1" })).map((doc) =>
+        mapProject(doc, env.CMS_URL),
+      ),
+    ),
+  getTechnologies: async () =>
+    (
+      await find<Cms.Technology>("technologies", {
+        sort: "order",
+        "where[showOnSkillsPage][equals]": "true",
+      })
+    ).map(mapTechnology),
+  getExperience: async () =>
+    (await find<Cms.Experience>("experience", { sort: "-startDate" })).map(mapRole),
+  getQualifications: async () =>
+    (await find<Cms.Qualification>("qualifications", { sort: "order" })).map(mapQualification),
+  getStartOfCareer: async () =>
+    (await cmsGet<Cms.SiteSetting>("globals/site-settings", {})).startOfCareer,
+};
+
+// Mapping from the CMS's documents to what pages render. Exported for the parity test, which checks
+// the seeded CMS content maps to exactly what the built-in content gives.
+
+export function mapArticleSummary(doc: Cms.Article, cmsUrl: string): ArticleSummary {
+  return {
+    slug: doc.slug,
+    title: doc.title,
+    description: doc.description ?? undefined,
+    publishedAt: doc.publishedAt,
+    updatedAt: doc.lastUpdatedAt ?? undefined,
+    tags: doc.tags && doc.tags.length > 0 ? doc.tags : undefined,
+    image: mediaUrl(doc.image, cmsUrl),
+  };
+}
+
+export async function mapArticle(doc: Cms.Article, cmsUrl: string): Promise<Article> {
+  return {
+    ...mapArticleSummary(doc, cmsUrl),
+    body: { kind: "richText", nodes: await richText(doc.content, cmsUrl) },
+  };
+}
+
+export async function mapProject(doc: Cms.Project, cmsUrl: string): Promise<Project> {
+  return {
+    slug: doc.slug,
+    name: doc.name,
+    codeUrl: doc.codeUrl,
+    demoUrl: doc.demoUrl ?? undefined,
+    images: (doc.images ?? []).flatMap(({ image, altText }) => {
+      const url = mediaUrl(image, cmsUrl);
+      return url ? [{ url, altText }] : [];
+    }),
+    technologies: (doc.technologies ?? []).flatMap((technology) =>
+      typeof technology === "object" ? [mapTechnology(technology)] : [],
+    ),
+    body: { kind: "richText", nodes: await richText(doc.content, cmsUrl) },
+  };
+}
+
+export function mapTechnology(doc: Cms.Technology): Technology {
+  return { name: doc.name, iconKeys: doc.iconKeys };
+}
+
+export function mapRole(doc: Cms.Experience): Role {
+  return {
+    id: String(doc.id),
+    title: doc.title,
+    company: doc.company,
+    startDate: doc.startDate,
+    endDate: doc.endDate ?? undefined,
+  };
+}
+
+export function mapQualification(doc: Cms.Qualification): Qualification {
+  return {
+    id: String(doc.id),
+    title: doc.title,
+    institution: doc.institution,
+    grade: doc.grade,
+  };
+}
+
+/** How long CMS responses are cached at the edge (Workers Cache API). */
+const cacheSeconds = 60;
+
+async function find<T>(collection: string, query: Record<string, string>): Promise<T[]> {
+  const result = await cmsGet<{ docs: T[] }>(collection, { limit: "100", ...query });
+  return result.docs;
+}
+
+/**
+ * GET from the CMS's REST API, cached for a minute in the Workers Cache API. Goes through the CMS
+ * service binding in production; locally and in tests there's no binding, so it fetches CMS_URL.
+ * A failed request throws: there's no fallback to the built-in content.
+ */
+async function cmsGet<T>(path: string, query: Record<string, string>): Promise<T> {
+  const url = `${env.CMS_URL}/api/${path}?${new URLSearchParams(query)}`;
+  const cache = await caches.open("cms");
+  const cached = await cache.match(url);
+  if (cached) {
+    return (await cached.json()) as T;
+  }
+
+  const request = new Request(url);
+  const response = env.CMS ? await env.CMS.fetch(request) : await fetch(request);
+  if (!response.ok) {
+    throw new Error(`CMS request failed: ${response.status} ${url}`);
+  }
+  const body = await response.text();
+  await cache.put(
+    url,
+    new Response(body, {
+      headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${cacheSeconds}` },
+    }),
+  );
+  return JSON.parse(body) as T;
+}
+
+function mediaUrl(
+  media: number | Cms.Media | null | undefined,
+  cmsUrl: string,
+): string | undefined {
+  return media && typeof media === "object" && media.url
+    ? absoluteMediaUrl(media.url, cmsUrl)
+    : undefined;
+}
+
+function richText(content: { root: unknown }, cmsUrl: string) {
+  // The CMS's rich text JSON, as the site reads it (see LexicalNode)
+  return prepareRichText(content.root as LexicalNode, cmsUrl);
+}

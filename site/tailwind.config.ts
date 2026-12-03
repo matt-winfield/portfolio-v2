@@ -1,11 +1,11 @@
-import { type Config } from "tailwindcss";
+import type { Config } from "tailwindcss";
 import animatePlugin from "tailwindcss-animate";
 import radixPlugin from "tailwindcss-radix";
 import defaultTheme from "tailwindcss/defaultTheme";
-import { extendedTheme } from "./app/utils/extendedTheme";
+import { extendedTheme } from "./src/utils/extendedTheme";
 
 export default {
-  content: ["./app/**/*.{ts,tsx,jsx,js}"],
+  content: ["./src/**/*.{ts,tsx,jsx,js,mdx}"],
   darkMode: "class",
   theme: {
     container: {

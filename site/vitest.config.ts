@@ -1,26 +1,20 @@
-/// <reference types="vitest" />
-
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import tsconfigPaths from "vite-tsconfig-paths";
+import viteReact from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  plugins: [react(), tsconfigPaths()],
-  css: { postcss: { plugins: [] } },
+  resolve: {
+    tsconfigPaths: true,
+    alias: {
+      "cloudflare:workers": new URL("./src/test/cloudflareWorkers.stub.ts", import.meta.url)
+        .pathname,
+    },
+  },
+  plugins: [viteReact()],
   test: {
-    exclude: [
-      "**/node_modules/**",
-      "**/dist/**",
-      "**/e2e/**",
-      "**/.{idea,git,cache,output,temp}/**",
-      "**/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*",
-    ],
+    include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
-    coverage: {
-      include: ["app/**/*.{ts,tsx}"],
-      all: true,
-    },
     globals: true,
+    coverage: { include: ["src/**/*.{ts,tsx}"] },
   },
 });
