@@ -34,20 +34,47 @@ export function PageHeader({
 }: {
   title: ReactNode;
   children?: ReactNode;
-  /** Shown before the title and introduction: above them on small screens, beside them otherwise */
+  /**
+   * On small screens, shown to the right of the title, with the introduction underneath both. On
+   * larger ones, shown to the left of the title and introduction.
+   */
   aside?: ReactNode;
 }) {
+  const heading = (
+    <h1
+      className={cn(
+        "text-4xl font-bold tracking-tight sm:text-5xl",
+        aside && "col-start-1 row-start-1 sm:col-start-2 sm:self-end",
+      )}
+    >
+      {title}
+    </h1>
+  );
+  const introduction = children && (
+    <div
+      className={cn(
+        "mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl",
+        aside && "col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:self-start",
+      )}
+    >
+      {children}
+    </div>
+  );
+
+  if (!aside) {
+    return (
+      <header className="mb-10 sm:mb-14">
+        {heading}
+        {introduction}
+      </header>
+    );
+  }
+
   return (
-    <header className="mb-10 flex flex-col gap-6 sm:mb-14 sm:flex-row sm:items-center sm:gap-10">
-      {aside}
-      <div>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
-        {children && (
-          <div className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
-            {children}
-          </div>
-        )}
-      </div>
+    <header className="mb-10 grid grid-cols-[1fr_auto] items-center gap-x-6 sm:mb-14 sm:grid-cols-[auto_1fr] sm:gap-x-10">
+      <div className="col-start-2 row-start-1 sm:col-start-1 sm:row-span-2">{aside}</div>
+      {heading}
+      {introduction}
     </header>
   );
 }

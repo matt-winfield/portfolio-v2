@@ -7,7 +7,7 @@ const DEPTH_MAP_URL = "/images/profile-depth.webp";
 /** The most the photo tilts, in degrees, on top of the depth shift */
 const MAX_TILT = 4;
 /** After this long without input, the photo drifts gently by itself */
-const IDLE_AFTER_MS = 2500;
+const IDLE_AFTER_MS = 1500;
 
 interface Refs {
   wrapperRef: RefObject<HTMLDivElement | null>;
@@ -69,7 +69,7 @@ export function useDepthParallax({ wrapperRef, imageRef, canvasRef, onReadyChang
       lastFrameTime = time;
       const idle = time - lastInputTime > IDLE_AFTER_MS;
       const goal = idle
-        ? { x: Math.sin(time / 2400) * 0.25, y: Math.cos(time / 3100) * 0.15 }
+        ? { x: Math.sin(time / 1100) * 0.7, y: Math.cos(time / 1500) * 0.45 }
         : target;
       current = ease(current, goal, dt);
       renderer.render(current);
