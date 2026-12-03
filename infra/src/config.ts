@@ -12,6 +12,13 @@ export const posthogProjectId = config.require("posthogProjectId");
  * Cloudflare resource names. They must match cms/wrangler.jsonc, because wrangler binds by name;
  * scripts/apply-outputs-to-wrangler.ts checks they do.
  */
+/**
+ * Which D1 database the CMS Worker uses: the one in Western Europe, or the previous one (North
+ * America) to roll back. Both stay declared, so switching never deletes either. To switch, change
+ * this and `database_name` in cms/wrangler.jsonc together (CI checks they match), then deploy.
+ */
+export const activeDatabase: "weur" | "previous" = "weur";
+
 export const names = {
   worker: "portfolio-cms",
   d1: "portfolio-cms-weur",

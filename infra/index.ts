@@ -1,5 +1,5 @@
 import { createAdminAccess } from "./src/access";
-import { cmsHostname, names, posthogProjectId } from "./src/config";
+import { activeDatabase, cmsHostname, names, posthogProjectId } from "./src/config";
 import { createDatabase, createPreviousDatabase } from "./src/database";
 import { createCmsContentFlag } from "./src/feature-flags";
 import { createWorkerSecrets } from "./src/secrets";
@@ -9,6 +9,7 @@ import { createMediaBucket } from "./src/storage";
 const shared = sharedInfrastructure();
 const database = createDatabase(shared.accountId);
 const previousDatabase = createPreviousDatabase(shared.accountId);
+const activeD1 = activeDatabase === "weur" ? database : previousDatabase;
 const bucket = createMediaBucket(shared.accountId);
 const adminAccess = createAdminAccess(shared, cmsHostname);
 const workerSecrets = createWorkerSecrets();
@@ -21,9 +22,10 @@ const cmsContentFlag = createCmsContentFlag(posthogProjectId);
 export const cmsUrl = `https://${cmsHostname}`;
 /** Worker name, as in cms/wrangler.jsonc. */
 export const workerName = names.worker;
-export const d1DatabaseId = database.id;
-export const d1DatabaseName = database.name;
-/** Where master.yml copies the content from, the first time it deploys the new database. */
+/** The database the CMS Worker binds (config.ts's activeDatabase). */
+export const d1DatabaseId = activeD1.id;
+export const d1DatabaseName = activeD1.name;
+/** Where master.yml copies the content from until the Worker uses the new database. */
 export const previousD1DatabaseName = previousDatabase.name;
 export const r2BucketName = bucket.name;
 /** Access team domain; the Worker fetches its JWT signing keys from it. */
