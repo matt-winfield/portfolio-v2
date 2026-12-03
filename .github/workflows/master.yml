@@ -75,7 +75,7 @@ jobs:
         working-directory: cms
         run: |
           output() { pulumi stack output "$1" --stack "$STACK" --cwd ../infra; }
-          scripts/copy-d1.sh copy "$(output previousD1DatabaseName)" "$(output d1DatabaseName)" "$(output d1DatabaseId)"
+          bash scripts/copy-d1.sh copy "$(output previousD1DatabaseName)" "$(output d1DatabaseName)" "$(output d1DatabaseId)"
 
       - name: Record a D1 restore point
         working-directory: cms
@@ -102,7 +102,7 @@ jobs:
         working-directory: cms
         run: |
           output() { pulumi stack output "$1" --stack "$STACK" --cwd ../infra; }
-          scripts/copy-d1.sh check "$(output previousD1DatabaseName)" "$(output d1DatabaseName)"
+          bash scripts/copy-d1.sh check "$(output previousD1DatabaseName)" "$(output d1DatabaseName)"
 
       - name: Seed the original content (create-only)
         working-directory: cms
