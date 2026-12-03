@@ -22,17 +22,3 @@ export function createDatabase(accountId: pulumi.Input<string>): cloudflare.D1Da
     { protect: true },
   );
 }
-
-/**
- * The previous database, in North America (created without a location hint). Unused since the CMS
- * moved to Western Europe. Unprotected so that the next deploy can delete it: Pulumi only deletes a
- * protected resource after a deploy has removed the protection. The change after this one removes
- * this function, which deletes the database.
- */
-export function createPreviousDatabase(accountId: pulumi.Input<string>): cloudflare.D1Database {
-  return new cloudflare.D1Database("d1-portfolio-cms", {
-    accountId,
-    name: names.previousD1,
-    readReplication: { mode: "disabled" },
-  });
-}

@@ -1,6 +1,6 @@
 import { createAdminAccess } from "./src/access";
 import { cmsHostname, names, posthogProjectId } from "./src/config";
-import { createDatabase, createPreviousDatabase } from "./src/database";
+import { createDatabase } from "./src/database";
 import { createCmsContentFlag } from "./src/feature-flags";
 import { createWorkerSecrets } from "./src/secrets";
 import { sharedInfrastructure } from "./src/shared";
@@ -8,8 +8,6 @@ import { createMediaBucket } from "./src/storage";
 
 const shared = sharedInfrastructure();
 const database = createDatabase(shared.accountId);
-// Being deleted: unprotected first, removed in the next change (database.ts)
-createPreviousDatabase(shared.accountId);
 const bucket = createMediaBucket(shared.accountId);
 const adminAccess = createAdminAccess(shared, cmsHostname);
 const workerSecrets = createWorkerSecrets();
