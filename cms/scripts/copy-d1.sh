@@ -11,8 +11,9 @@
 #     so if the Worker isn't using it a later copy stops for a person to check, never empties it.
 #
 #   scripts/copy-d1.sh check <from> <to> [--local]
-#     After the Worker deploy. Fails if <from> has an edit newer than anything in <to>: one saved in
-#     the old database between the copy and the switch, which needs making again.
+#     After the Worker deploy. Fails if a row of <from> was edited after the copy started and <to>
+#     doesn't have that edit (one saved in the old database before the switch), naming the rows to
+#     redo. Deletions in that time can't be detected.
 #
 # Remote runs need CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. With <from> and <to> the same
 # (rolled back, infra/src/config.ts), both do nothing.
@@ -96,11 +97,15 @@ copy() {
   schema=$(mktemp -t d1-schema.XXXXXX)
   rows=$(mktemp -t d1-rows.XXXXXX)
   trap 'rm -f "$schema" "$rows"' EXIT
+  # Edits to <from> after this may not be in the copy (`check` looks for them). A minute early, in
+  # case the CMS's clock and this machine's differ: `check` compares rows, so that's harmless
+  local copied_from
+  copied_from=$(node -e 'console.log(new Date(Date.now() - 60_000).toISOString())')
   echo "Exporting $from..."
-  # At warn level, so wrangler doesn't print the export's download link (which needs no
-  # credentials) into the deploy log
-  WRANGLER_LOG=warn pnpm exec wrangler d1 export "$from" "$where" --no-data --output "$schema"
-  WRANGLER_LOG=warn pnpm exec wrangler d1 export "$from" "$where" --no-schema --output "$rows"
+  # At warn level and without a log file, so wrangler doesn't write the export's download link
+  # (which needs no credentials) into the deploy log or the runner's disk
+  WRANGLER_LOG=warn WRANGLER_WRITE_LOGS=false pnpm exec wrangler d1 export "$from" "$where" --no-data --output "$schema"
+  WRANGLER_LOG=warn WRANGLER_WRITE_LOGS=false pnpm exec wrangler d1 export "$from" "$where" --no-schema --output "$rows"
   echo "Importing into $to..."
   pnpm exec wrangler d1 execute "$to" "$where" --file "$schema" --yes >/dev/null
   pnpm exec wrangler d1 execute "$to" "$where" --file "$rows" --yes >/dev/null
@@ -119,32 +124,51 @@ copy() {
   echo "Copied $(json_length "$tables") tables from $from to $to; every table's row count matches."
 
   # Last, and before the deploy can switch the Worker: from here on <to> may get edits
-  query "$to" "create table $handed_over_table (at text not null); insert into $handed_over_table values (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))" >/dev/null
+  query "$to" "create table $handed_over_table (copied_from text not null); insert into $handed_over_table values ('$copied_from')" >/dev/null
 }
 
 check() {
-  local tables newest_from newest_to missed
+  local copied_from tables
+  copied_from=$(query "$to" "select copied_from from $handed_over_table" | node -e '
+    let text = "";
+    process.stdin.on("data", (chunk) => (text += chunk)).on("end", () => console.log(JSON.parse(text)[0].copied_from));
+  ')
   # Tables with edit times in both databases: one a later migration added exists only in <to>, and
   # <from> can't have edits to it
   tables=$(node -e '
     const names = (json) => JSON.parse(json).map((row) => row.name);
     const inFrom = names(process.argv[2]);
-    console.log(JSON.stringify(names(process.argv[1]).filter((t) => inFrom.includes(t)).map((name) => ({ name }))));
+    console.log(names(process.argv[1]).filter((t) => inFrom.includes(t)).join(" "));
   ' "$(query "$to" "$edited_tables_sql")" "$(query "$from" "$edited_tables_sql")")
-  newest_from=$(query "$from" "$(newest_edits_sql "$tables")")
-  newest_to=$(query "$to" "$(newest_edits_sql "$tables")")
-  # shellcheck disable=SC2016 # JavaScript, not shell, expansions
-  missed=$(node -e '
-    const [from, to] = [JSON.parse(process.argv[1])[0], JSON.parse(process.argv[2])[0]];
-    const missed = Object.keys(from).filter((table) => (from[table] ?? "") > (to[table] ?? ""));
-    console.log(missed.map((table) => `${table} (last edited ${from[table]})`).join(", "));
-  ' "$newest_from" "$newest_to")
-  if [[ -n $missed ]]; then
-    echo "Edits were saved in $from after the copy, so the CMS doesn't have them: $missed." >&2
-    echo "Make them again in the CMS admin. $from still has them for reference." >&2
+
+  # Every row of <from> edited since the copy started should be in <to> as it is in <from>, or
+  # edited since. Row by row, so a later edit to another row of the same table can't hide one
+  local table changed missed=()
+  for table in $tables; do
+    changed=$(query "$from" "select id, updated_at from \"$table\" where updated_at > '$copied_from'")
+    [[ $changed == "[]" ]] && continue
+    local ids
+    ids=$(node -e 'console.log(JSON.parse(process.argv[1]).map((row) => row.id).join(", "))' "$changed")
+    # shellcheck disable=SC2016 # JavaScript, not shell, expansions
+    while IFS= read -r row; do
+      [[ -n $row ]] && missed+=("$row")
+    done < <(node -e '
+      const [table, changed, copied] = [process.argv[1], JSON.parse(process.argv[2]), JSON.parse(process.argv[3])];
+      for (const row of changed) {
+        const copy = copied.find((other) => other.id === row.id);
+        if (!copy || copy.updated_at < row.updated_at) console.log(`${table} ${row.id} (edited ${row.updated_at})`);
+      }
+    ' "$table" "$changed" "$(query "$to" "select id, updated_at from \"$table\" where id in ($ids)")")
+  done
+
+  if [[ ${#missed[@]} -gt 0 ]]; then
+    echo "Edits were saved in $from after the copy, so the CMS doesn't have them:" >&2
+    printf '  %s\n' "${missed[@]}" >&2
+    echo "Make them again in the CMS admin. $from still has them for reference. (Deletions made" >&2
+    echo "in that time can't be detected.)" >&2
     return 1
   fi
-  echo "No edits were saved in $from after the copy."
+  echo "No edits were saved in $from after the copy (deletions can't be detected)."
 }
 
 # The ID of the D1 database the deployed CMS Worker binds, or nothing if it binds none
@@ -205,14 +229,6 @@ row_counts_sql() {
   node -e '
     const tables = JSON.parse(process.argv[1]).map((row) => row.name);
     console.log(`select ${tables.map((t) => `(select count(*) from "${t}") as "${t}"`).join(", ")}`);
-  ' "$1"
-}
-
-newest_edits_sql() {
-  # shellcheck disable=SC2016 # JavaScript, not shell, expansions
-  node -e '
-    const tables = JSON.parse(process.argv[1]).map((row) => row.name);
-    console.log(`select ${tables.map((t) => `(select max(updated_at) from "${t}") as "${t}"`).join(", ")}`);
   ' "$1"
 }
 
