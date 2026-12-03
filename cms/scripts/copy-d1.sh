@@ -4,14 +4,15 @@
 # (infra/src/database.ts). Run in cms/.
 #
 #   scripts/copy-d1.sh copy <from> <to> <to's ID> [--local]
-#     Before the Worker deploy. Skips if the live CMS Worker already uses <to>. Otherwise empties
-#     <to> (unless it has ever been used) and copies <from> into it afresh, so a failed deploy never leaves a
-#     stale copy for a later one to switch to. Then checks every table's row count matches.
+#     Before the Worker deploy. Skips if the live CMS Worker already uses <to>. Otherwise copies
+#     <from> into <to> afresh, emptying <to> first if an earlier copy never finished, and checks
+#     every table's row count matches. Its last step records in <to> that it's been handed to a
+#     deploy, before the Worker can switch to it. From then on <to> may hold edits made nowhere else,
+#     so if the Worker isn't using it a later copy stops for a person to check, never empties it.
 #
 #   scripts/copy-d1.sh check <from> <to> [--local]
-#     After the Worker deploy. Records in <to> that the Worker has used it, so a later copy (after
-#     a rollback) never empties it. Then fails if <from> has an edit newer than anything in <to>:
-#     one saved in the old database between the copy and the switch, which needs making again.
+#     After the Worker deploy. Fails if <from> has an edit newer than anything in <to>: one saved in
+#     the old database between the copy and the switch, which needs making again.
 #
 # Remote runs need CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. With <from> and <to> the same
 # (rolled back, infra/src/config.ts), both do nothing.
@@ -25,9 +26,9 @@ worker=portfolio-cms
 
 # Tables to copy: not SQLite's or Cloudflare's own
 tables_sql="select name from sqlite_master where type = 'table' and name not like 'sqlite_%' and name not like '_cf_%' order by name"
-# Written into <to> by `check` once the Worker has used it. A database with it may hold edits made
-# nowhere else, so `copy` never empties it
-went_live_table=cms_database_went_live
+# Written into <to> by `copy` once it's complete, before the deploy that switches the Worker to it.
+# A database with it may have been the CMS's, so `copy` never empties it
+handed_over_table=cms_database_handed_over
 # Tables with edit times. Not SQLite's or Cloudflare's own: D1 won't let them be inspected
 edited_tables_sql="select m.name from sqlite_master m where m.type = 'table' and m.name not like 'sqlite_%' and m.name not like '_cf_%' and exists (select 1 from pragma_table_info(m.name) where name = 'updated_at') order by m.name"
 
@@ -71,15 +72,19 @@ copy() {
 
   local existing
   existing=$(query "$to" "$tables_sql")
-  if [[ $existing == *"\"$went_live_table\""* ]]; then
-    echo "$to has been the CMS's database, so it may hold edits $from doesn't, and the CMS now uses" >&2
-    echo "$from (rolled back?). Stopping rather than replace it. Move any edits between the two by" >&2
-    echo "hand, then drop $went_live_table from $to to let this copy $from into it again." >&2
+  if [[ $existing == *"\"$handed_over_table\""* ]]; then
+    # A finished copy the Worker isn't using: either the deploy after it failed (never used), or
+    # the CMS used it and was rolled back (may hold edits). This can't tell which
+    echo "$to holds a finished copy that was handed to a deploy, but the CMS uses $from. Either that" >&2
+    echo "deploy failed before switching, or the CMS used $to and was rolled back, so $to may hold" >&2
+    echo "edits $from doesn't. Stopping rather than replace it. Check the CMS Worker's deployments in" >&2
+    echo "Cloudflare and move any edits across by hand, then drop $handed_over_table from $to to let" >&2
+    echo "this copy $from into it again." >&2
     return 1
   fi
   if [[ $existing != "[]" ]]; then
-    # Left by an earlier deploy that didn't switch the Worker over; nothing reads it
-    echo "Emptying $to (an earlier copy that was never used)..."
+    # An earlier copy that stopped before finishing, so no deploy used it
+    echo "Emptying $to (an unfinished earlier copy)..."
     local references
     references=$(query "$to" "select m.name as name, f.\"table\" as parent from sqlite_master m join pragma_foreign_key_list(m.name) f where m.type = 'table'")
     query "$to" "$(drop_tables_sql "$existing" "$references")" >/dev/null
@@ -112,12 +117,12 @@ copy() {
     return 1
   fi
   echo "Copied $(json_length "$tables") tables from $from to $to; every table's row count matches."
+
+  # Last, and before the deploy can switch the Worker: from here on <to> may get edits
+  query "$to" "create table $handed_over_table (at text not null); insert into $handed_over_table values (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))" >/dev/null
 }
 
 check() {
-  # The Worker uses <to> now (this runs after the deploy): record that first, whatever the check finds
-  query "$to" "create table if not exists $went_live_table (at text not null); insert into $went_live_table select strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where not exists (select 1 from $went_live_table)" >/dev/null
-
   local tables newest_from newest_to missed
   # Tables with edit times in both databases: one a later migration added exists only in <to>, and
   # <from> can't have edits to it
