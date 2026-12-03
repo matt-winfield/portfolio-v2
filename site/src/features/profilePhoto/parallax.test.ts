@@ -27,11 +27,11 @@ describe("orientationToOffset", () => {
 
   it("is relative to how the phone was first held", () => {
     expect(orientationToOffset({ beta: 40, gamma: 0 }, baseline)).toEqual({ x: 0, y: 0 });
-    expect(orientationToOffset({ beta: 50, gamma: -10 }, baseline)).toEqual({ x: -0.5, y: 0.5 });
+    expect(orientationToOffset({ beta: 50, gamma: -10 }, baseline)).toEqual({ x: 0.5, y: -0.5 });
   });
 
   it("clamps tilts beyond the range", () => {
-    expect(orientationToOffset({ beta: 100, gamma: 90 }, baseline)).toEqual({ x: 1, y: 1 });
+    expect(orientationToOffset({ beta: 100, gamma: 90 }, baseline)).toEqual({ x: -1, y: -1 });
   });
 });
 

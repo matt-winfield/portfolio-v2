@@ -39,6 +39,7 @@ export function touchToOffset(
 /**
  * The offset for the phone's tilt, relative to how it was held at first (`baseline`): gamma is
  * left/right, beta is forwards/backwards, both in degrees. `range` degrees of tilt is the maximum.
+ * It's reversed, so the photo turns towards the way the phone tips, like the mouse and touch.
  */
 export function orientationToOffset(
   reading: { beta: number; gamma: number },
@@ -46,8 +47,8 @@ export function orientationToOffset(
   range = 20,
 ): Offset {
   return {
-    x: clamp((reading.gamma - baseline.gamma) / range),
-    y: clamp((reading.beta - baseline.beta) / range),
+    x: clamp((baseline.gamma - reading.gamma) / range),
+    y: clamp((baseline.beta - reading.beta) / range),
   };
 }
 
