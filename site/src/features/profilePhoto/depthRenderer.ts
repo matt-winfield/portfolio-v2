@@ -15,16 +15,49 @@ void main() {
   gl_Position = vec4(aPosition, 0.0, 1.0);
 }`;
 
+/** How many depth layers each pixel steps through to find what it shows */
+const STEPS = 32;
+
+/**
+ * Parallax occlusion mapping. Each pixel looks for the nearest point in the photo that the offset
+ * moves onto it: it steps from the nearest depth to the furthest, and stops at the first layer where
+ * the photo is at least that near. So near things (the face) cover far ones, and the background
+ * behind an edge stretches slightly instead of copying the edge, which a single lookup would do.
+ */
 const fragmentShader = `
 precision mediump float;
 uniform sampler2D uImage;
 uniform sampler2D uDepth;
 uniform vec2 uOffset;
 varying vec2 vUv;
+
+vec2 sourceAt(vec2 uv, float depth) {
+  return uv + uOffset * (depth - ${FOCUS.toFixed(2)});
+}
+
 void main() {
   vec2 uv = (vUv - 0.5) / ${ZOOM.toFixed(2)} + 0.5;
-  float depth = texture2D(uDepth, uv).r;
-  gl_FragColor = texture2D(uImage, uv + uOffset * (depth - ${FOCUS.toFixed(2)}));
+  float step = 1.0 / ${STEPS.toFixed(1)};
+  float previousLayer = 1.0;
+  float previousGap = texture2D(uDepth, sourceAt(uv, 1.0)).r - 1.0;
+  vec2 source = sourceAt(uv, 0.0);
+  for (int i = 1; i <= ${STEPS}; i++) {
+    float layer = 1.0 - float(i) * step;
+    float gap = texture2D(uDepth, sourceAt(uv, layer)).r - layer;
+    if (previousGap >= 0.0) {
+      source = sourceAt(uv, previousLayer);
+      break;
+    }
+    if (gap >= 0.0) {
+      // Between the last layer in front of the photo and the first behind it: interpolate
+      float t = gap / (gap - previousGap);
+      source = sourceAt(uv, mix(layer, previousLayer, t));
+      break;
+    }
+    previousLayer = layer;
+    previousGap = gap;
+  }
+  gl_FragColor = texture2D(uImage, source);
 }`;
 
 export interface DepthRenderer {
