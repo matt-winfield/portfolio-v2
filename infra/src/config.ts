@@ -14,7 +14,9 @@ export const posthogProjectId = config.require("posthogProjectId");
  */
 export const names = {
   worker: "portfolio-cms",
-  d1: "portfolio-cms",
+  d1: "portfolio-cms-weur",
+  /** The database before it moved to Western Europe (database.ts), kept as a fallback for now */
+  previousD1: "portfolio-cms",
   r2: "portfolio-cms-media",
 } as const;
 

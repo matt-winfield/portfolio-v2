@@ -11,7 +11,7 @@ const wranglerText = readFileSync(path.join(__dirname, "../../cms/wrangler.jsonc
 const outputs: StackOutputs = {
   workerName: "portfolio-cms",
   d1DatabaseId: "11111111-2222-3333-4444-555555555555",
-  d1DatabaseName: "portfolio-cms",
+  d1DatabaseName: "portfolio-cms-weur",
   r2BucketName: "portfolio-cms-media",
   accessTeamDomain: "team.cloudflareaccess.com",
   accessAud: "aud-tag",

@@ -1,6 +1,6 @@
 import { createAdminAccess } from "./src/access";
 import { cmsHostname, names, posthogProjectId } from "./src/config";
-import { createDatabase } from "./src/database";
+import { createDatabase, createPreviousDatabase } from "./src/database";
 import { createCmsContentFlag } from "./src/feature-flags";
 import { createWorkerSecrets } from "./src/secrets";
 import { sharedInfrastructure } from "./src/shared";
@@ -8,6 +8,7 @@ import { createMediaBucket } from "./src/storage";
 
 const shared = sharedInfrastructure();
 const database = createDatabase(shared.accountId);
+const previousDatabase = createPreviousDatabase(shared.accountId);
 const bucket = createMediaBucket(shared.accountId);
 const adminAccess = createAdminAccess(shared, cmsHostname);
 const workerSecrets = createWorkerSecrets();
@@ -22,6 +23,8 @@ export const cmsUrl = `https://${cmsHostname}`;
 export const workerName = names.worker;
 export const d1DatabaseId = database.id;
 export const d1DatabaseName = database.name;
+/** Where master.yml copies the content from, the first time it deploys the new database. */
+export const previousD1DatabaseName = previousDatabase.name;
 export const r2BucketName = bucket.name;
 /** Access team domain; the Worker fetches its JWT signing keys from it. */
 export const accessTeamDomain = shared.access.apply((access) => access.teamDomain);

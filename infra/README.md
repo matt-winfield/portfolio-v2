@@ -4,7 +4,7 @@ Cloudflare and PostHog resources that belong to this repo, managed with [Pulumi]
 
 Managed here:
 
-- The CMS's **D1 database** `portfolio-cms` and **R2 bucket** `portfolio-cms-media` (both `protect`ed)
+- The CMS's **D1 database** `portfolio-cms-weur` (in Western Europe) and **R2 bucket** `portfolio-cms-media` (both `protect`ed). The previous database, `portfolio-cms`, was in North America, which made every CMS request wait on transatlantic queries. It's kept, unused, as a fallback until the move is confirmed; `src/database.ts` says how to remove it
 - The CMS Worker's **secrets** (`PAYLOAD_SECRET`, generated here), uploaded by CI
 - The **Cloudflare Access app** in front of `cms.matt-winfield.com/admin` (GitHub login, one-time PIN fallback)
 - The **PostHog feature flag** `cms-content`, which switches the site between hardcoded and CMS content
@@ -25,7 +25,7 @@ This repo is public, so nothing private (account ID, Access IDs) is stored here.
 | `index.ts`                             | Wires the modules together and declares the stack outputs CI reads                         |
 | `src/config.ts`                        | Stack config and resource names shared with `cms/wrangler.jsonc`                           |
 | `src/shared.ts`                        | `StackReference` to infrastructure's `cloudflare-dns` stack                                |
-| `src/database.ts`                      | D1 (`protect`ed)                                                                           |
+| `src/database.ts`                      | D1 (`protect`ed), and the previous database until it's removed                             |
 | `src/storage.ts`                       | R2 (`protect`ed)                                                                           |
 | `src/secrets.ts`                       | The Worker's secrets                                                                       |
 | `src/access.ts`                        | Access app for `/admin`                                                                    |

@@ -64,11 +64,22 @@ jobs:
       - name: Write Pulumi outputs into wrangler.jsonc
         run: pulumi stack output --json --stack "$STACK" --cwd infra | pnpm --filter portfolio-infra --silent apply-outputs ../cms/wrangler.jsonc
 
+      # The database moved to Western Europe (infra/src/database.ts). The first deploy after the
+      # move copies the content over from the previous database; later deploys find it there and
+      # skip this. Remove the step once the previous database is deleted.
+      - name: Copy the content into the new D1 database
+        working-directory: cms
+        run: |
+          from=$(pulumi stack output previousD1DatabaseName --stack "$STACK" --cwd ../infra)
+          to=$(pulumi stack output d1DatabaseName --stack "$STACK" --cwd ../infra)
+          scripts/copy-d1.sh "$from" "$to"
+
       - name: Record a D1 restore point
         working-directory: cms
         run: |
           echo "## D1 before migrating" >> "$GITHUB_STEP_SUMMARY"
-          pnpm exec wrangler d1 time-travel info portfolio-cms | tee -a "$GITHUB_STEP_SUMMARY"
+          name=$(pulumi stack output d1DatabaseName --stack "$STACK" --cwd ../infra)
+          pnpm exec wrangler d1 time-travel info "$name" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Migrate D1
         working-directory: cms
