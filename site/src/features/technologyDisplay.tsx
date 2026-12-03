@@ -12,7 +12,7 @@ export const TechnologyDisplay = forwardRef<HTMLDivElement, TechnologyDisplayPro
     <div
       key={technology.name}
       ref={ref}
-      className="my-1 flex items-center justify-center gap-2 rounded-md bg-card px-3 py-2"
+      className="flex items-center justify-center gap-2 rounded-md border bg-card px-3 py-1.5"
     >
       {technology.iconKeys.length > 0 && (
         <div className="flex items-center justify-center gap-1">

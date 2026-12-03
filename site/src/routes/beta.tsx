@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { posthog } from "posthog-js";
 import { useEffect } from "react";
 
+import { Page, PageHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { contentQueries } from "@/features/content/queries";
 import type { FlagKey } from "@/features/flags/config";
@@ -50,19 +51,21 @@ function Beta() {
   };
 
   return (
-    <div className="container flex max-w-2xl flex-col gap-6">
-      <div>
-        <h1 className="mb-2 text-4xl font-bold">Beta features</h1>
-        <p className="text-muted-foreground">
+    <Page>
+      <PageHeader title="Beta features">
+        <p>
           Preview features before they&apos;re turned on for everyone. Content is currently served
           from{" "}
-          <strong>{contentSource === "cms" ? "the CMS" : "the site's built-in content"}</strong>.
+          <strong className="text-foreground">
+            {contentSource === "cms" ? "the CMS" : "the site's built-in content"}
+          </strong>
+          .
         </p>
-      </div>
+      </PageHeader>
       {features.map((feature) => (
-        <div key={feature.key} className="flex flex-col gap-3 rounded-md bg-card px-4 py-3">
+        <div key={feature.key} className="flex flex-col items-start gap-4 border-y py-6">
           <div>
-            <div className="text-xl">{feature.description}</div>
+            <div className="text-xl font-semibold">{feature.description}</div>
             <div className="text-sm text-muted-foreground">
               Flag <code>{feature.key}</code> is <strong>{feature.on ? "on" : "off"}</strong> for
               you
@@ -80,6 +83,6 @@ function Beta() {
           </Button>
         </div>
       ))}
-    </div>
+    </Page>
   );
 }

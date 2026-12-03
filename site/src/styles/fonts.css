@@ -1,5 +1,17 @@
+/* Nunito Sans is a variable font: declaring the weight range lets the browser use its real weights
+   instead of faking bold */
 @font-face {
   font-display: swap;
   font-family: "Nunito Sans";
+  font-style: normal;
+  font-weight: 200 1000;
   src: url("/fonts/NunitoSans.ttf") format("truetype");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "Nunito Sans";
+  font-style: italic;
+  font-weight: 200 1000;
+  src: url("/fonts/NunitoSans-Italic.ttf") format("truetype");
 }

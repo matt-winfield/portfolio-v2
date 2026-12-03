@@ -1,13 +1,19 @@
 pre code {
+  display: grid;
   min-width: 100%;
+  padding: 1rem 0;
+  /* The InlineCode styles also reach code inside <pre>; undo them there */
+  background: transparent !important;
+  border-radius: 0;
+  font-size: inherit;
 }
 
-[data-highlighted-line] {
-  border-radius: 0.2rem;
-  background-color: rgba(0, 0, 0, 0.1);
+pre [data-line] {
+  padding: 0 1.25rem;
+  border-left: 2px solid transparent;
 }
-.dark {
-  [data-highlighted-line] {
-    background-color: rgba(255, 255, 255, 0.1);
-  }
+
+pre [data-highlighted-line] {
+  background-color: hsl(var(--accent-foreground) / 0.08);
+  border-left-color: hsl(var(--accent-foreground));
 }

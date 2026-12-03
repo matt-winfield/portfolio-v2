@@ -21,7 +21,6 @@ import { ThemeProvider, useTheme } from "@/features/themes/themeProvider";
 import { ThemeSwitch } from "@/features/themes/themeSwitcher";
 import fontsStylesheetUrl from "@/styles/fonts.css?url";
 import tailwindStylesheetUrl from "@/styles/tailwind.css?url";
-import { cn } from "@/utils/misc";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async () => {
@@ -112,21 +111,22 @@ function App() {
 }
 
 function Header({ isOnIndexPage }: { isOnIndexPage: boolean }) {
+  if (isOnIndexPage) {
+    return (
+      <header className="fixed z-10 w-full py-6">
+        <div className="container">
+          <ThemeSwitch />
+        </div>
+      </header>
+    );
+  }
   return (
+    // w-screen, not w-full, so the header doesn't resize when the vertical scrollbar appears (a
+    // layout shift between pages). The wrapper's overflow-hidden stops that adding a horizontal
+    // scrollbar.
     <div className="w-full overflow-hidden">
-      <header
-        // w-screen, not w-full, so the header doesn't resize when the vertical scrollbar appears
-        // (a layout shift between pages). The container's overflow-hidden stops that from adding a
-        // horizontal scrollbar.
-        className={cn(isOnIndexPage && "fixed", "z-10 flex w-screen items-center py-6")}
-      >
-        <nav
-          className={cn("flex flex-1 items-center justify-between", isOnIndexPage && "container")}
-        >
-          {isOnIndexPage && <ThemeSwitch />}
-          <div className="mx-3 min-w-0 flex-1">{!isOnIndexPage && <NavMenu />}</div>
-          <div></div>
-        </nav>
+      <header className="w-screen border-b py-4">
+        <NavMenu />
       </header>
     </div>
   );

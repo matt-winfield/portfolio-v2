@@ -11,10 +11,15 @@ export function NotFound() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-3">
           <h1>We can&apos;t find this page:</h1>
-          <pre className="whitespace-pre-wrap break-all text-body-lg">{pathname}</pre>
+          <pre className="whitespace-pre-wrap break-all text-body-lg text-muted-foreground">
+            {pathname}
+          </pre>
         </div>
-        <Link to="/" className="flex items-center gap-1 text-sm">
-          <ChevronLeft />
+        <Link
+          to="/"
+          className="-ml-1 flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ChevronLeft className="h-4 w-4" />
           <span>Back to home</span>
         </Link>
       </div>

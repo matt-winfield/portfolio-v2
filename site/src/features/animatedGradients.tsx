@@ -53,10 +53,12 @@ export const AnimatedGradients = () => {
       />
       <div className="container flex h-full items-center justify-center md:justify-start">
         <div className="flex flex-col items-center md:items-start">
-          <div className="text-center text-5xl font-bold md:text-7xl">Matt Winfield</div>
-          <div className="text-center text-2xl text-muted-foreground md:text-3xl">
+          <h1 className="text-center text-5xl font-bold tracking-tight md:text-left md:text-7xl">
+            Matt Winfield
+          </h1>
+          <p className="mt-2 text-center text-2xl font-medium text-foreground/70 md:text-left md:text-3xl">
             Software Developer
-          </div>
+          </p>
         </div>
       </div>
     </div>

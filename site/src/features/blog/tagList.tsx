@@ -7,12 +7,12 @@ type TagListProps = {
 
 export const TagList = ({ tags, className }: TagListProps) => {
   return (
-    <div className={cn("flex flex-wrap justify-center gap-2", className)}>
+    <ul className={cn("flex flex-wrap gap-1.5", className)}>
       {tags.map((tag) => (
-        <div key={tag} className="rounded bg-card-foreground px-2 py-1">
+        <li key={tag} className="rounded-sm border px-2 py-0.5 text-xs text-muted-foreground">
           {tag}
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 };

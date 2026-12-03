@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { ChevronLeft } from "lucide-react";
 import { z } from "zod";
 
+import { Page } from "@/components/page";
 import { TagList } from "@/features/blog/tagList";
 import { Body } from "@/features/content/body";
 import { contentQueries } from "@/features/content/queries";
@@ -26,48 +27,51 @@ function ArticlePage() {
   const { imageRef, imageClasses, props } = useImageFadeIn();
 
   return (
-    <div className="container">
-      <div className="mb-2">
-        <Link to="/blog" className="flex gap-1">
-          <ChevronLeft />
-          <span>Back to blog</span>
-        </Link>
-      </div>
-      <div className="relative my-8 flex flex-col items-center gap-3 pb-2">
-        <h1 className="text-center text-5xl">{article.title}</h1>
-        <div className="flex items-center justify-center">
+    <Page>
+      <Link
+        to="/blog"
+        className="-ml-1 mb-8 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ChevronLeft className="h-4 w-4" />
+        <span>Back to blog</span>
+      </Link>
+      <header className="relative mb-10 pb-8">
+        <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl sm:leading-tight">
+          {article.title}
+        </h1>
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm text-muted-foreground">
+          {article.publishedAt && (
+            <span>
+              Published{" "}
+              <time dateTime={article.publishedAt}>
+                {format(article.publishedAt, "d MMM yyyy")}
+              </time>
+            </span>
+          )}
+          {article.updatedAt && article.publishedAt !== article.updatedAt && (
+            <span>
+              Updated{" "}
+              <time dateTime={article.updatedAt}>{format(article.updatedAt, "d MMM yyyy")}</time>
+            </span>
+          )}
           {article.tags && <TagList tags={article.tags} />}
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-px">
-          <div className="h-full w-full animate-pulse bg-gradient-to-r from-transparent via-accent-foreground to-transparent [animation-duration:4s]"></div>
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-border">
+          <div className="h-full w-full animate-pulse bg-gradient-to-r from-accent-foreground via-accent-foreground/40 to-transparent [animation-duration:4s]"></div>
         </div>
+      </header>
+      {article.image && (
+        <img
+          className={cn("mb-10 h-48 w-full rounded-md object-cover sm:h-[30vh]", imageClasses)}
+          ref={imageRef}
+          src={article.image}
+          alt=""
+          {...props}
+        />
+      )}
+      <div className="text-[1.0625rem] leading-relaxed">
+        <Body body={article.body} />
       </div>
-      <div className="flex flex-col items-center">
-        <div className="w-full sm:w-4/5">
-          <div className="mb-3 text-sm text-muted-foreground">
-            {article.publishedAt && (
-              <div>Published {format(article.publishedAt, "d MMM yyyy")}</div>
-            )}
-            {article.updatedAt && article.publishedAt !== article.updatedAt && (
-              <div>Updated {format(article.updatedAt, "d MMM yyyy")}</div>
-            )}
-          </div>
-          {article.image && (
-            <div className="my-3">
-              <img
-                className={cn("h-48 w-full object-cover sm:h-[30vh]", imageClasses)}
-                ref={imageRef}
-                src={article.image}
-                alt=""
-                {...props}
-              />
-            </div>
-          )}
-          <div className="text-lg">
-            <Body body={article.body} />
-          </div>
-        </div>
-      </div>
-    </div>
+    </Page>
   );
 }

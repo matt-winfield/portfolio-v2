@@ -1,10 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import type { MouseEvent } from "react";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { Page, PageHeader } from "@/components/page";
 import { Body } from "@/features/content/body";
 import { contentQueries } from "@/features/content/queries";
 import { TechnologyDisplay } from "@/features/technologyDisplay";
@@ -27,79 +29,82 @@ function Projects() {
     : projects[0]?.slug;
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="container flex flex-col gap-5 overflow-hidden md:flex-row"
-    >
-      <div className="flex overflow-x-auto md:flex-col md:overflow-y-auto md:overflow-x-visible">
-        {projects.map((project) => (
-          <Button
-            key={project.slug}
-            asChild
-            variant="secondary"
-            className={cn(
-              "mx-1 md:mx-0 md:my-1",
-              activeProject === project.slug && "text-accent-foreground",
-            )}
-          >
+    <Page wide>
+      <PageHeader title="Projects" />
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="flex flex-col gap-8 md:flex-row md:gap-12"
+      >
+        <nav
+          aria-label="Projects"
+          className="-mx-5 flex shrink-0 gap-1 overflow-x-auto px-5 md:mx-0 md:w-48 md:flex-col md:overflow-visible md:px-0"
+        >
+          {projects.map((project) => (
             <Link
+              key={project.slug}
               to="/projects"
               search={{ project: project.slug }}
               replace
               resetScroll={false}
               onClick={onProjectClick}
+              className={cn(
+                "whitespace-nowrap rounded-md px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground md:-ml-3",
+                activeProject === project.slug && "bg-card text-foreground",
+              )}
             >
               {project.name}
             </Link>
-          </Button>
-        ))}
-      </div>
-      <div className="relative flex-1">
-        {projects.map((project) => (
-          <div
-            key={project.slug}
-            className={cn(
-              "flex h-full w-full flex-col items-center transition-opacity",
-              project.slug === activeProject
-                ? "opacity-100 delay-100 duration-300"
-                : "pointer-events-none absolute left-0 top-0 opacity-0 duration-200",
-            )}
-          >
-            <div className="my-2 w-full text-center text-3xl">{project.name}</div>
-            <img
-              className="my-1 max-h-60 max-w-full"
-              src={project.images.length > 0 ? `${project.images[0]?.url}` : fallbackImageUrl}
-              alt={project.images[0]?.altText ?? project.name}
-            />
-            <div className="flex flex-wrap justify-center gap-1">
-              {project.technologies.map((technology) => (
-                <TechnologyDisplay key={technology.name} technology={technology} />
-              ))}
-            </div>
-            <div>
-              <Body body={project.body} />
-            </div>
-            <div className="my-1 flex flex-row gap-2 px-2">
-              {project.codeUrl && (
-                <Button asChild>
-                  <a href={project.codeUrl} className="text-xl">
-                    Code
-                  </a>
-                </Button>
+          ))}
+        </nav>
+        <div className="relative min-w-0 flex-1 overflow-hidden">
+          {projects.map((project) => (
+            <article
+              key={project.slug}
+              className={cn(
+                "w-full transition-opacity",
+                project.slug === activeProject
+                  ? "opacity-100 delay-100 duration-300"
+                  : "pointer-events-none absolute left-0 top-0 opacity-0 duration-200",
               )}
-              {project.demoUrl && (
-                <Button asChild>
-                  <a href={project.demoUrl} className="text-xl">
-                    Demo
-                  </a>
-                </Button>
+            >
+              <h2 className="text-3xl font-bold tracking-tight">{project.name}</h2>
+              <img
+                className="mt-6 max-h-72 max-w-full rounded-md border"
+                src={project.images.length > 0 ? `${project.images[0]?.url}` : fallbackImageUrl}
+                alt={project.images[0]?.altText ?? project.name}
+              />
+              <div className="mt-6 flex flex-wrap gap-2 text-sm">
+                {project.technologies.map((technology) => (
+                  <TechnologyDisplay key={technology.name} technology={technology} />
+                ))}
+              </div>
+              <div className="mt-4 leading-relaxed">
+                <Body body={project.body} />
+              </div>
+              {(project.codeUrl || project.demoUrl) && (
+                <div className="mt-6 flex flex-row gap-3">
+                  {project.codeUrl && (
+                    <Button asChild variant="outline">
+                      <a href={project.codeUrl}>
+                        Code <ArrowUpRight className="ml-1 h-4 w-4" />
+                      </a>
+                    </Button>
+                  )}
+                  {project.demoUrl && (
+                    <Button asChild variant="outline">
+                      <a href={project.demoUrl}>
+                        Demo <ArrowUpRight className="ml-1 h-4 w-4" />
+                      </a>
+                    </Button>
+                  )}
+                </div>
               )}
-            </div>
-          </div>
-        ))}
-      </div>
-    </motion.div>
+            </article>
+          ))}
+        </div>
+      </motion.div>
+    </Page>
   );
 }
 

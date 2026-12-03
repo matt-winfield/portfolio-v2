@@ -9,72 +9,73 @@
     /* prefixed with foreground because it should look good on the background */
     --foreground-danger: 345 82.7% 40.8%;
 
-    --background: 0 0% 92%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 40 14% 97%;
+    --foreground: 220 15% 10%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 30%;
+    --muted: 40 10% 92%;
+    --muted-foreground: 220 8% 38%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 220 15% 10%;
 
-    --card: 0 0% 98%;
-    --card-foreground: 0 0% 100%;
+    --card: 40 10% 93%;
+    --card-foreground: 40 8% 88%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --border: 40 8% 85%;
+    --input: 40 8% 85%;
     --input-invalid: 0 84.2% 60.2%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 220 15% 10%;
+    --primary-foreground: 40 14% 97%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 40 10% 92%;
+    --secondary-foreground: 220 15% 10%;
 
-    --accent: 210 40% 90%;
-    --accent-foreground: 27 100% 50%;
+    --accent: 40 10% 90%;
+    /* Darker than the dark theme's orange, so links stay readable on the light background */
+    --accent-foreground: 24 95% 38%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --ring: 215 20.2% 65.1%;
+    --ring: 24 95% 38%;
 
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 222.2 10% 7.8%;
-    --foreground: 210 40% 98%;
+    --background: 220 10% 7.5%;
+    --foreground: 40 12% 92%;
 
     /* prefixed with foreground because it should look good on the background */
     --foreground-danger: -4 84% 60%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 80%;
+    --muted: 220 8% 14%;
+    --muted-foreground: 220 6% 64%;
 
-    --popover: 222.2 10% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 220 10% 5%;
+    --popover-foreground: 40 12% 92%;
 
-    --card: 222.2 0% 10.5%;
-    --card-foreground: 222.2 0% 14.5%;
+    --card: 220 8% 11%;
+    --card-foreground: 220 6% 16%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+    --border: 220 6% 18%;
+    --input: 220 6% 18%;
     --input-invalid: 0 62.8% 30.6%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 40 12% 92%;
+    --primary-foreground: 220 10% 7.5%;
 
-    --secondary: 217.2 0% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 220 6% 15%;
+    --secondary-foreground: 40 12% 92%;
 
-    --accent: 217.2 0% 10%;
-    --accent-foreground: 27 100% 50%;
+    --accent: 220 6% 12%;
+    --accent-foreground: 27 100% 55%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 85.7% 97.3%;
 
-    --ring: 217.2 32.6% 17.5%;
+    --ring: 27 100% 55%;
   }
 }
 
@@ -83,7 +84,17 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "kern";
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-accent-foreground text-background;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
   }
 
   html,
