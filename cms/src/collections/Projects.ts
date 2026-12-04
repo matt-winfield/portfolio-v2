@@ -9,10 +9,11 @@ export const Projects: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "order"],
+    // No preview until it has a slug: /projects alone would show the first project instead
     preview: previewOn((doc) =>
       typeof doc.slug === "string" && doc.slug
         ? `/projects?${new URLSearchParams({ project: doc.slug })}`
-        : "/projects",
+        : null,
     ),
   },
   defaultSort: "order",
