@@ -35,3 +35,11 @@ export const drafts = { drafts: autosaveDrafts, maxPerDoc: 50 } as const;
 
 /** `drafts` for globals, which take `max` instead of `maxPerDoc` */
 export const globalDrafts = { drafts: autosaveDrafts, max: 50 } as const;
+
+/**
+ * Admin components for documents with autosaved drafts: the leave warning Payload drops with
+ * autosave. Collections put it in `admin.components.edit`, globals in `admin.components.elements`.
+ */
+export const pendingChangesGuard = {
+  beforeDocumentControls: ["/components/PendingChangesGuard#PendingChangesGuard"],
+};

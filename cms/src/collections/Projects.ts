@@ -1,12 +1,13 @@
 import type { CollectionConfig } from "payload";
 
-import { draftContent, drafts } from "../access";
+import { draftContent, drafts, pendingChangesGuard } from "../access";
 import { previewsOn } from "../preview";
 import { slugField } from "../fields/slug";
 
 export const Projects: CollectionConfig = {
   slug: "projects",
   admin: {
+    components: { edit: pendingChangesGuard },
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "order"],
     // No preview (or Live Preview) until it has a slug: /projects alone would show the first project

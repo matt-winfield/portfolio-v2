@@ -1,11 +1,12 @@
 import type { CollectionConfig } from "payload";
 
-import { draftContent, drafts } from "../access";
+import { draftContent, drafts, pendingChangesGuard } from "../access";
 import { previewsOn } from "../preview";
 
 export const Qualifications: CollectionConfig = {
   slug: "qualifications",
   admin: {
+    components: { edit: pendingChangesGuard },
     ...previewsOn(() => "/about"),
     useAsTitle: "title",
     defaultColumns: ["title", "institution", "grade", "order"],

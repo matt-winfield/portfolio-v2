@@ -83,6 +83,22 @@ test("Live Preview in the CMS refreshes the page after each save", async ({ page
   expect(await site?.evaluate(() => "notReloaded" in window)).toBe(true);
 });
 
+test("Live Preview's own window refreshes after each save too", async ({ page, baseURL }) => {
+  const src = new URL(previewLink("/about"), baseURL).href;
+  const popupPromise = page.waitForEvent("popup");
+  await page.goto(`${mockCms}/live-preview-host?${new URLSearchParams({ src, popup: "" })}`);
+  const popup = await popupPromise;
+
+  await page.waitForFunction(() => (window as { ready?: boolean }).ready === true);
+  const qualification = popup.getByText(/\(draft \d+\)$/);
+  const before = await qualification.textContent();
+
+  await page.request.post(`${mockCms}/e2e/save`);
+  await page.evaluate(() => (window as unknown as { save: () => void }).save());
+
+  await expect(qualification).not.toHaveText(before ?? "");
+});
+
 test("preview pages can only be framed by the site and the CMS", async ({ page }) => {
   const response = await page.goto(previewLink("/about"));
   expect(response?.headers()["content-security-policy"]).toBe(`frame-ancestors 'self' ${mockCms}`);

@@ -1,11 +1,11 @@
 import type { GlobalConfig } from "payload";
 
-import { authenticated, globalDrafts } from "../access";
+import { authenticated, globalDrafts, pendingChangesGuard } from "../access";
 import { previewsOn, publishedOrPreview } from "../preview";
 
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
-  admin: { ...previewsOn(() => "/about") },
+  admin: { components: { elements: pendingChangesGuard }, ...previewsOn(() => "/about") },
   access: { read: publishedOrPreview, update: authenticated },
   versions: globalDrafts,
   fields: [

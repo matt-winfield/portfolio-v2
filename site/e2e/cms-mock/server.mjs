@@ -38,7 +38,9 @@ createServer((request, response) => {
     }
     if (url.pathname === "/live-preview-host") {
       response.writeHead(200, { "Content-Type": "text/html" });
-      response.end(livePreviewHost(url.searchParams.get("src") ?? ""));
+      response.end(
+        livePreviewHost(url.searchParams.get("src") ?? "", url.searchParams.has("popup")),
+      );
       return;
     }
     if (url.pathname === "/e2e/save" && request.method === "POST") {
@@ -84,21 +86,23 @@ function withDrafts(collection, fixture) {
 }
 
 /**
- * Like the admin's Live Preview panel: frames `src`, notes the page's ready message, and
- * `window.save()` sends the message Payload sends after each save.
+ * Like the admin's Live Preview panel: frames `src` (or with `popup`, opens it in a window, like
+ * "Open in new window"), notes the page's ready message, and `window.save()` sends the message
+ * Payload sends after each save.
  */
-function livePreviewHost(src) {
-  const frameSrc = JSON.stringify(src).replaceAll("<", "\\u003c");
+function livePreviewHost(src, popup) {
+  const previewSrc = JSON.stringify(src).replaceAll("<", "\\u003c");
   return `<!doctype html><title>Live Preview</title>
 <iframe width="1200" height="800"></iframe>
 <script>
   const frame = document.querySelector("iframe");
-  frame.src = ${frameSrc};
+  const preview = ${popup} ? window.open(${previewSrc}) : frame.contentWindow;
+  if (!${popup}) frame.src = ${previewSrc};
   window.ready = false;
   addEventListener("message", (event) => {
     if (event.data?.type === "payload-live-preview" && event.data.ready) window.ready = true;
   });
-  window.save = () => frame.contentWindow.postMessage({ type: "payload-document-event" }, "*");
+  window.save = () => preview.postMessage({ type: "payload-document-event" }, "*");
 </script>`;
 }
 

@@ -1,12 +1,13 @@
 import type { CollectionConfig } from "payload";
 
-import { draftContent, drafts } from "../access";
+import { draftContent, drafts, pendingChangesGuard } from "../access";
 import { previewsOn } from "../preview";
 import { slugField } from "../fields/slug";
 
 export const Articles: CollectionConfig = {
   slug: "articles",
   admin: {
+    components: { edit: pendingChangesGuard },
     ...previewsOn((doc) => (typeof doc.slug === "string" && doc.slug ? `/blog/${doc.slug}` : null)),
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "publishedAt"],
