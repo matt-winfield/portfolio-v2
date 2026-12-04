@@ -22,11 +22,16 @@ export const publicContent = {
  */
 export const draftContent = { ...publicContent, read: publishedOrPreview };
 
+/** Autosave after 1.5s without changes. Each save is a request to the CMS Worker */
+const autosaveDrafts = { autosave: { interval: 1500 } };
+
 /**
- * Versions with drafts: "Save draft" keeps changes off the site until "Publish". A document keeps
- * its last 50 versions, which the admin can compare and restore.
+ * Versions with drafts: changes are drafts, off the site, until "Publish". Edits autosave as a draft
+ * after a pause, so Live Preview (preview.ts) keeps up; Payload updates one autosave version rather
+ * than adding one per save. A document keeps its last 50 versions, which the admin can compare and
+ * restore.
  */
-export const drafts = { drafts: true, maxPerDoc: 50 } as const;
+export const drafts = { drafts: autosaveDrafts, maxPerDoc: 50 } as const;
 
 /** `drafts` for globals, which take `max` instead of `maxPerDoc` */
-export const globalDrafts = { drafts: true, max: 50 } as const;
+export const globalDrafts = { drafts: autosaveDrafts, max: 50 } as const;

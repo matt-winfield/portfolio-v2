@@ -1,7 +1,7 @@
 import type { CollectionConfig } from "payload";
 
 import { draftContent, drafts } from "../access";
-import { previewOn } from "../preview";
+import { previewsOn } from "../preview";
 import { slugField } from "../fields/slug";
 
 export const Projects: CollectionConfig = {
@@ -9,7 +9,7 @@ export const Projects: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "order"],
-    preview: previewOn((doc) =>
+    ...previewsOn((doc) =>
       typeof doc.slug === "string" && doc.slug
         ? `/projects?${new URLSearchParams({ project: doc.slug })}`
         : "/projects",

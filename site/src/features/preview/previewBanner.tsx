@@ -1,10 +1,14 @@
 import { useLocation } from "@tanstack/react-router";
 
+import { useLivePreviewRefresh } from "./liveRefresh";
+
 /**
  * Shown on every page in preview mode, so drafts are never mistaken for the live site. Exiting is a
- * full page load (/preview is a server route), which clears the preview cookie.
+ * full page load (/preview is a server route), which clears the preview cookie. Inside the CMS's
+ * Live Preview panel, it also refreshes the page's content after each save.
  */
-export function PreviewBanner() {
+export function PreviewBanner({ cmsOrigin }: { cmsOrigin: string | undefined }) {
+  useLivePreviewRefresh(cmsOrigin);
   const href = useLocation({ select: (location) => location.href });
   return (
     <aside

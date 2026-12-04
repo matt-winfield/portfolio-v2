@@ -8,6 +8,8 @@ import { articles } from "@/features/content/articles";
 // (e2e/cms-mock). Preview reads the CMS whatever the cms-content flag, so this runs the same with
 // the flag off and on.
 
+/** The mock CMS (playwright.config.ts) */
+const mockCms = "http://localhost:3101";
 /** The e2e environments' PREVIEW_SECRET (wrangler.jsonc) */
 const previewSecret = "e2e-preview-secret";
 const article = articles[0];
@@ -58,4 +60,30 @@ test("an expired or tampered Preview link is refused", async ({ page }) => {
   }
   await page.goto("/blog");
   await expect(page.getByText(draftTitle)).toBeHidden();
+});
+
+test("Live Preview in the CMS refreshes the page after each save", async ({ page, baseURL }) => {
+  const src = new URL(previewLink("/about"), baseURL).href;
+  await page.goto(`${mockCms}/live-preview-host?${new URLSearchParams({ src })}`);
+
+  // The page tells the CMS it's ready for save messages
+  await page.waitForFunction(() => (window as { ready?: boolean }).ready === true);
+  const frame = page.frameLocator("iframe");
+  const qualification = frame.getByText(/\(draft \d+\)$/);
+  const before = await qualification.textContent();
+
+  // Marks the framed page, to check it refreshes its content without reloading
+  const site = page.frames().find((candidate) => candidate.url().endsWith("/about"));
+  await site?.evaluate(() => Object.assign(window, { notReloaded: true }));
+
+  await page.request.post(`${mockCms}/e2e/save`);
+  await page.evaluate(() => (window as unknown as { save: () => void }).save());
+
+  await expect(qualification).not.toHaveText(before ?? "");
+  expect(await site?.evaluate(() => "notReloaded" in window)).toBe(true);
+});
+
+test("preview pages can only be framed by the site and the CMS", async ({ page }) => {
+  const response = await page.goto(previewLink("/about"));
+  expect(response?.headers()["content-security-policy"]).toBe(`frame-ancestors 'self' ${mockCms}`);
 });

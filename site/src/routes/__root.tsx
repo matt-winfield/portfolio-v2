@@ -107,7 +107,7 @@ function App() {
       </div>
       {!isOnIndexPage && <Footer />}
       {visitor.previews.length > 0 && <PreviewBadge previews={visitor.previews} />}
-      {visitor.preview && <PreviewBanner />}
+      {visitor.preview && <PreviewBanner cmsOrigin={visitor.cmsOrigin} />}
     </div>
   );
 }

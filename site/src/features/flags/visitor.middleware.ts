@@ -55,6 +55,10 @@ export const visitorMiddleware = createMiddleware().server(async ({ next, reques
     new Headers({
       "Cache-Control": preview ? "private, no-store" : "private, max-age=60",
       Vary: "Cookie",
+      // Drafts can only be framed by the site and the CMS (its Live Preview panel)
+      ...(preview && {
+        "Content-Security-Policy": `frame-ancestors 'self' ${new URL(env.CMS_URL).origin}`,
+      }),
     }),
   );
 

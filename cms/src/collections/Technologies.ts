@@ -1,13 +1,13 @@
 import type { CollectionConfig } from "payload";
 
 import { draftContent, drafts } from "../access";
-import { previewOn } from "../preview";
+import { previewsOn } from "../preview";
 import { technologyIconOptions } from "./technologyIconOptions";
 
 export const Technologies: CollectionConfig = {
   slug: "technologies",
   admin: {
-    preview: previewOn(() => "/skills"),
+    ...previewsOn(() => "/skills"),
     useAsTitle: "name",
     defaultColumns: ["name", "showOnSkillsPage", "order"],
   },

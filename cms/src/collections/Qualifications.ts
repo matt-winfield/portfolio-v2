@@ -1,12 +1,12 @@
 import type { CollectionConfig } from "payload";
 
 import { draftContent, drafts } from "../access";
-import { previewOn } from "../preview";
+import { previewsOn } from "../preview";
 
 export const Qualifications: CollectionConfig = {
   slug: "qualifications",
   admin: {
-    preview: previewOn(() => "/about"),
+    ...previewsOn(() => "/about"),
     useAsTitle: "title",
     defaultColumns: ["title", "institution", "grade", "order"],
   },

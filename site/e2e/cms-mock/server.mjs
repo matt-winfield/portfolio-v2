@@ -6,6 +6,10 @@
 // for the preview tests: the newest article's title ends in " (draft)". Like the real CMS, any
 // other request gets published content only.
 //
+// For Live Preview: /live-preview-host stands in for the admin's Live Preview panel (it frames
+// `src` and sends the save message), and POST /e2e/save stands in for an autosave: the first
+// qualification's draft title ends in " (draft <number of saves>)".
+//
 //   node e2e/cms-mock/server.mjs   (PORT, default 3101)
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -17,6 +21,7 @@ const fixturesDir = path.join(here, "../fixtures/cms");
 const imagesDir = path.join(here, "../../public/images");
 const port = Number(process.env.PORT ?? 3101);
 const previewSecret = "e2e-preview-secret";
+let saves = 0;
 
 const contentTypes = { ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp" };
 
@@ -30,6 +35,15 @@ createServer((request, response) => {
       });
       response.end(readFileSync(path.join(imagesDir, file)));
       return;
+    }
+    if (url.pathname === "/live-preview-host") {
+      response.writeHead(200, { "Content-Type": "text/html" });
+      response.end(livePreviewHost(url.searchParams.get("src") ?? ""));
+      return;
+    }
+    if (url.pathname === "/e2e/save" && request.method === "POST") {
+      saves += 1;
+      return sendJson(response, { saves });
     }
     if (url.pathname === "/api/globals/site-settings") {
       return sendJson(response, readFixture("site-settings"));
@@ -59,13 +73,33 @@ function readFixture(name) {
   return JSON.parse(readFileSync(path.join(fixturesDir, `${name}.json`), "utf8"));
 }
 
-/** The fixture with the drafts' changes: the newest article's title */
+/** The fixture with the drafts' changes: the newest article's and first qualification's titles */
 function withDrafts(collection, fixture) {
-  if (collection !== "articles") {
+  const suffix = { articles: " (draft)", qualifications: ` (draft ${saves})` }[collection];
+  if (!suffix) {
     return fixture;
   }
-  const [newest, ...rest] = fixture.docs;
-  return { ...fixture, docs: [{ ...newest, title: `${newest.title} (draft)` }, ...rest] };
+  const [first, ...rest] = fixture.docs;
+  return { ...fixture, docs: [{ ...first, title: `${first.title}${suffix}` }, ...rest] };
+}
+
+/**
+ * Like the admin's Live Preview panel: frames `src`, notes the page's ready message, and
+ * `window.save()` sends the message Payload sends after each save.
+ */
+function livePreviewHost(src) {
+  const frameSrc = JSON.stringify(src).replaceAll("<", "\\u003c");
+  return `<!doctype html><title>Live Preview</title>
+<iframe width="1200" height="800"></iframe>
+<script>
+  const frame = document.querySelector("iframe");
+  frame.src = ${frameSrc};
+  window.ready = false;
+  addEventListener("message", (event) => {
+    if (event.data?.type === "payload-live-preview" && event.data.ready) window.ready = true;
+  });
+  window.save = () => frame.contentWindow.postMessage({ type: "payload-document-event" }, "*");
+</script>`;
 }
 
 /** Applies the only filters the site uses: where[slug][equals] and limit. */

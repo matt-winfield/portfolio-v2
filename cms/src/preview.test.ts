@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import type { PayloadRequest } from "payload";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { previewOn, previewSecretHeader, publishedOrPreview, signedPreviewLink } from "./preview";
+import { previewSecretHeader, previewsOn, publishedOrPreview, signedPreviewLink } from "./preview";
 
 const secret = "test-secret";
 
@@ -28,16 +28,38 @@ describe("signedPreviewLink", () => {
   });
 });
 
-describe("previewOn", () => {
-  it("links to the document's page on the site", async () => {
-    const link = await previewOn(() => "/about")({});
+describe("previewsOn", () => {
+  const { preview, livePreview } = previewsOn(() => "/about");
+  const livePreviewUrl = (data: Record<string, unknown>) =>
+    typeof livePreview.url === "function"
+      ? livePreview.url({ data } as Parameters<typeof livePreview.url>[0])
+      : livePreview.url;
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("links to the document's page on the site, for Preview and Live Preview", async () => {
+    const link = await preview({});
     expect(link).toMatch(/^https:\/\/site\.example\/preview\?path=%2Fabout&expires=\d+&signature=/);
+    expect(await livePreviewUrl({})).toBe(link);
+  });
+
+  it("keeps the same link for the hour, so Live Preview doesn't reload on each save", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-04T10:05:00Z"));
+    const first = await preview({});
+    vi.setSystemTime(new Date("2026-12-04T10:55:00Z"));
+    expect(await preview({})).toBe(first);
+
+    const expires = Number(new URL(first ?? "").searchParams.get("expires"));
+    expect(new Date(expires).toISOString()).toBe("2026-12-04T15:00:00.000Z");
   });
 
   it("gives no link without a page or without PREVIEW_SECRET", async () => {
-    expect(await previewOn(() => null)({})).toBeNull();
+    expect(await previewsOn(() => null).preview({})).toBeNull();
     vi.stubEnv("PREVIEW_SECRET", "");
-    expect(await previewOn(() => "/about")({})).toBeNull();
+    expect(await preview({})).toBeNull();
   });
 });
 

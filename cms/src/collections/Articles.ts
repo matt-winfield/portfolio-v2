@@ -1,15 +1,13 @@
 import type { CollectionConfig } from "payload";
 
 import { draftContent, drafts } from "../access";
-import { previewOn } from "../preview";
+import { previewsOn } from "../preview";
 import { slugField } from "../fields/slug";
 
 export const Articles: CollectionConfig = {
   slug: "articles",
   admin: {
-    preview: previewOn((doc) =>
-      typeof doc.slug === "string" && doc.slug ? `/blog/${doc.slug}` : null,
-    ),
+    ...previewsOn((doc) => (typeof doc.slug === "string" && doc.slug ? `/blog/${doc.slug}` : null)),
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "publishedAt"],
   },

@@ -1,4 +1,4 @@
-import type { Access, Where } from "payload";
+import type { Access, LivePreviewConfig, Where } from "payload";
 
 /**
  * Draft previews on the site. Content has drafts (versions.drafts): visitors only ever get published
@@ -13,8 +13,13 @@ import type { Access, Where } from "payload";
  * The link format must match site/src/features/preview/signature.ts.
  */
 
-/** How long a Preview link works. Payload makes it when the document opens in the admin */
-const linkLifetimeMs = 4 * 60 * 60 * 1000;
+/**
+ * How long a Preview link works, at least: from 4 to 5 hours, since expiries are rounded up to the
+ * hour. Payload makes links when a document opens and, for Live Preview, after every save; a link
+ * that changed with each save would reload the Live Preview panel every time.
+ */
+const linkLifetimeHours = 4;
+const hourMs = 60 * 60 * 1000;
 
 /** Matches no document */
 const nothing: Where = { id: { exists: false } };
@@ -36,15 +41,22 @@ export const publishedOrPreview: Access = ({ req }) => {
 };
 
 /**
- * `admin.preview` for a collection or global: a signed link to the page that shows the document, or
- * null (no Preview button) without PREVIEW_SECRET or when the document has no page yet.
+ * `admin.preview` and `admin.livePreview` for a collection or global, spread into its `admin`. Both
+ * open the page that shows the document (`pathFor`) on the site, in preview mode:
+ * - Preview opens it in a new tab.
+ * - Live Preview shows it beside the editor. Drafts autosave (access.ts `drafts`), and after each
+ *   save Payload tells the page, which refetches its content (site/src/features/preview).
+ *
+ * Neither is shown without PREVIEW_SECRET, or while the document has no page yet.
  */
-export function previewOn(pathFor: (doc: Record<string, unknown>) => string | null) {
-  return async (doc: Record<string, unknown>): Promise<string | null> => {
-    const path = pathFor(doc);
-    const secret = process.env.PREVIEW_SECRET;
-    if (!path || !secret) return null;
-    return signedPreviewLink(siteOrigin(), path, secret, Date.now() + linkLifetimeMs);
+export function previewsOn(pathFor: (doc: Record<string, unknown>) => string | null): {
+  preview: (doc: Record<string, unknown>) => Promise<string | null>;
+  livePreview: LivePreviewConfig;
+} {
+  const link = (doc: Record<string, unknown>) => previewLink(pathFor(doc));
+  return {
+    preview: link,
+    livePreview: { url: ({ data }) => link(data), breakpoints },
   };
 }
 
@@ -58,6 +70,20 @@ export async function signedPreviewLink(
   const signature = await sign(secret, `link:${path}:${expires}`);
   const query = new URLSearchParams({ path, expires: String(expires), signature });
   return `${origin}/preview?${query}`;
+}
+
+/** Device sizes offered in the Live Preview toolbar, besides "Responsive" (the panel's width) */
+const breakpoints = [
+  { name: "mobile", label: "Mobile", width: 390, height: 844 },
+  { name: "tablet", label: "Tablet", width: 820, height: 1180 },
+  { name: "desktop", label: "Desktop", width: 1440, height: 900 },
+];
+
+async function previewLink(path: string | null): Promise<string | null> {
+  const secret = process.env.PREVIEW_SECRET;
+  if (!path || !secret) return null;
+  const expires = (Math.ceil(Date.now() / hourMs) + linkLifetimeHours) * hourMs;
+  return signedPreviewLink(siteOrigin(), path, secret, expires);
 }
 
 function isDraftRequest(query: Record<string, unknown> | undefined): boolean {
