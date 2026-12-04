@@ -1,0 +1,825 @@
+{
+  "docs": [
+    {
+      "id": 1,
+      "name": "Ray Tracing",
+      "slug": "ray-tracing",
+      "codeUrl": "https://github.com/matt-winfield/raytracing",
+      "demoUrl": "https://raytracing.matt-winfield.com/",
+      "images": [
+        {
+          "id": "6b0f4be911cbd44d9144cf3d",
+          "image": {
+            "id": 1,
+            "alt": "Ray tracing screenshot",
+            "_objectKey": null,
+            "updatedAt": "2026-12-01T22:36:23.624Z",
+            "createdAt": "2026-12-01T22:36:23.624Z",
+            "url": "/api/media/file/ray-tracing-screenshot.webp",
+            "thumbnailURL": null,
+            "filename": "ray-tracing-screenshot.webp",
+            "mimeType": "image/webp",
+            "filesize": 20784,
+            "width": 895,
+            "height": 661
+          },
+          "altText": "Captura de pantalla del trazado de rayos"
+        }
+      ],
+      "content": {
+        "root": {
+          "children": [
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "Este proyecto fue un experimento con trazado de rayos en 2D para producir un entorno en 3D. El usuario puede mover y girar la cámara por un entorno \"3D\" generado a partir de un mapa 2D de paredes.",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "paragraph",
+              "version": 1,
+              "textFormat": 0,
+              "textStyle": ""
+            },
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "El proyecto está desarrollado en React. Se lanzan rayos desde una cámara en 2D, y la distancia de cada rayo a la pared más cercana se usa para calcular la altura y el brillo que se muestran. Es una técnica parecida a la que usaban los primeros juegos en 3D, como \"Wolfenstein 3D\".",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "paragraph",
+              "version": 1,
+              "textFormat": 0,
+              "textStyle": ""
+            }
+          ],
+          "direction": null,
+          "format": "",
+          "indent": 0,
+          "type": "root",
+          "version": 1
+        }
+      },
+      "technologies": [
+        {
+          "id": 1,
+          "name": "TypeScript",
+          "iconKeys": [
+            "typescript"
+          ],
+          "showOnSkillsPage": true,
+          "order": 0,
+          "updatedAt": "2026-12-01T22:36:24.101Z",
+          "createdAt": "2026-12-01T22:36:24.101Z"
+        },
+        {
+          "id": 2,
+          "name": "React",
+          "iconKeys": [
+            "react"
+          ],
+          "showOnSkillsPage": true,
+          "order": 1,
+          "updatedAt": "2026-12-01T22:36:24.146Z",
+          "createdAt": "2026-12-01T22:36:24.146Z"
+        }
+      ],
+      "order": 0,
+      "updatedAt": "2026-12-01T22:36:25.157Z",
+      "createdAt": "2026-12-01T22:36:25.157Z"
+    },
+    {
+      "id": 2,
+      "name": "Chess",
+      "slug": "chess",
+      "codeUrl": "https://github.com/matt-winfield-chess",
+      "demoUrl": null,
+      "images": [
+        {
+          "id": "6b0f4be911cbd44d9144cf3e",
+          "image": {
+            "id": 2,
+            "alt": "Chess screenshot",
+            "_objectKey": null,
+            "updatedAt": "2026-12-01T22:36:23.687Z",
+            "createdAt": "2026-12-01T22:36:23.687Z",
+            "url": "/api/media/file/chess-screenshot.webp",
+            "thumbnailURL": null,
+            "filename": "chess-screenshot.webp",
+            "mimeType": "image/webp",
+            "filesize": 20514,
+            "width": 609,
+            "height": 615
+          },
+          "altText": "Captura de pantalla del ajedrez"
+        }
+      ],
+      "content": {
+        "root": {
+          "children": [
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "Este proyecto lo desarrollé como parte de mi trabajo de fin de grado, en el tercer año de la universidad. Es una aplicación web de tres capas que permite jugar partidas de ajedrez en línea entre dos personas, partidas de un jugador contra el ordenador sin conexión y partidas multijugador sin conexión. Está implementada como PWA, lo que permite usarla sin conexión a internet (incluido jugar contra el ordenador).",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "paragraph",
+              "version": 1,
+              "textFormat": 0,
+              "textStyle": ""
+            },
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "Este proyecto me permitió ampliar y aplicar mis conocimientos de tecnologías como SignalR, la computación en la nube y el desarrollo de PWA. También fue una oportunidad para practicar y desarrollar las habilidades que ya tenía en el desarrollo de APIs web con ASP.NET, el diseño de bases de datos y el desarrollo web front-end.",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "paragraph",
+              "version": 1,
+              "textFormat": 0,
+              "textStyle": ""
+            }
+          ],
+          "direction": null,
+          "format": "",
+          "indent": 0,
+          "type": "root",
+          "version": 1
+        }
+      },
+      "technologies": [
+        {
+          "id": 1,
+          "name": "TypeScript",
+          "iconKeys": [
+            "typescript"
+          ],
+          "showOnSkillsPage": true,
+          "order": 0,
+          "updatedAt": "2026-12-01T22:36:24.101Z",
+          "createdAt": "2026-12-01T22:36:24.101Z"
+        },
+        {
+          "id": 4,
+          "name": "C#",
+          "iconKeys": [
+            "csharp"
+          ],
+          "showOnSkillsPage": true,
+          "order": 3,
+          "updatedAt": "2026-12-01T22:36:24.240Z",
+          "createdAt": "2026-12-01T22:36:24.240Z"
+        },
+        {
+          "id": 23,
+          "name": "Docker",
+          "iconKeys": [
+            "docker"
+          ],
+          "showOnSkillsPage": true,
+          "order": 22,
+          "updatedAt": "2026-12-01T22:36:25.105Z",
+          "createdAt": "2026-12-01T22:36:25.105Z"
+        },
+        {
+          "id": 14,
+          "name": "Angular",
+          "iconKeys": [
+            "angular"
+          ],
+          "showOnSkillsPage": true,
+          "order": 13,
+          "updatedAt": "2026-12-01T22:36:24.686Z",
+          "createdAt": "2026-12-01T22:36:24.686Z"
+        },
+        {
+          "id": 17,
+          "name": "SignalR",
+          "iconKeys": [
+            "microsoft"
+          ],
+          "showOnSkillsPage": true,
+          "order": 16,
+          "updatedAt": "2026-12-01T22:36:24.829Z",
+          "createdAt": "2026-12-01T22:36:24.829Z"
+        },
+        {
+          "id": 18,
+          "name": "Google Cloud Platform",
+          "iconKeys": [
+            "googlecloud"
+          ],
+          "showOnSkillsPage": true,
+          "order": 17,
+          "updatedAt": "2026-12-01T22:36:24.873Z",
+          "createdAt": "2026-12-01T22:36:24.873Z"
+        },
+        {
+          "id": 6,
+          "name": "MySQL",
+          "iconKeys": [
+            "mysql"
+          ],
+          "showOnSkillsPage": true,
+          "order": 5,
+          "updatedAt": "2026-12-01T22:36:24.333Z",
+          "createdAt": "2026-12-01T22:36:24.333Z"
+        }
+      ],
+      "order": 1,
+      "updatedAt": "2026-12-01T22:36:25.234Z",
+      "createdAt": "2026-12-01T22:36:25.234Z"
+    },
+    {
+      "id": 3,
+      "name": "Lockdown Quiz Buzzer",
+      "slug": "lockdown-buzzer",
+      "codeUrl": "https://github.com/matt-winfield-quiz",
+      "demoUrl": null,
+      "images": [
+        {
+          "id": "6b0f4be911cbd44d9144cf3f",
+          "image": {
+            "id": 3,
+            "alt": "Buzzer Screenshot",
+            "_objectKey": null,
+            "updatedAt": "2026-12-01T22:36:23.740Z",
+            "createdAt": "2026-12-01T22:36:23.740Z",
+            "url": "/api/media/file/buzzer-screenshot.webp",
+            "thumbnailURL": null,
+            "filename": "buzzer-screenshot.webp",
+            "mimeType": "image/webp",
+            "filesize": 18260,
+            "width": 863,
+            "height": 895
+          },
+          "altText": "Captura de pantalla del pulsador"
+        }
+      ],
+      "content": {
+        "root": {
+          "children": [
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "Durante el confinamiento por la COVID-19, mis amigos y yo nos reuníamos por videollamada y jugábamos juntos a varios juegos en línea. Organizamos un concurso virtual y necesitábamos alguna forma de saber quién respondía primero. Esa fue la inspiración para crear este sistema de pulsadores, que permitía a los jugadores \"pulsar\" en cuanto sabían la respuesta a la pregunta.",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "paragraph",
+              "version": 1,
+              "textFormat": 0,
+              "textStyle": ""
+            },
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "Solo tenía unos días para implementar el sistema, así que tomé algunos atajos. Por ejemplo, la API guarda todo en memoria (en lugar de usar una base de datos), porque era mucho más rápido de implementar, a costa de la escalabilidad. Aun así, la decisión mereció la pena, ya que el sistema solo estaba pensado para que lo usaran unas pocas personas a la vez.",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "paragraph",
+              "version": 1,
+              "textFormat": 0,
+              "textStyle": ""
+            },
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "Los requisitos principales del sistema eran que fuera sencillo invitar a jugadores a una sala, que fuera intuitivo, que registrara y mostrara el orden en que los jugadores pulsaban y la diferencia de tiempo entre ellos, y que el creador de la sala pudiera sumar y restar puntos a los jugadores según acertaran o no.",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "paragraph",
+              "version": 1,
+              "textFormat": 0,
+              "textStyle": ""
+            },
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "Una función que sería útil añadir, y que descubrimos al usar el sistema durante un concurso en el confinamiento, es un límite de tiempo configurable para responder después de pulsar, para evitar que alguien pulse antes de saber la respuesta.",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "paragraph",
+              "version": 1,
+              "textFormat": 0,
+              "textStyle": ""
+            }
+          ],
+          "direction": null,
+          "format": "",
+          "indent": 0,
+          "type": "root",
+          "version": 1
+        }
+      },
+      "technologies": [
+        {
+          "id": 1,
+          "name": "TypeScript",
+          "iconKeys": [
+            "typescript"
+          ],
+          "showOnSkillsPage": true,
+          "order": 0,
+          "updatedAt": "2026-12-01T22:36:24.101Z",
+          "createdAt": "2026-12-01T22:36:24.101Z"
+        },
+        {
+          "id": 4,
+          "name": "C#",
+          "iconKeys": [
+            "csharp"
+          ],
+          "showOnSkillsPage": true,
+          "order": 3,
+          "updatedAt": "2026-12-01T22:36:24.240Z",
+          "createdAt": "2026-12-01T22:36:24.240Z"
+        },
+        {
+          "id": 14,
+          "name": "Angular",
+          "iconKeys": [
+            "angular"
+          ],
+          "showOnSkillsPage": true,
+          "order": 13,
+          "updatedAt": "2026-12-01T22:36:24.686Z",
+          "createdAt": "2026-12-01T22:36:24.686Z"
+        },
+        {
+          "id": 17,
+          "name": "SignalR",
+          "iconKeys": [
+            "microsoft"
+          ],
+          "showOnSkillsPage": true,
+          "order": 16,
+          "updatedAt": "2026-12-01T22:36:24.829Z",
+          "createdAt": "2026-12-01T22:36:24.829Z"
+        }
+      ],
+      "order": 2,
+      "updatedAt": "2026-12-01T22:36:25.310Z",
+      "createdAt": "2026-12-01T22:36:25.310Z"
+    },
+    {
+      "id": 4,
+      "name": "Mini Chess Bot Challenge",
+      "slug": "mini-chess-bot",
+      "codeUrl": "https://github.com/matt-winfield/SebLague-Chess-Challenge",
+      "demoUrl": null,
+      "images": [
+        {
+          "id": "6b0f4be911cbd44d9144cf41",
+          "image": {
+            "id": 4,
+            "alt": "Chess Challenge Screenshot",
+            "_objectKey": null,
+            "updatedAt": "2026-12-01T22:36:23.791Z",
+            "createdAt": "2026-12-01T22:36:23.791Z",
+            "url": "/api/media/file/chess-challenge-screenshot.png",
+            "thumbnailURL": null,
+            "filename": "chess-challenge-screenshot.png",
+            "mimeType": "image/png",
+            "filesize": 119184,
+            "width": 1280,
+            "height": 720
+          },
+          "altText": "Captura de pantalla del reto de ajedrez"
+        }
+      ],
+      "content": {
+        "root": {
+          "children": [
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "Mi intento en el ",
+                  "type": "text",
+                  "version": 1
+                },
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "reto de mini bots de ajedrez de SebLague",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "format": "",
+                  "indent": 0,
+                  "type": "link",
+                  "version": 3,
+                  "fields": {
+                    "linkType": "custom",
+                    "newTab": false,
+                    "url": "https://github.com/SebLague/Chess-Challenge"
+                  },
+                  "id": "6b13029d4fc7c1627053002e"
+                },
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": ". La idea del reto era crear un bot de ajedrez lo más fuerte posible, pero con un límite de 1024 tokens de código fuente.",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "paragraph",
+              "version": 1,
+              "textFormat": 0,
+              "textStyle": ""
+            }
+          ],
+          "direction": null,
+          "format": "",
+          "indent": 0,
+          "type": "root",
+          "version": 1
+        }
+      },
+      "technologies": [
+        {
+          "id": 4,
+          "name": "C#",
+          "iconKeys": [
+            "csharp"
+          ],
+          "showOnSkillsPage": true,
+          "order": 3,
+          "updatedAt": "2026-12-01T22:36:24.240Z",
+          "createdAt": "2026-12-01T22:36:24.240Z"
+        }
+      ],
+      "order": 3,
+      "updatedAt": "2026-12-01T22:36:25.384Z",
+      "createdAt": "2026-12-01T22:36:25.384Z"
+    },
+    {
+      "id": 5,
+      "name": "Digital Portfolio",
+      "slug": "portfolio",
+      "codeUrl": "https://github.com/matt-winfield/portfolio-remix/",
+      "demoUrl": "https://www.matt-winfield.com/",
+      "images": [
+        {
+          "id": "6b0f4be911cbd44d9144cf43",
+          "image": {
+            "id": 5,
+            "alt": "Digital portfolio screenshot",
+            "_objectKey": null,
+            "updatedAt": "2026-12-01T22:36:23.840Z",
+            "createdAt": "2026-12-01T22:36:23.840Z",
+            "url": "/api/media/file/portfolio-screenshot.png",
+            "thumbnailURL": null,
+            "filename": "portfolio-screenshot.png",
+            "mimeType": "image/png",
+            "filesize": 798664,
+            "width": 1919,
+            "height": 922
+          },
+          "altText": "Captura de pantalla del portafolio digital"
+        }
+      ],
+      "content": {
+        "root": {
+          "children": [
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "Este es mi portafolio digital. Lo he reescrito varias veces con distintos frameworks, lenguajes y tecnologías:",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "paragraph",
+              "version": 1,
+              "textFormat": 0,
+              "textStyle": ""
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "  Primero en Next.js",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "format": "",
+                  "indent": 0,
+                  "type": "listitem",
+                  "version": 1,
+                  "value": 1
+                },
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "  Después en Remix con ",
+                      "type": "text",
+                      "version": 1
+                    },
+                    {
+                      "children": [
+                        {
+                          "detail": 0,
+                          "format": 0,
+                          "mode": "normal",
+                          "style": "",
+                          "text": "el Epic Stack",
+                          "type": "text",
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "format": "",
+                      "indent": 0,
+                      "type": "link",
+                      "version": 3,
+                      "fields": {
+                        "linkType": "custom",
+                        "newTab": false,
+                        "url": "https://github.com/epicweb-dev/epic-stack"
+                      },
+                      "id": "6b13029d4fc7c1627053002f"
+                    },
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": ", alojado en la nube con Fly.io",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "format": "",
+                  "indent": 0,
+                  "type": "listitem",
+                  "version": 1,
+                  "value": 2
+                },
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "  Después lo simplifiqué a una aplicación Remix normal con TypeScript, Tailwind CSS y MDX, alojada en un VPS con Dokku",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "format": "",
+                  "indent": 0,
+                  "type": "listitem",
+                  "version": 1,
+                  "value": 3
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "list",
+              "version": 1,
+              "listType": "bullet",
+              "start": 1,
+              "tag": "ul"
+            },
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "Uso este portafolio para experimentar y aprender cosas nuevas.",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "format": "",
+              "indent": 0,
+              "type": "paragraph",
+              "version": 1,
+              "textFormat": 0,
+              "textStyle": ""
+            }
+          ],
+          "direction": null,
+          "format": "",
+          "indent": 0,
+          "type": "root",
+          "version": 1
+        }
+      },
+      "technologies": [
+        {
+          "id": 1,
+          "name": "TypeScript",
+          "iconKeys": [
+            "typescript"
+          ],
+          "showOnSkillsPage": true,
+          "order": 0,
+          "updatedAt": "2026-12-01T22:36:24.101Z",
+          "createdAt": "2026-12-01T22:36:24.101Z"
+        },
+        {
+          "id": 2,
+          "name": "React",
+          "iconKeys": [
+            "react"
+          ],
+          "showOnSkillsPage": true,
+          "order": 1,
+          "updatedAt": "2026-12-01T22:36:24.146Z",
+          "createdAt": "2026-12-01T22:36:24.146Z"
+        },
+        {
+          "id": 12,
+          "name": "Remix",
+          "iconKeys": [
+            "remix"
+          ],
+          "showOnSkillsPage": true,
+          "order": 11,
+          "updatedAt": "2026-12-01T22:36:24.591Z",
+          "createdAt": "2026-12-01T22:36:24.591Z"
+        },
+        {
+          "id": 23,
+          "name": "Docker",
+          "iconKeys": [
+            "docker"
+          ],
+          "showOnSkillsPage": true,
+          "order": 22,
+          "updatedAt": "2026-12-01T22:36:25.105Z",
+          "createdAt": "2026-12-01T22:36:25.105Z"
+        },
+        {
+          "id": 9,
+          "name": "Tailwind CSS",
+          "iconKeys": [
+            "tailwindcss"
+          ],
+          "showOnSkillsPage": true,
+          "order": 8,
+          "updatedAt": "2026-12-01T22:36:24.462Z",
+          "createdAt": "2026-12-01T22:36:24.462Z"
+        },
+        {
+          "id": 11,
+          "name": "Prisma",
+          "iconKeys": [
+            "prisma"
+          ],
+          "showOnSkillsPage": true,
+          "order": 10,
+          "updatedAt": "2026-12-01T22:36:24.546Z",
+          "createdAt": "2026-12-01T22:36:24.546Z"
+        },
+        {
+          "id": 8,
+          "name": "SQLite",
+          "iconKeys": [
+            "sqlite"
+          ],
+          "showOnSkillsPage": true,
+          "order": 7,
+          "updatedAt": "2026-12-01T22:36:24.420Z",
+          "createdAt": "2026-12-01T22:36:24.420Z"
+        },
+        {
+          "id": 13,
+          "name": "Next.js",
+          "iconKeys": [
+            "nextdotjs"
+          ],
+          "showOnSkillsPage": true,
+          "order": 12,
+          "updatedAt": "2026-12-01T22:36:24.638Z",
+          "createdAt": "2026-12-01T22:36:24.638Z"
+        }
+      ],
+      "order": 4,
+      "updatedAt": "2026-12-01T22:36:25.456Z",
+      "createdAt": "2026-12-01T22:36:25.456Z"
+    }
+  ],
+  "hasNextPage": false,
+  "hasPrevPage": false,
+  "limit": 100,
+  "nextPage": null,
+  "page": 1,
+  "pagingCounter": 1,
+  "prevPage": null,
+  "totalDocs": 5,
+  "totalPages": 1
+}

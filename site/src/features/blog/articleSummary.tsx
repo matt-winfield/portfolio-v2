@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { format } from "date-fns";
 import type { MouseEvent } from "react";
+
+import { formatDate } from "@/features/i18n/formatDate";
+import { getLocale } from "@/features/i18n/locale";
 
 import type { ArticleSummary as ArticleSummaryContent } from "../content/types";
 import { TagList } from "./tagList";
@@ -34,10 +36,14 @@ export const ArticleSummary = ({ article }: ArticleSummaryProps) => {
           dateTime={article.publishedAt}
           className="pt-1 text-sm tabular-nums text-muted-foreground"
         >
-          {format(new Date(article.publishedAt), "d MMM yyyy")}
+          {formatDate(article.publishedAt)}
         </time>
       )}
-      <div className="sm:col-start-2">
+      {/* An article that isn't translated yet is listed in its own language */}
+      <div
+        className="sm:col-start-2"
+        lang={article.language !== getLocale() ? article.language : undefined}
+      >
         <h2 className="text-xl font-semibold tracking-tight transition-colors group-hover:text-accent-foreground">
           <Link to="/blog/$slug" params={{ slug: article.slug }}>
             {article.title}

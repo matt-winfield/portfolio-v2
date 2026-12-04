@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Page, PageHeader } from "@/components/page";
 import { contentQueries } from "@/features/content/queries";
 import { TechnologyDisplay } from "@/features/technologyDisplay";
+import { m } from "@/paraglide/messages.js";
 
 export const Route = createFileRoute("/skills")({
   loader: ({ context: { queryClient } }) =>
@@ -27,7 +28,7 @@ function Skills() {
   const { data: technologies } = useSuspenseQuery(contentQueries.technologies());
   return (
     <Page>
-      <PageHeader title="Skills" />
+      <PageHeader title={m.skills_title()} />
       <motion.div
         initial="hidden"
         animate="visible"

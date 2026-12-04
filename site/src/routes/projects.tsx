@@ -10,6 +10,7 @@ import { Page, PageHeader } from "@/components/page";
 import { Body } from "@/features/content/body";
 import { contentQueries } from "@/features/content/queries";
 import { TechnologyDisplay } from "@/features/technologyDisplay";
+import { m } from "@/paraglide/messages.js";
 import { cn } from "@/utils/misc";
 
 const fallbackImageUrl = "/images/default-project-image.jpg";
@@ -30,14 +31,14 @@ function Projects() {
 
   return (
     <Page wide>
-      <PageHeader title="Projects" />
+      <PageHeader title={m.projects_title()} />
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         className="flex flex-col gap-8 md:flex-row md:gap-12"
       >
         <nav
-          aria-label="Projects"
+          aria-label={m.projects_title()}
           className="-mx-5 flex shrink-0 gap-1 overflow-x-auto px-5 md:mx-0 md:w-48 md:flex-col md:overflow-visible md:px-0"
         >
           {projects.map((project) => (
@@ -87,14 +88,14 @@ function Projects() {
                   {project.codeUrl && (
                     <Button asChild variant="outline">
                       <a href={project.codeUrl}>
-                        Code <ArrowUpRight className="ml-1 h-4 w-4" />
+                        {m.projects_code()} <ArrowUpRight className="ml-1 h-4 w-4" />
                       </a>
                     </Button>
                   )}
                   {project.demoUrl && (
                     <Button asChild variant="outline">
                       <a href={project.demoUrl}>
-                        Demo <ArrowUpRight className="ml-1 h-4 w-4" />
+                        {m.projects_demo()} <ArrowUpRight className="ml-1 h-4 w-4" />
                       </a>
                     </Button>
                   )}

@@ -1,3 +1,5 @@
+import type { Locale } from "@/features/i18n/locale";
+
 /**
  * What pages render, whichever source the content comes from (the built-in content or the CMS,
  * chosen per visitor by the `cms-content` flag). Everything is serialisable, because it's returned
@@ -48,6 +50,8 @@ export interface Project {
 
 export interface ArticleSummary {
   slug: string;
+  /** The language its text is in: English where it hasn't been translated into the page's yet */
+  language: Locale;
   title: string;
   description?: string;
   publishedAt?: string;

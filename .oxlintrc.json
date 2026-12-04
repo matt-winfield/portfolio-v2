@@ -20,6 +20,8 @@
     "site/src/features/content/payload-types.ts",
     "**/dist",
     "site/src/routeTree.gen.ts",
+    "site/src/paraglide",
+    "site/project.inlang/cache",
     "site/worker-configuration.d.ts",
     "site/dist-*"
   ],

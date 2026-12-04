@@ -11,7 +11,6 @@ export const getBetaStatus = createServerFn().handler(({ context: { visitor } })
   contentSource: contentSourceFor(visitor).name,
   features: (Object.keys(betaFlags) as FlagKey[]).map((key) => ({
     key,
-    description: betaFlags[key]?.description ?? key,
     property: betaFlags[key]?.property ?? "",
     optedIn: visitor.betaOptIns.includes(key),
     on: visitor.flags[key],

@@ -2,6 +2,8 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
+import { m } from "@/paraglide/messages.js";
+
 const NavLink = ({ children, to }: { children: ReactNode; to: LinkProps["to"] }) => (
   <Link
     to={to}
@@ -37,10 +39,10 @@ export const NavMenu = () => {
         Matt Winfield
       </Link>
       <nav className="flex items-center gap-5 sm:gap-7">
-        <NavLink to="/blog">Blog</NavLink>
-        <NavLink to="/about">About</NavLink>
-        <NavLink to="/projects">Projects</NavLink>
-        <NavLink to="/skills">Skills</NavLink>
+        <NavLink to="/blog">{m.nav_blog()}</NavLink>
+        <NavLink to="/about">{m.nav_about()}</NavLink>
+        <NavLink to="/projects">{m.nav_projects()}</NavLink>
+        <NavLink to="/skills">{m.nav_skills()}</NavLink>
       </nav>
     </motion.div>
   );

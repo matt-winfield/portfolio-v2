@@ -21,6 +21,8 @@
     "cms/src/seed/data/projects",
     "**/dist",
     "site/src/routeTree.gen.ts",
+    "site/src/paraglide",
+    "site/project.inlang/cache",
     "site/worker-configuration.d.ts",
     "site/dist-*"
   ]

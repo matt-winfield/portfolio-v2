@@ -1,0 +1,142 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "site_title": "Matt Winfield | Portafolio digital",
+  "site_description": "Portafolio digital de Matt Winfield",
+  "nav_blog": "Blog",
+  "nav_about": "Sobre mí",
+  "nav_projects": "Proyectos",
+  "nav_skills": "Habilidades",
+  "home_role": "Desarrollador de software",
+  "footer_privacy_policy": "Política de privacidad",
+  "theme_switch_to_dark": "Cambiar al tema oscuro",
+  "theme_switch_to_light": "Cambiar al tema claro",
+  "language_menu_label": "Idioma: {language}",
+  "not_found_heading": "No encontramos esta página:",
+  "not_found_back": "Volver al inicio",
+  "preview_banner_label": "Vista previa de borradores",
+  "preview_banner_text": "Viendo borradores",
+  "preview_banner_exit": "Salir de la vista previa",
+  "preview_badge": "Vista previa",
+  "preview_badge_cms": "Vista previa del CMS",
+  "preview_badge_title": "Vista previa de: {features}",
+  "about_title": "Sobre mí",
+  "about_intro": "Me llamo Matt Winfield. Soy desarrollador de software y tengo más de {years} años de experiencia. Me apasiona crear software de calidad, aprender nuevas tecnologías y ayudar a los demás.",
+  "about_experience": "Experiencia",
+  "about_qualifications": "Formación",
+  "about_no_start_date": "Aún sin fecha de inicio",
+  "experience_now": "actualidad",
+  "duration_years": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} año",
+        "countPlural=other": "{count} años"
+      }
+    }
+  ],
+  "duration_months": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} mes",
+        "countPlural=other": "{count} meses"
+      }
+    }
+  ],
+  "duration_weeks": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} semana",
+        "countPlural=other": "{count} semanas"
+      }
+    }
+  ],
+  "duration_short_years": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} año",
+        "countPlural=other": "{count} años"
+      }
+    }
+  ],
+  "duration_short_months": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} mes",
+        "countPlural=other": "{count} meses"
+      }
+    }
+  ],
+  "duration_short_days": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} día",
+        "countPlural=other": "{count} días"
+      }
+    }
+  ],
+  "duration_short_hours": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} h",
+        "countPlural=other": "{count} h"
+      }
+    }
+  ],
+  "duration_short_minutes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} min",
+        "countPlural=other": "{count} min"
+      }
+    }
+  ],
+  "duration_short_seconds": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} s",
+        "countPlural=other": "{count} s"
+      }
+    }
+  ],
+  "blog_title": "Blog",
+  "blog_head_title": "Blog | Matt Winfield",
+  "blog_head_description": "El blog de Matt Winfield",
+  "blog_intro": "Soy ingeniero de software y tengo más de {years} años de experiencia. Me apasiona crear software de calidad y seguir mejorando. En este blog comparto lo que he aprendido.",
+  "blog_back": "Volver al blog",
+  "blog_published": "Publicado el",
+  "blog_updated": "Actualizado el",
+  "blog_not_translated": "Este artículo aún no está disponible en español.",
+  "projects_title": "Proyectos",
+  "projects_code": "Código",
+  "projects_demo": "Demo",
+  "skills_title": "Habilidades",
+  "beta_head_title": "Funciones beta | Matt Winfield",
+  "beta_title": "Funciones beta",
+  "beta_intro": "Prueba funciones antes de que se activen para todo el mundo. Ahora mismo, el contenido se sirve desde:",
+  "beta_source_cms": "el CMS",
+  "beta_source_static": "el contenido integrado del sitio",
+  "beta_feature_cms_content": "Contenido (artículos, proyectos, experiencia) servido desde el nuevo CMS",
+  "beta_flag_on": "activado para ti",
+  "beta_flag_off": "desactivado para ti",
+  "beta_opted_in": "(te has apuntado)",
+  "beta_opted_in_but_off": "Te has apuntado, pero la funcionalidad no está activada para ti, así que no estás probando nada. Su condición beta en PostHog no existe o está desactivada.",
+  "beta_opt_in": "Apuntarme",
+  "beta_opt_out": "Darme de baja"
+}

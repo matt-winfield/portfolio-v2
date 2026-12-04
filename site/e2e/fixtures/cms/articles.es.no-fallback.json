@@ -1,0 +1,20 @@
+{
+  "hasNextPage": false,
+  "hasPrevPage": false,
+  "limit": 100,
+  "nextPage": null,
+  "page": 1,
+  "pagingCounter": 1,
+  "prevPage": null,
+  "totalDocs": 2,
+  "totalPages": 1,
+  "docs": [
+    {
+      "id": 1,
+      "title": "Cómo plantear las pruebas en una aplicación full-stack"
+    },
+    {
+      "id": 2
+    }
+  ]
+}

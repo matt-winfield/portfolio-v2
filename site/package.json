@@ -8,13 +8,14 @@
     "preview": "vite preview",
     "deploy": "vite build && wrangler deploy",
     "cf-typegen": "wrangler types",
-    "typecheck": "wrangler types && tsc",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
+    "typecheck": "pnpm paraglide && wrangler types && tsc",
+    "test": "pnpm paraglide && vitest run",
+    "test:watch": "pnpm paraglide && vitest",
+    "test:coverage": "pnpm paraglide && vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "generate:icon-options": "node scripts/generate-cms-icon-options.ts"
+    "generate:icon-options": "node scripts/generate-cms-icon-options.ts",
+    "paraglide": "paraglide-js compile --project ./project.inlang"
   },
   "dependencies": {
     "@mdx-js/react": "3.0.1",
@@ -48,6 +49,8 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.70.2",
+    "@inlang/paraglide-js": "3.3.0",
+    "@inlang/plugin-message-format": "4.6.3",
     "@playwright/test": "1.63.0",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

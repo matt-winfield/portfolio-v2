@@ -1,0 +1,58 @@
+{
+  "docs": [
+    {
+      "id": 1,
+      "title": "Grado en Soluciones Digitales y Tecnológicas (Ingeniería de Software)",
+      "institution": "University of Essex",
+      "grade": "First Class Honours (la máxima calificación)",
+      "order": 0,
+      "updatedAt": "2026-12-01T22:36:25.819Z",
+      "createdAt": "2026-12-01T22:36:25.819Z"
+    },
+    {
+      "id": 2,
+      "title": "A-Level de Informática",
+      "institution": "Kesgrave High School",
+      "grade": "A",
+      "order": 1,
+      "updatedAt": "2026-12-01T22:36:25.853Z",
+      "createdAt": "2026-12-01T22:36:25.853Z"
+    },
+    {
+      "id": 3,
+      "title": "A-Level de Matemáticas",
+      "institution": "Kesgrave High School",
+      "grade": "B",
+      "order": 2,
+      "updatedAt": "2026-12-01T22:36:25.889Z",
+      "createdAt": "2026-12-01T22:36:25.889Z"
+    },
+    {
+      "id": 4,
+      "title": "A-Level de Física",
+      "institution": "Kesgrave High School",
+      "grade": "B",
+      "order": 3,
+      "updatedAt": "2026-12-01T22:36:25.925Z",
+      "createdAt": "2026-12-01T22:36:25.925Z"
+    },
+    {
+      "id": 5,
+      "title": "BTEC de Ingeniería",
+      "institution": "Kesgrave High School",
+      "grade": "Distinction*",
+      "order": 4,
+      "updatedAt": "2026-12-01T22:36:25.963Z",
+      "createdAt": "2026-12-01T22:36:25.963Z"
+    }
+  ],
+  "hasNextPage": false,
+  "hasPrevPage": false,
+  "limit": 100,
+  "nextPage": null,
+  "page": 1,
+  "pagingCounter": 1,
+  "prevPage": null,
+  "totalDocs": 5,
+  "totalPages": 1
+}

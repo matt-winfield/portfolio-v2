@@ -2,6 +2,7 @@ import { easeInOut, motion, useAnimate, useMotionTemplate, useMotionValue } from
 import { useEffect } from "react";
 
 import { DepthPhoto } from "@/features/profilePhoto/depthPhoto";
+import { m } from "@/paraglide/messages.js";
 
 export const AnimatedGradients = () => {
   const [scope, animate] = useAnimate();
@@ -71,7 +72,7 @@ export const AnimatedGradients = () => {
               Matt Winfield
             </h1>
             <p className="mt-2 text-center text-2xl font-medium text-foreground/70 md:text-left md:text-3xl">
-              Software Developer
+              {m.home_role()}
             </p>
           </div>
         </div>

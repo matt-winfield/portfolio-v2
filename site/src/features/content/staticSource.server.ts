@@ -6,8 +6,8 @@ import { technologies } from "./technologies";
 import type { ArticleSummary, ContentSource } from "./types";
 
 /**
- * The content that was hardcoded in the site before the CMS. Served while the `cms-content` flag
- * is off, and as the fallback if the CMS can't be reached. Removed once the flag is fully rolled
+ * The content that was hardcoded in the site before the CMS, in English only. Served while the
+ * `cms-content` flag is off, and as the fallback if the CMS can't be reached. Removed once the flag is fully rolled
  * out (docs/plans/payload-cms-d1.md §9.6).
  */
 export const staticSource: ContentSource = {
@@ -40,6 +40,7 @@ export const staticSource: ContentSource = {
 function toSummary(article: StaticArticle): ArticleSummary {
   return {
     slug: article.slug,
+    language: "en",
     title: article.title,
     description: article.description,
     publishedAt: article.publishedAt?.toISOString(),

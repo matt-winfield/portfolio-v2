@@ -1,6 +1,8 @@
 import { DateTime, type DurationObjectUnits } from "luxon";
 import { useMemo } from "react";
 
+import { m } from "@/paraglide/messages.js";
+
 import { useTimeSince } from "./useTimeSince";
 
 interface DateDisplayProps {
@@ -31,10 +33,10 @@ export const ExperienceDateDisplay = (props: DateDisplayProps) => {
         (key) => (duration.toObject()[key as keyof DurationObjectUnits] ?? 0) > 0,
       ) as keyof DurationObjectUnits) ?? ("months" as const);
 
-    const formattedDuration = duration.shiftTo(biggestUnit).toHuman({
-      maximumFractionDigits: 0,
-      unit: biggestUnit,
-    });
+    const formattedDuration = formatDuration(
+      biggestUnit,
+      Math.round(duration.shiftTo(biggestUnit).get(biggestUnit)),
+    );
 
     if (startDate.getFullYear() === endDate.getFullYear()) {
       return (
@@ -53,9 +55,21 @@ export const ExperienceDateDisplay = (props: DateDisplayProps) => {
 
   return (
     <>
-      {startDate.getFullYear()} - now (
+      {startDate.getFullYear()} - {m.experience_now()} (
       {/* It ticks every second, so the server's time is a little behind by the time it hydrates */}
       <span suppressHydrationWarning>{timeSinceStart}</span>)
     </>
   );
 };
+
+/** A role's length in its biggest whole unit, e.g. "2 years" (messages/*.json, not Luxon's Intl) */
+function formatDuration(unit: keyof DurationObjectUnits, count: number): string {
+  switch (unit) {
+    case "years":
+      return m.duration_years({ count });
+    case "weeks":
+      return m.duration_weeks({ count });
+    default:
+      return m.duration_months({ count });
+  }
+}

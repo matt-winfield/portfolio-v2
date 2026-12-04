@@ -2,6 +2,10 @@
 // e2e/fixtures/cms (real responses from a locally seeded CMS) and the images they reference, so
 // the flag-on tests don't depend on the deployed CMS.
 //
+// Languages: `locale=es` gets <collection>.es.json where there is one (the English fixture with the
+// Spanish fields from a locally seeded CMS laid over it), and `fallback-locale=none` gets
+// <collection>.es.no-fallback.json, which only has what's really translated.
+//
 // Draft reads (`draft=true` with the e2e PREVIEW_SECRET, wrangler.jsonc) see one unpublished change,
 // for the preview tests: the newest article's title ends in " (draft)". Like the real CMS, any
 // other request gets published content only.
@@ -11,7 +15,7 @@
 // qualification's draft title ends in " (draft <number of saves>)".
 //
 //   node e2e/cms-mock/server.mjs   (PORT, default 3101)
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,7 +59,7 @@ createServer((request, response) => {
       const drafts =
         url.searchParams.get("draft") === "true" &&
         request.headers["x-preview-secret"] === previewSecret;
-      const fixture = readFixture(collection);
+      const fixture = readFixture(collection, url.searchParams);
       return sendJson(
         response,
         findDocs(drafts ? withDrafts(collection, fixture) : fixture, url.searchParams),
@@ -71,8 +75,17 @@ createServer((request, response) => {
   }
 }).listen(port, () => console.log(`Mock CMS on http://localhost:${port}`));
 
-function readFixture(name) {
-  return JSON.parse(readFileSync(path.join(fixturesDir, `${name}.json`), "utf8"));
+function readFixture(name, params) {
+  const locale = params?.get("locale");
+  const noFallback = params?.get("fallback-locale") === "none";
+  const candidates = [
+    ...(locale && locale !== "en"
+      ? [`${name}.${locale}${noFallback ? ".no-fallback" : ""}.json`]
+      : []),
+    `${name}.json`,
+  ];
+  const file = candidates.find((candidate) => existsSync(path.join(fixturesDir, candidate)));
+  return JSON.parse(readFileSync(path.join(fixturesDir, file ?? `${name}.json`), "utf8"));
 }
 
 /** The fixture with the drafts' changes: the newest article's and first qualification's titles */

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { forwardRef, type ReactNode } from "react";
 
 import { AnimatedGradients, SidebarGradient } from "@/features/animatedGradients";
+import { m } from "@/paraglide/messages.js";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -47,16 +48,16 @@ function Index() {
         >
           <SidebarGradient />
           <MotionLink variants={linkVariants} to="/blog">
-            <motion.div>Blog</motion.div>
+            <motion.div>{m.nav_blog()}</motion.div>
           </MotionLink>
           <MotionLink variants={linkVariants} to="/about">
-            <motion.div layoutId="about-title">About</motion.div>
+            <motion.div layoutId="about-title">{m.nav_about()}</motion.div>
           </MotionLink>
           <MotionLink variants={linkVariants} to="/projects">
-            <motion.div layoutId="projects">Projects</motion.div>
+            <motion.div layoutId="projects">{m.nav_projects()}</motion.div>
           </MotionLink>
           <MotionLink variants={linkVariants} to="/skills">
-            <motion.div layoutId="skills">Skills</motion.div>
+            <motion.div layoutId="skills">{m.nav_skills()}</motion.div>
           </MotionLink>
         </div>
       </motion.div>
