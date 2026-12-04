@@ -22,11 +22,11 @@ export const ExperienceDateDisplay = (props: DateDisplayProps) => {
   const timeSinceStart = useTimeSince(startDate);
 
   if (endDate) {
-    const duration = DateTime.fromJSDate(endDate).diff(DateTime.fromJSDate(startDate), [
-      "years",
-      "months",
-      "weeks",
-    ]);
+    // Years and durations in UTC, where the dates are kept, so they're the same everywhere
+    const duration = DateTime.fromJSDate(endDate, { zone: "utc" }).diff(
+      DateTime.fromJSDate(startDate, { zone: "utc" }),
+      ["years", "months", "weeks"],
+    );
 
     const biggestUnit =
       (Object.keys(duration.toObject()).find(
@@ -38,24 +38,24 @@ export const ExperienceDateDisplay = (props: DateDisplayProps) => {
       Math.round(duration.shiftTo(biggestUnit).get(biggestUnit)),
     );
 
-    if (startDate.getFullYear() === endDate.getFullYear()) {
+    if (startDate.getUTCFullYear() === endDate.getUTCFullYear()) {
       return (
         <>
-          {startDate.getFullYear()} ({formattedDuration})
+          {startDate.getUTCFullYear()} ({formattedDuration})
         </>
       );
     }
 
     return (
       <>
-        {startDate.getFullYear()} - {endDate.getFullYear()} ({formattedDuration})
+        {startDate.getUTCFullYear()} - {endDate.getUTCFullYear()} ({formattedDuration})
       </>
     );
   }
 
   return (
     <>
-      {startDate.getFullYear()} - {m.experience_now()} (
+      {startDate.getUTCFullYear()} - {m.experience_now()} (
       {/* It ticks every second, so the server's time is a little behind by the time it hydrates */}
       <span suppressHydrationWarning>{timeSinceStart}</span>)
     </>

@@ -83,6 +83,21 @@ test.describe("with a browser that prefers Spanish", () => {
   });
 });
 
+test.describe("west of UTC", () => {
+  test.use({ timezoneId: "America/Los_Angeles" });
+
+  test("dates show their own day, and the page hydrates", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/blog");
+
+    // Kept at midnight UTC: the day before, in Los Angeles' time zone
+    await expect(page.getByText("21 Aug 2025")).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect(errors).toEqual([]);
+  });
+});
+
 test("a browser that prefers English gets English", async ({ page }) => {
   await page.goto("/about");
 
