@@ -67,7 +67,7 @@ function cmsContent(versions: Versions): ContentSource {
         {},
       );
       // Required once published, but a draft may have cleared it: show the published one meanwhile
-      return startOfCareer || cmsSource.getStartOfCareer();
+      return versions === "drafts" && !startOfCareer ? cmsSource.getStartOfCareer() : startOfCareer;
     },
   };
 }
@@ -112,7 +112,8 @@ export async function mapProject(doc: Cms.Project, cmsUrl: string): Promise<Proj
 }
 
 export function mapTechnology(doc: Cms.Technology): Technology {
-  return { name: doc.name, iconKeys: doc.iconKeys };
+  // Required once published, but a draft may not have any yet
+  return { name: doc.name, iconKeys: doc.iconKeys ?? [] };
 }
 
 export function mapRole(doc: Cms.Experience): Role {

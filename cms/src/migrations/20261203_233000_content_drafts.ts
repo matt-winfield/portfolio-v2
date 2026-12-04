@@ -348,7 +348,9 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
  *
  * Refuses while any document has never been published: a draft-only document is a row in its main
  * table too, and without `_status` the CMS before drafts would serve it to everyone. Publish or
- * delete those first.
+ * delete those first. The check runs twice: first for a readable error, then inside the batch that
+ * removes drafts (a CHECK constraint that fails the whole batch), so a draft saved in between can't
+ * slip through.
  */
 export async function down({ db }: MigrateDownArgs): Promise<void> {
   const unpublished = [];
@@ -367,6 +369,7 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   }
 
   await runAll(db, [
+    ...unpublishedGuard(),
     sql`DROP TABLE \`_site_settings_v\`;`,
     sql`DROP TABLE \`_qualifications_v\`;`,
     sql`DROP TABLE \`_experience_v\`;`,
@@ -401,6 +404,21 @@ const contentTables = [
   "qualifications",
   "site_settings",
 ];
+
+/**
+ * Statements that fail (and so roll back their batch) while any content table has unpublished
+ * documents: inserting a count into a column that must be 0
+ */
+function unpublishedGuard() {
+  const counts = contentTables
+    .map((table) => `(SELECT count(*) FROM \`${table}\` WHERE \`_status\` IS NOT 'published')`)
+    .join(" + ");
+  return [
+    sql.raw("CREATE TABLE `__drafts_down_guard` (`unpublished` integer NOT NULL CHECK (`unpublished` = 0))"),
+    sql.raw(`INSERT INTO \`__drafts_down_guard\` SELECT ${counts}`),
+    sql.raw("DROP TABLE `__drafts_down_guard`"),
+  ];
+}
 
 /** Runs the statements in one batch, which D1 runs as a single transaction */
 async function runAll(db: MigrateUpArgs["db"], statements: ReturnType<typeof sql>[]): Promise<void> {
