@@ -18,6 +18,7 @@ import {
   startOfCareer,
   technologies,
 } from "./data/content";
+import * as spanish from "./data/content.es";
 import { editor } from "../fields/richText";
 import {
   applyCodeHighlights,
@@ -27,9 +28,10 @@ import {
 } from "./markdown";
 
 /**
- * One-time import of the content that used to be hardcoded in the site. Create-only and
- * idempotent: each document is matched by a natural key and skipped if it already exists, so edits
- * made in the CMS are never overwritten. Runs in CI after `payload migrate` (with remote bindings),
+ * One-time import of the content that used to be hardcoded in the site, and its Spanish
+ * translation. Create-only and idempotent: each document is matched by a natural key and skipped
+ * if it already exists, and Spanish is only added to documents that have none, so edits made in
+ * the CMS are never overwritten. Runs in CI after `payload migrate` (with remote bindings),
  * or locally against local D1 with `pnpm seed`.
  */
 
@@ -59,6 +61,7 @@ async function main(): Promise<void> {
     await seedQualifications(payload);
     await seedSiteSettings(payload);
     await publishVersionless(payload);
+    await seedSpanish(payload, editorConfig, mediaIds);
   } catch (error) {
     // Validation errors keep their details (which field, why) in `data`
     const details = (error as { data?: unknown }).data;
@@ -316,6 +319,116 @@ async function publishVersionless(payload: Payload): Promise<void> {
     });
   }
   count("site-settings versions", totalDocs === 0);
+}
+
+/**
+ * Adds the Spanish translations (data/content.es.ts) to documents that have no Spanish yet,
+ * publishing them. A document is matched by the same natural key as above; one that's been renamed
+ * in the CMS is skipped. Untranslated fields fall back to English (payload.config.ts).
+ */
+async function seedSpanish(
+  payload: Payload,
+  editorConfig: SanitizedServerEditorConfig,
+  mediaIds: Map<string, number | string>,
+): Promise<void> {
+  const es = { locale: "es", depth: 0, overrideAccess: true } as const;
+  // Reads a document's own Spanish, without falling back to English
+  const hasSpanish = async (
+    collection: "articles" | "projects" | "experience" | "qualifications" | "media",
+    id: number | string,
+    field: string,
+  ) => {
+    const doc = await payload.findByID({ collection, id, ...es, fallbackLocale: false });
+    return !!(doc as unknown as Record<string, unknown>)[field];
+  };
+
+  for (const [file, alt] of Object.entries(spanish.mediaAlt)) {
+    const id = mediaIds.get(file);
+    const added = id !== undefined && !(await hasSpanish("media", id, "alt"));
+    if (added) {
+      await payload.update({ collection: "media", id, data: { alt }, ...es });
+    }
+    count("media (Spanish)", added);
+  }
+
+  for (const [slug, translation] of Object.entries(spanish.articles)) {
+    const doc = await findOne(payload, "articles", { slug: { equals: slug } });
+    const added = !!doc && !(await hasSpanish("articles", doc.id, "title"));
+    if (added) {
+      await payload.update({
+        collection: "articles",
+        id: doc.id,
+        data: {
+          _status: "published",
+          title: translation.title,
+          description: translation.description,
+          tags: translation.tags,
+          content: toLexical(editorConfig, readBody("articles", translation.bodyFile), mediaIds),
+        },
+        ...es,
+      });
+    }
+    count("articles (Spanish)", added);
+  }
+
+  for (const [slug, translation] of Object.entries(spanish.projects)) {
+    const { docs } = await payload.find({
+      collection: "projects",
+      where: { slug: { equals: slug } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    });
+    const doc = docs[0];
+    const added = !!doc && !(await hasSpanish("projects", doc.id, "content"));
+    if (added) {
+      const fileById = new Map([...mediaIds].map(([file, id]) => [id, file]));
+      await payload.update({
+        collection: "projects",
+        id: doc.id,
+        data: {
+          _status: "published",
+          // The same rows (by ID), with Spanish alt text where there's a translation
+          images: (doc.images ?? []).map((row) => ({
+            id: row.id,
+            image: row.image,
+            altText: translation.altText[fileById.get(row.image as number) ?? ""] ?? row.altText,
+          })),
+          content: toLexical(editorConfig, readBody("projects", translation.bodyFile), mediaIds),
+        },
+        ...es,
+      });
+    }
+    count("projects (Spanish)", added);
+  }
+
+  for (const [englishTitle, title] of Object.entries(spanish.roleTitles)) {
+    const doc = await findOne(payload, "experience", { title: { equals: englishTitle } });
+    const added = !!doc && !(await hasSpanish("experience", doc.id, "title"));
+    if (added) {
+      await payload.update({
+        collection: "experience",
+        id: doc.id,
+        data: { _status: "published", title },
+        ...es,
+      });
+    }
+    count("experience (Spanish)", added);
+  }
+
+  for (const [englishTitle, translation] of Object.entries(spanish.qualifications)) {
+    const doc = await findOne(payload, "qualifications", { title: { equals: englishTitle } });
+    const added = !!doc && !(await hasSpanish("qualifications", doc.id, "title"));
+    if (added) {
+      await payload.update({
+        collection: "qualifications",
+        id: doc.id,
+        data: { _status: "published", ...translation },
+        ...es,
+      });
+    }
+    count("qualifications (Spanish)", added);
+  }
 }
 
 function toLexical(

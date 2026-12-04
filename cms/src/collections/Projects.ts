@@ -35,10 +35,10 @@ export const Projects: CollectionConfig = {
           relationTo: "media",
           required: true,
         },
-        { name: "altText", type: "text", required: true },
+        { name: "altText", type: "text", required: true, localized: true },
       ],
     },
-    { name: "content", type: "richText", required: true },
+    { name: "content", type: "richText", required: true, localized: true },
     {
       name: "technologies",
       type: "relationship",

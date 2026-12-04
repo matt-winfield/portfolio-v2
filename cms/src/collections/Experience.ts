@@ -16,7 +16,7 @@ export const Experience: CollectionConfig = {
   access: draftContent,
   versions: drafts,
   fields: [
-    { name: "title", type: "text", required: true },
+    { name: "title", type: "text", required: true, localized: true },
     { name: "company", type: "text", required: true },
     { name: "startDate", type: "date", required: true, index: true },
     {

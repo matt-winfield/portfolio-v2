@@ -15,9 +15,9 @@ export const Qualifications: CollectionConfig = {
   access: draftContent,
   versions: drafts,
   fields: [
-    { name: "title", type: "text", required: true },
+    { name: "title", type: "text", required: true, localized: true },
     { name: "institution", type: "text", required: true },
-    { name: "grade", type: "text", required: true },
+    { name: "grade", type: "text", required: true, localized: true },
     {
       name: "order",
       type: "number",

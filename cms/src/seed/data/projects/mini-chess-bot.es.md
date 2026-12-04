@@ -1,0 +1,1 @@
+Mi intento en el [reto de mini bots de ajedrez de SebLague](https://github.com/SebLague/Chess-Challenge). La idea del reto era crear un bot de ajedrez lo más fuerte posible, pero con un límite de 1024 tokens de código fuente.
