@@ -64,7 +64,8 @@ export interface Role {
   id: string;
   title: string;
   company: string;
-  startDate: string;
+  /** Always set once published; a draft may not have one yet */
+  startDate?: string;
   endDate?: string;
 }
 

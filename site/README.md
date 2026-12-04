@@ -31,6 +31,18 @@ Run the CMS (see [`cms/README.md`](../cms/README.md)) on http://localhost:3000, 
 FLAG_OVERRIDES=cms-content=true
 ```
 
+To try draft previews, set the CMS's `PREVIEW_SECRET` (its `.env`) in `site/.dev.vars` too, then use a document's **Preview** button in the local admin:
+
+```bash
+PREVIEW_SECRET=local-preview-secret
+```
+
+### Draft previews
+
+`src/features/preview/`: the CMS's Preview button links to `/preview` with a path and expiry signed with `PREVIEW_SECRET` (shared with the CMS). A valid link sets a signed `draft-preview` cookie for 4 hours. While it's set, every page reads the CMS's drafts (whatever the `cms-content` flag), uncached and sent as `private, no-store`, under a banner whose **Exit preview** clears the cookie. Drafts are only given to requests carrying the secret, so the cookie can't be forged into draft access.
+
+In the CMS's Live Preview panel, the page tells the CMS it's ready and refetches its content (React Query) each time the CMS says it saved (`liveRefresh.ts`). Preview pages may only be framed by the site and the CMS (`frame-ancestors`).
+
 ## Technology icons
 
 Technologies (skills and projects) show icons by key: any [Simple Icons](https://simpleicons.org/) slug, or a file in `src/icons/technologies/` for brands Simple Icons has dropped (a file there also replaces a Simple Icons icon with the same name). Override file names may only use `a-z`, `0-9`, `_` and `-`; the build stops on any other.

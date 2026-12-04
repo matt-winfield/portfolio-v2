@@ -58,6 +58,7 @@ async function main(): Promise<void> {
     await seedExperience(payload);
     await seedQualifications(payload);
     await seedSiteSettings(payload);
+    await publishVersionless(payload);
   } catch (error) {
     // Validation errors keep their details (which field, why) in `data`
     const details = (error as { data?: unknown }).data;
@@ -125,6 +126,7 @@ async function seedTechnologies(payload: Payload): Promise<Map<string, number | 
     const created = await payload.create({
       collection: "technologies",
       data: {
+        _status: "published",
         name: technology.name,
         iconKeys: technology.iconKeys as never,
         showOnSkillsPage: technology.showOnSkillsPage ?? true,
@@ -156,6 +158,7 @@ async function seedProjects(
     await payload.create({
       collection: "projects",
       data: {
+        _status: "published",
         slug: project.slug,
         name: project.name,
         codeUrl: project.codeUrl,
@@ -191,6 +194,7 @@ async function seedArticles(
     await payload.create({
       collection: "articles",
       data: {
+        _status: "published",
         slug: article.slug,
         title: article.title,
         description: article.description,
@@ -217,7 +221,7 @@ async function seedExperience(payload: Payload): Promise<void> {
     }
     await payload.create({
       collection: "experience",
-      data: role,
+      data: { ...role, _status: "published" },
       overrideAccess: true,
     });
     count("experience", true);
@@ -238,7 +242,7 @@ async function seedQualifications(payload: Payload): Promise<void> {
     }
     await payload.create({
       collection: "qualifications",
-      data: { ...qualification, order },
+      data: { _status: "published", ...qualification, order },
       overrideAccess: true,
     });
     count("qualifications", true);
@@ -256,10 +260,62 @@ async function seedSiteSettings(payload: Payload): Promise<void> {
   }
   await payload.updateGlobal({
     slug: "site-settings",
-    data: { startOfCareer },
+    data: { startOfCareer, _status: "published" },
     overrideAccess: true,
   });
   count("site-settings", true);
+}
+
+/**
+ * Drafts were turned on after content existed (migration 20261203_233000_content_drafts), and
+ * previews read drafts from the version history, which that content didn't have yet. Re-publishes
+ * each document with no versions, so it gets its first one. Does nothing once every one has.
+ */
+async function publishVersionless(payload: Payload): Promise<void> {
+  const collections = [
+    "technologies",
+    "projects",
+    "articles",
+    "experience",
+    "qualifications",
+  ] as const;
+  for (const collection of collections) {
+    const { docs } = await payload.find({
+      collection,
+      limit: 0,
+      depth: 0,
+      overrideAccess: true,
+    });
+    for (const doc of docs) {
+      const { totalDocs } = await payload.countVersions({
+        collection,
+        where: { parent: { equals: doc.id } },
+        overrideAccess: true,
+      });
+      if (totalDocs === 0) {
+        await payload.update({
+          collection,
+          id: doc.id,
+          data: { _status: "published" },
+          depth: 0,
+          overrideAccess: true,
+        });
+      }
+      count(`${collection} versions`, totalDocs === 0);
+    }
+  }
+  const { totalDocs } = await payload.countGlobalVersions({
+    global: "site-settings",
+    overrideAccess: true,
+  });
+  if (totalDocs === 0) {
+    await payload.updateGlobal({
+      slug: "site-settings",
+      data: { _status: "published" },
+      overrideAccess: true,
+    });
+  }
+  count("site-settings versions", totalDocs === 0);
 }
 
 function toLexical(

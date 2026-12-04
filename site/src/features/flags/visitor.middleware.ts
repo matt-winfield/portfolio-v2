@@ -3,6 +3,7 @@ import { getCookie, setCookie, setResponseHeaders } from "@tanstack/react-start/
 import { env } from "cloudflare:workers";
 
 import { isAnalyticsProxyPath } from "@/features/analytics/proxy";
+import { isPreviewing, previewPath } from "@/features/preview/preview.server";
 
 import { betaCookieName, distinctIdCookieName, flagDefaults, posthogCookieName } from "./config";
 import { evaluateFlags } from "./flags.server";
@@ -15,9 +16,16 @@ import { parseBetaOptIns, parseFlagOverrides, resolveDistinctId, type Visitor } 
  * (__root.tsx) and every later request reuses it.
  */
 export const visitorMiddleware = createMiddleware().server(async ({ next, request }) => {
-  // The analytics proxies don't render anything, so skip identifying and evaluating flags
-  if (isAnalyticsProxyPath(new URL(request.url).pathname)) {
-    const visitor: Visitor = { distinctId: "", flags: { ...flagDefaults }, betaOptIns: [] };
+  // The analytics proxies and /preview don't render anything, so skip identifying and evaluating
+  // flags (and setting Cache-Control: /preview's redirects must never be cached)
+  const { pathname } = new URL(request.url);
+  if (isAnalyticsProxyPath(pathname) || pathname === previewPath) {
+    const visitor: Visitor = {
+      distinctId: "",
+      flags: { ...flagDefaults },
+      betaOptIns: [],
+      preview: false,
+    };
     return next({ context: { visitor } });
   }
 
@@ -40,9 +48,20 @@ export const visitorMiddleware = createMiddleware().server(async ({ next, reques
     parseFlagOverrides(env.FLAG_OVERRIDES) ?? (await evaluateFlags(distinctId, betaOptIns));
 
   // Pages differ per visitor while flags decide content, so no shared caching. Switch to public
-  // caching when the cms-content flag is removed.
-  setResponseHeaders(new Headers({ "Cache-Control": "private, max-age=60", Vary: "Cookie" }));
+  // caching when the cms-content flag is removed (but never for previews). Drafts change with each
+  // save, so previews aren't cached at all.
+  const preview = await isPreviewing();
+  setResponseHeaders(
+    new Headers({
+      "Cache-Control": preview ? "private, no-store" : "private, max-age=60",
+      Vary: "Cookie",
+      // Drafts can only be framed by the site and the CMS (its Live Preview panel)
+      ...(preview && {
+        "Content-Security-Policy": `frame-ancestors 'self' ${new URL(env.CMS_URL).origin}`,
+      }),
+    }),
+  );
 
-  const visitor: Visitor = { distinctId, flags, betaOptIns };
+  const visitor: Visitor = { distinctId, flags, betaOptIns, preview };
   return next({ context: { visitor } });
 });

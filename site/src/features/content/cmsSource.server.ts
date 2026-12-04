@@ -1,6 +1,8 @@
 import { env } from "cloudflare:workers";
 
 import { absoluteMediaUrl, type LexicalNode, prepareRichText } from "./cmsRichText.server";
+import { previewSecretHeader } from "@/features/preview/signature";
+
 import type * as Cms from "./payload-types";
 import type {
   Article,
@@ -12,41 +14,63 @@ import type {
   Technology,
 } from "./types";
 
-/** Content from the CMS (cms/), read anonymously from its REST API. */
-export const cmsSource: ContentSource = {
-  name: "cms",
-  getArticles: async () =>
-    (await find<Cms.Article>("articles", { sort: "-publishedAt", depth: "1" })).map((doc) =>
-      mapArticleSummary(doc, env.CMS_URL),
-    ),
-  getArticle: async (slug) => {
-    const [doc] = await find<Cms.Article>("articles", {
-      "where[slug][equals]": slug.toLowerCase(),
-      depth: "1",
-      limit: "1",
-    });
-    return doc && mapArticle(doc, env.CMS_URL);
-  },
-  getProjects: async () =>
-    Promise.all(
-      (await find<Cms.Project>("projects", { sort: "order", depth: "1" })).map((doc) =>
-        mapProject(doc, env.CMS_URL),
+/** Published content from the CMS (cms/), read anonymously from its REST API. */
+export const cmsSource = cmsContent("published");
+
+/**
+ * The CMS's latest drafts, for previews (features/preview). The CMS only gives drafts to requests
+ * carrying PREVIEW_SECRET.
+ */
+export const cmsPreviewSource = cmsContent("drafts");
+
+/** Which versions of the CMS's documents to read. */
+type Versions = "published" | "drafts";
+
+function cmsContent(versions: Versions): ContentSource {
+  const find = <T>(collection: string, query: Record<string, string>) =>
+    findDocs<T>(versions, collection, query);
+  return {
+    name: "cms",
+    getArticles: async () =>
+      (await find<Cms.Article>("articles", { sort: "-publishedAt", depth: "1" })).map((doc) =>
+        mapArticleSummary(doc, env.CMS_URL),
       ),
-    ),
-  getTechnologies: async () =>
-    (
-      await find<Cms.Technology>("technologies", {
-        sort: "order",
-        "where[showOnSkillsPage][equals]": "true",
-      })
-    ).map(mapTechnology),
-  getExperience: async () =>
-    (await find<Cms.Experience>("experience", { sort: "-startDate" })).map(mapRole),
-  getQualifications: async () =>
-    (await find<Cms.Qualification>("qualifications", { sort: "order" })).map(mapQualification),
-  getStartOfCareer: async () =>
-    (await cmsGet<Cms.SiteSetting>("globals/site-settings", {})).startOfCareer,
-};
+    getArticle: async (slug) => {
+      const [doc] = await find<Cms.Article>("articles", {
+        "where[slug][equals]": slug.toLowerCase(),
+        depth: "1",
+        limit: "1",
+      });
+      return doc && mapArticle(doc, env.CMS_URL);
+    },
+    getProjects: async () =>
+      Promise.all(
+        (await find<Cms.Project>("projects", { sort: "order", depth: "1" })).map((doc) =>
+          mapProject(doc, env.CMS_URL),
+        ),
+      ),
+    getTechnologies: async () =>
+      (
+        await find<Cms.Technology>("technologies", {
+          sort: "order",
+          "where[showOnSkillsPage][equals]": "true",
+        })
+      ).map(mapTechnology),
+    getExperience: async () =>
+      (await find<Cms.Experience>("experience", { sort: "-startDate" })).map(mapRole),
+    getQualifications: async () =>
+      (await find<Cms.Qualification>("qualifications", { sort: "order" })).map(mapQualification),
+    getStartOfCareer: async () => {
+      const { startOfCareer } = await cmsGet<Cms.SiteSetting>(
+        versions,
+        "globals/site-settings",
+        {},
+      );
+      // Required once published, but a draft may have cleared it: show the published one meanwhile
+      return versions === "drafts" && !startOfCareer ? cmsSource.getStartOfCareer() : startOfCareer;
+    },
+  };
+}
 
 // Mapping from the CMS's documents to what pages render. Exported for the parity test, which checks
 // the seeded CMS content maps to exactly what the built-in content gives.
@@ -88,7 +112,8 @@ export async function mapProject(doc: Cms.Project, cmsUrl: string): Promise<Proj
 }
 
 export function mapTechnology(doc: Cms.Technology): Technology {
-  return { name: doc.name, iconKeys: doc.iconKeys };
+  // Required once published, but a draft may not have any yet
+  return { name: doc.name, iconKeys: doc.iconKeys ?? [] };
 }
 
 export function mapRole(doc: Cms.Experience): Role {
@@ -96,7 +121,7 @@ export function mapRole(doc: Cms.Experience): Role {
     id: String(doc.id),
     title: doc.title,
     company: doc.company,
-    startDate: doc.startDate,
+    startDate: doc.startDate || undefined,
     endDate: doc.endDate ?? undefined,
   };
 }
@@ -113,17 +138,38 @@ export function mapQualification(doc: Cms.Qualification): Qualification {
 /** How long CMS responses are cached at the edge (Workers Cache API). */
 const cacheSeconds = 60;
 
-async function find<T>(collection: string, query: Record<string, string>): Promise<T[]> {
-  const result = await cmsGet<{ docs: T[] }>(collection, { limit: "100", ...query });
+async function findDocs<T>(
+  versions: Versions,
+  collection: string,
+  query: Record<string, string>,
+): Promise<T[]> {
+  const result = await cmsGet<{ docs: T[] }>(versions, collection, { limit: "100", ...query });
   return result.docs;
 }
 
 /**
- * GET from the CMS's REST API, cached for a minute in the Workers Cache API. Goes through the CMS
- * service binding in production; locally and in tests there's no binding, so it fetches CMS_URL.
- * A failed request throws: there's no fallback to the built-in content.
+ * GET from the CMS's REST API. Goes through the CMS service binding in production; locally and in
+ * tests there's no binding, so it fetches CMS_URL. A failed request throws: there's no fallback to
+ * the built-in content.
+ *
+ * Published content is cached for a minute in the Workers Cache API. Drafts aren't cached, so a
+ * preview shows each save straight away, and the secret never goes into a cache.
  */
-async function cmsGet<T>(path: string, query: Record<string, string>): Promise<T> {
+async function cmsGet<T>(
+  versions: Versions,
+  path: string,
+  query: Record<string, string>,
+): Promise<T> {
+  if (versions === "drafts") {
+    // Preview mode needs the secret too, so it's set whenever drafts are read
+    const secret = env.PREVIEW_SECRET ?? "";
+    const url = `${env.CMS_URL}/api/${path}?${new URLSearchParams({ ...query, draft: "true" })}`;
+    const response = await cmsFetch(
+      new Request(url, { headers: { [previewSecretHeader]: secret } }),
+    );
+    return (await response.json()) as T;
+  }
+
   const url = `${env.CMS_URL}/api/${path}?${new URLSearchParams(query)}`;
   const cache = await caches.open("cms");
   const cached = await cache.match(url);
@@ -131,11 +177,7 @@ async function cmsGet<T>(path: string, query: Record<string, string>): Promise<T
     return (await cached.json()) as T;
   }
 
-  const request = new Request(url);
-  const response = env.CMS ? await env.CMS.fetch(request) : await fetch(request);
-  if (!response.ok) {
-    throw new Error(`CMS request failed: ${response.status} ${url}`);
-  }
+  const response = await cmsFetch(new Request(url));
   const body = await response.text();
   await cache.put(
     url,
@@ -144,6 +186,14 @@ async function cmsGet<T>(path: string, query: Record<string, string>): Promise<T
     }),
   );
   return JSON.parse(body) as T;
+}
+
+async function cmsFetch(request: Request): Promise<Response> {
+  const response = env.CMS ? await env.CMS.fetch(request) : await fetch(request);
+  if (!response.ok) {
+    throw new Error(`CMS request failed: ${response.status} ${request.url}`);
+  }
+  return response;
 }
 
 function mediaUrl(
@@ -155,7 +205,11 @@ function mediaUrl(
     : undefined;
 }
 
-function richText(content: { root: unknown }, cmsUrl: string) {
+async function richText(content: { root: unknown } | null | undefined, cmsUrl: string) {
+  // Required once published, but a draft may not have a body yet
+  if (!content?.root) {
+    return [];
+  }
   // The CMS's rich text JSON, as the site reads it (see LexicalNode)
   return prepareRichText(content.root as LexicalNode, cmsUrl);
 }

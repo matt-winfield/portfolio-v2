@@ -1,16 +1,20 @@
 import type { CollectionConfig } from "payload";
 
-import { publicContent } from "../access";
+import { draftContent, drafts, pendingChangesGuard } from "../access";
+import { previewsOn } from "../preview";
 
 export const Experience: CollectionConfig = {
   slug: "experience",
   labels: { singular: "Role", plural: "Experience" },
   admin: {
+    components: { edit: pendingChangesGuard },
+    ...previewsOn(() => "/about"),
     useAsTitle: "title",
     defaultColumns: ["title", "company", "startDate", "endDate"],
   },
   defaultSort: "-startDate",
-  access: publicContent,
+  access: draftContent,
+  versions: drafts,
   fields: [
     { name: "title", type: "text", required: true },
     { name: "company", type: "text", required: true },
