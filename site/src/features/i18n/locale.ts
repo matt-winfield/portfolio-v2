@@ -1,4 +1,11 @@
-import { baseLocale, isLocale, type Locale, overwriteGetLocale } from "@/paraglide/runtime.js";
+import {
+  baseLocale,
+  defineCustomClientStrategy,
+  getLocale,
+  isLocale,
+  type Locale,
+  overwriteGetLocale,
+} from "@/paraglide/runtime.js";
 
 /**
  * The site's languages (project.inlang/settings.json). Messages are in messages/<locale>.json and
@@ -17,6 +24,14 @@ export const languageNames: Record<Locale, string> = {
 };
 
 /**
+ * `lang` for text in `language`: set only when that isn't the page's language (text that hasn't
+ * been translated yet), so screen readers and hyphenation treat it as that language.
+ */
+export function langUnlessPage(language: Locale): Locale | undefined {
+  return language === getLocale() ? undefined : language;
+}
+
+/**
  * In the browser, uses the language the server rendered the page in (`<html lang>`), so hydration
  * always matches, even if the browser's languages differ from the Accept-Language it sent.
  * Paraglide's client strategies would otherwise decide again. Does nothing on the server, where
@@ -30,4 +45,14 @@ export function adoptServerRenderedLocale(): void {
     const lang = document.documentElement.lang;
     return isLocale(lang) ? lang : baseLocale;
   });
+  // Choosing a language in the menu leaves a preview's language (previewLocaleStrategy)
+  defineCustomClientStrategy("custom-preview", {
+    getLocale: () => undefined,
+    setLocale: () => {
+      document.cookie = `${previewLocaleCookie}=; Max-Age=0; Path=/; Secure; SameSite=Lax`;
+    },
+  });
 }
+
+/** The language a preview shows the page in (features/preview/preview.server.ts) */
+export const previewLocaleCookie = "preview-locale";

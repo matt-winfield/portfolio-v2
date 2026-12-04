@@ -6,10 +6,11 @@ import { defineConfig } from "@inlang/paraglide-js";
  */
 export default defineConfig({
   outdir: "./src/paraglide",
-  // The visitor's choice (the language menu sets the cookie), else their browser's languages
-  // (Accept-Language on the server, navigator.languages in the browser), else English. No
+  // In preview mode, the language being edited in the CMS (custom-preview, server.ts); else the
+  // visitor's choice (the language menu sets the cookie); else their browser's languages
+  // (Accept-Language on the server, navigator.languages in the browser); else English. No
   // language in the URL.
-  strategy: ["cookie", "preferredLanguage", "baseLocale"],
+  strategy: ["custom-preview", "cookie", "preferredLanguage", "baseLocale"],
   cookieName: "locale",
   cookieSameSite: "lax",
   cookieSecure: true,

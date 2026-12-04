@@ -29,29 +29,45 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("article language", () => {
-  it("marks articles that aren't translated as English", async () => {
+describe("article languages", () => {
+  it("marks each part that isn't translated as English", async () => {
     serveArticles();
     const articles = await cmsSource("es").getArticles();
-    expect(articles.map(({ title, language }) => ({ title, language }))).toEqual([
-      { title: "Artículo", language: "es" },
-      { title: "English only", language: "en" },
+    expect(articles.map(({ title, languages }) => ({ title, languages }))).toEqual([
+      { title: "Artículo", languages: { title: "es", description: "en", tags: "es" } },
+      { title: "English only", languages: { title: "en", description: "en", tags: "en" } },
+      { title: "Solo el título", languages: { title: "es", description: "en", tags: "en" } },
     ]);
   });
 
-  it("asks for the language the page is in", async () => {
+  it("checks the body of a single article, and counts empty rich text as untranslated", async () => {
+    serveArticles();
+    const translated = await cmsSource("es").getArticle("article-1");
+    expect(translated?.languages.body).toBe("es");
+    const titleOnly = await cmsSource("es").getArticle("article-3");
+    expect(titleOnly?.languages).toEqual({
+      title: "es",
+      description: "en",
+      tags: "en",
+      body: "en",
+    });
+  });
+
+  it("checks the same articles it shows", async () => {
     const fetchMock = serveArticles();
-    await cmsSource("es").getArticles();
-    const locales = fetchMock.mock.calls.map(([request]) =>
-      new URL(request.url).searchParams.get("locale"),
-    );
-    expect(locales).toEqual(["es", "es"]);
+    await cmsSource("es").getArticle("article-1");
+    const queries = fetchMock.mock.calls.map(([request]) => new URL(request.url).searchParams);
+    expect(queries.map((query) => query.get("locale"))).toEqual(["es", "es"]);
+    expect(queries.map((query) => query.get("where[slug][equals]"))).toEqual([
+      "article-1",
+      "article-1",
+    ]);
   });
 
   it("doesn't check for translations in English", async () => {
     const fetchMock = serveArticles();
     const articles = await cmsSource("en").getArticles();
-    expect(articles.map((a) => a.language)).toEqual(["en", "en"]);
+    expect(articles.map((a) => a.languages.title)).toEqual(["en", "en", "en"]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
@@ -74,16 +90,34 @@ describe("getStartOfCareer", () => {
   });
 });
 
-/** Article 1 is translated into Spanish; article 2 isn't, so the CMS gives its English */
+/**
+ * Article 1's title, tags and body are translated into Spanish (not its description); article 2
+ * isn't translated; article 3 has a Spanish title and an empty Spanish body. Without the fallback,
+ * the CMS gives only what's translated; with it, English fills the rest.
+ */
 function serveArticles() {
+  const emptyBody = { root: { children: [{ type: "paragraph", children: [] }] } };
+  const body = { root: { children: [{ type: "paragraph", children: [{ type: "text" }] }] } };
+  const spanish = [
+    { id: 1, title: "Artículo", tags: ["pruebas"], content: body },
+    { id: 2 },
+    { id: 3, title: "Solo el título", content: emptyBody },
+  ];
   const fetchMock = vi.fn<(request: Request) => Promise<Response>>((request) => {
     const params = new URL(request.url).searchParams;
-    const spanish = params.get("locale") === "es";
+    const slug = params.get("where[slug][equals]");
+    const inSpanish = params.get("locale") === "es";
     const docs =
       params.get("fallback-locale") === "none"
-        ? [{ id: 1, title: "Artículo" }, { id: 2 }]
-        : [article(1, spanish ? "Artículo" : "Article"), article(2, "English only")];
-    return Promise.resolve(Response.json({ docs }));
+        ? spanish
+        : [
+            article(1, inSpanish ? "Artículo" : "Article"),
+            article(2, "English only"),
+            article(3, inSpanish ? "Solo el título" : "Title only"),
+          ];
+    return Promise.resolve(
+      Response.json({ docs: docs.filter((doc) => !slug || `article-${doc.id}` === slug) }),
+    );
   });
   stubFetch(fetchMock);
   return fetchMock;

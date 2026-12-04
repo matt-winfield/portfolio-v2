@@ -43,6 +43,30 @@ test("a Preview link shows drafts until preview is exited", async ({ page }) => 
   await expect(page.getByText(draftTitle)).toBeHidden();
 });
 
+test("a Preview link shows the page in the language being edited", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  // An English browser, previewing Spanish
+  await page.goto(`${previewLink("/about")}&locale=es`);
+  const spanishBanner = page.getByRole("complementary", { name: "Vista previa de borradores" });
+  await expect(spanishBanner).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sobre mí", level: 1 })).toBeVisible();
+
+  // Choosing a language leaves the preview's
+  await page.getByRole("button", { name: "Idioma: Español" }).first().click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await expect(page.getByRole("heading", { name: "About", level: 1 })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Draft preview" })).toBeVisible();
+
+  // The preview's language does nothing outside preview mode
+  await context.clearCookies();
+  await context.addCookies([{ name: "preview-locale", value: "es", url: baseURL }]);
+  await page.goto("/about");
+  await expect(page.getByRole("heading", { name: "About", level: 1 })).toBeVisible();
+});
+
 test("visitors never see drafts", async ({ page }) => {
   await page.goto(`/blog/${article.slug}`);
 

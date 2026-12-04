@@ -322,9 +322,11 @@ async function publishVersionless(payload: Payload): Promise<void> {
 }
 
 /**
- * Adds the Spanish translations (data/content.es.ts) to documents that have no Spanish yet,
- * publishing them. A document is matched by the same natural key as above; one that's been renamed
- * in the CMS is skipped. Untranslated fields fall back to English (payload.config.ts).
+ * Adds the Spanish translations (data/content.es.ts) to published documents that have no Spanish
+ * yet. A document is matched by the same natural key as above; one that's been renamed in the CMS
+ * is skipped. So is one whose latest version isn't published (never published, or with unpublished
+ * edits): saving the translation would publish it, or bury the editor's draft under a new published
+ * version. Untranslated fields fall back to English (payload.config.ts).
  */
 async function seedSpanish(
   payload: Payload,
@@ -341,6 +343,20 @@ async function seedSpanish(
     const doc = await payload.findByID({ collection, id, ...es, fallbackLocale: false });
     return !!(doc as unknown as Record<string, unknown>)[field];
   };
+  // Whether the document is published, with no newer draft (`draft: true` reads the latest version)
+  const isPublished = async (
+    collection: "articles" | "projects" | "experience" | "qualifications",
+    id: number | string,
+  ) => {
+    const { _status: status } = await payload.findByID({
+      collection,
+      id,
+      draft: true,
+      depth: 0,
+      overrideAccess: true,
+    });
+    return status === "published";
+  };
 
   for (const [file, alt] of Object.entries(spanish.mediaAlt)) {
     const id = mediaIds.get(file);
@@ -353,13 +369,15 @@ async function seedSpanish(
 
   for (const [slug, translation] of Object.entries(spanish.articles)) {
     const doc = await findOne(payload, "articles", { slug: { equals: slug } });
-    const added = !!doc && !(await hasSpanish("articles", doc.id, "title"));
+    const added =
+      !!doc &&
+      (await isPublished("articles", doc.id)) &&
+      !(await hasSpanish("articles", doc.id, "title"));
     if (added) {
       await payload.update({
         collection: "articles",
         id: doc.id,
         data: {
-          _status: "published",
           title: translation.title,
           description: translation.description,
           tags: translation.tags,
@@ -380,14 +398,16 @@ async function seedSpanish(
       overrideAccess: true,
     });
     const doc = docs[0];
-    const added = !!doc && !(await hasSpanish("projects", doc.id, "content"));
+    const added =
+      !!doc &&
+      (await isPublished("projects", doc.id)) &&
+      !(await hasSpanish("projects", doc.id, "content"));
     if (added) {
       const fileById = new Map([...mediaIds].map(([file, id]) => [id, file]));
       await payload.update({
         collection: "projects",
         id: doc.id,
         data: {
-          _status: "published",
           // The same rows (by ID), with Spanish alt text where there's a translation
           images: (doc.images ?? []).map((row) => ({
             id: row.id,
@@ -404,12 +424,15 @@ async function seedSpanish(
 
   for (const [englishTitle, title] of Object.entries(spanish.roleTitles)) {
     const doc = await findOne(payload, "experience", { title: { equals: englishTitle } });
-    const added = !!doc && !(await hasSpanish("experience", doc.id, "title"));
+    const added =
+      !!doc &&
+      (await isPublished("experience", doc.id)) &&
+      !(await hasSpanish("experience", doc.id, "title"));
     if (added) {
       await payload.update({
         collection: "experience",
         id: doc.id,
-        data: { _status: "published", title },
+        data: { title },
         ...es,
       });
     }
@@ -418,12 +441,15 @@ async function seedSpanish(
 
   for (const [englishTitle, translation] of Object.entries(spanish.qualifications)) {
     const doc = await findOne(payload, "qualifications", { title: { equals: englishTitle } });
-    const added = !!doc && !(await hasSpanish("qualifications", doc.id, "title"));
+    const added =
+      !!doc &&
+      (await isPublished("qualifications", doc.id)) &&
+      !(await hasSpanish("qualifications", doc.id, "title"));
     if (added) {
       await payload.update({
         collection: "qualifications",
         id: doc.id,
-        data: { _status: "published", ...translation },
+        data: translation,
         ...es,
       });
     }

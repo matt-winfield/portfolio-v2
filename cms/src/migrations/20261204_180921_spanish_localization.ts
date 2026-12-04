@@ -194,9 +194,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
 }
 
 /**
- * Back to one language: English is copied back into the tables, and other languages are deleted
- * (Spanish tags too). media.alt is re-added with a default, because SQLite can't add a NOT NULL
- * column without one to a table that has rows.
+ * Back to one language: English is copied back into the tables, or for a field with no English
+ * (a document written only in Spanish), another language's value, so nothing is left empty that
+ * had text. Other languages are then deleted (Spanish tags too). media.alt is re-added with a
+ * default, because SQLite can't add a NOT NULL column without one to a table that has rows.
  */
 export async function down({ db }: MigrateDownArgs): Promise<void> {
   await runAll(db, [
@@ -217,17 +218,17 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
     sql`ALTER TABLE \`qualifications\` ADD \`title\` text;`,
     sql`ALTER TABLE \`qualifications\` ADD \`grade\` text;`,
     sql`ALTER TABLE \`media\` ADD \`alt\` text NOT NULL DEFAULT '';`,
-    sql`UPDATE \`articles\` SET \`title\` = (SELECT \`title\` FROM \`articles_locales\` WHERE \`_parent_id\` = \`articles\`.\`id\` AND \`_locale\` = 'en'), \`description\` = (SELECT \`description\` FROM \`articles_locales\` WHERE \`_parent_id\` = \`articles\`.\`id\` AND \`_locale\` = 'en'), \`content\` = (SELECT \`content\` FROM \`articles_locales\` WHERE \`_parent_id\` = \`articles\`.\`id\` AND \`_locale\` = 'en');`,
-    sql`UPDATE \`_articles_v\` SET \`version_title\` = (SELECT \`version_title\` FROM \`_articles_v_locales\` WHERE \`_parent_id\` = \`_articles_v\`.\`id\` AND \`_locale\` = 'en'), \`version_description\` = (SELECT \`version_description\` FROM \`_articles_v_locales\` WHERE \`_parent_id\` = \`_articles_v\`.\`id\` AND \`_locale\` = 'en'), \`version_content\` = (SELECT \`version_content\` FROM \`_articles_v_locales\` WHERE \`_parent_id\` = \`_articles_v\`.\`id\` AND \`_locale\` = 'en');`,
-    sql`UPDATE \`projects\` SET \`content\` = (SELECT \`content\` FROM \`projects_locales\` WHERE \`_parent_id\` = \`projects\`.\`id\` AND \`_locale\` = 'en');`,
-    sql`UPDATE \`_projects_v\` SET \`version_content\` = (SELECT \`version_content\` FROM \`_projects_v_locales\` WHERE \`_parent_id\` = \`_projects_v\`.\`id\` AND \`_locale\` = 'en');`,
-    sql`UPDATE \`projects_images\` SET \`alt_text\` = (SELECT \`alt_text\` FROM \`projects_images_locales\` WHERE \`_parent_id\` = \`projects_images\`.\`id\` AND \`_locale\` = 'en');`,
-    sql`UPDATE \`_projects_v_version_images\` SET \`alt_text\` = (SELECT \`alt_text\` FROM \`_projects_v_version_images_locales\` WHERE \`_parent_id\` = \`_projects_v_version_images\`.\`id\` AND \`_locale\` = 'en');`,
-    sql`UPDATE \`experience\` SET \`title\` = (SELECT \`title\` FROM \`experience_locales\` WHERE \`_parent_id\` = \`experience\`.\`id\` AND \`_locale\` = 'en');`,
-    sql`UPDATE \`_experience_v\` SET \`version_title\` = (SELECT \`version_title\` FROM \`_experience_v_locales\` WHERE \`_parent_id\` = \`_experience_v\`.\`id\` AND \`_locale\` = 'en');`,
-    sql`UPDATE \`qualifications\` SET \`title\` = (SELECT \`title\` FROM \`qualifications_locales\` WHERE \`_parent_id\` = \`qualifications\`.\`id\` AND \`_locale\` = 'en'), \`grade\` = (SELECT \`grade\` FROM \`qualifications_locales\` WHERE \`_parent_id\` = \`qualifications\`.\`id\` AND \`_locale\` = 'en');`,
-    sql`UPDATE \`_qualifications_v\` SET \`version_title\` = (SELECT \`version_title\` FROM \`_qualifications_v_locales\` WHERE \`_parent_id\` = \`_qualifications_v\`.\`id\` AND \`_locale\` = 'en'), \`version_grade\` = (SELECT \`version_grade\` FROM \`_qualifications_v_locales\` WHERE \`_parent_id\` = \`_qualifications_v\`.\`id\` AND \`_locale\` = 'en');`,
-    sql`UPDATE \`media\` SET \`alt\` = (SELECT \`alt\` FROM \`media_locales\` WHERE \`_parent_id\` = \`media\`.\`id\` AND \`_locale\` = 'en');`,
+    sql`UPDATE \`articles\` SET \`title\` = (SELECT \`title\` FROM \`articles_locales\` WHERE \`_parent_id\` = \`articles\`.\`id\` AND \`title\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1), \`description\` = (SELECT \`description\` FROM \`articles_locales\` WHERE \`_parent_id\` = \`articles\`.\`id\` AND \`description\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1), \`content\` = (SELECT \`content\` FROM \`articles_locales\` WHERE \`_parent_id\` = \`articles\`.\`id\` AND \`content\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1);`,
+    sql`UPDATE \`_articles_v\` SET \`version_title\` = (SELECT \`version_title\` FROM \`_articles_v_locales\` WHERE \`_parent_id\` = \`_articles_v\`.\`id\` AND \`version_title\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1), \`version_description\` = (SELECT \`version_description\` FROM \`_articles_v_locales\` WHERE \`_parent_id\` = \`_articles_v\`.\`id\` AND \`version_description\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1), \`version_content\` = (SELECT \`version_content\` FROM \`_articles_v_locales\` WHERE \`_parent_id\` = \`_articles_v\`.\`id\` AND \`version_content\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1);`,
+    sql`UPDATE \`projects\` SET \`content\` = (SELECT \`content\` FROM \`projects_locales\` WHERE \`_parent_id\` = \`projects\`.\`id\` AND \`content\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1);`,
+    sql`UPDATE \`_projects_v\` SET \`version_content\` = (SELECT \`version_content\` FROM \`_projects_v_locales\` WHERE \`_parent_id\` = \`_projects_v\`.\`id\` AND \`version_content\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1);`,
+    sql`UPDATE \`projects_images\` SET \`alt_text\` = (SELECT \`alt_text\` FROM \`projects_images_locales\` WHERE \`_parent_id\` = \`projects_images\`.\`id\` AND \`alt_text\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1);`,
+    sql`UPDATE \`_projects_v_version_images\` SET \`alt_text\` = (SELECT \`alt_text\` FROM \`_projects_v_version_images_locales\` WHERE \`_parent_id\` = \`_projects_v_version_images\`.\`id\` AND \`alt_text\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1);`,
+    sql`UPDATE \`experience\` SET \`title\` = (SELECT \`title\` FROM \`experience_locales\` WHERE \`_parent_id\` = \`experience\`.\`id\` AND \`title\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1);`,
+    sql`UPDATE \`_experience_v\` SET \`version_title\` = (SELECT \`version_title\` FROM \`_experience_v_locales\` WHERE \`_parent_id\` = \`_experience_v\`.\`id\` AND \`version_title\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1);`,
+    sql`UPDATE \`qualifications\` SET \`title\` = (SELECT \`title\` FROM \`qualifications_locales\` WHERE \`_parent_id\` = \`qualifications\`.\`id\` AND \`title\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1), \`grade\` = (SELECT \`grade\` FROM \`qualifications_locales\` WHERE \`_parent_id\` = \`qualifications\`.\`id\` AND \`grade\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1);`,
+    sql`UPDATE \`_qualifications_v\` SET \`version_title\` = (SELECT \`version_title\` FROM \`_qualifications_v_locales\` WHERE \`_parent_id\` = \`_qualifications_v\`.\`id\` AND \`version_title\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1), \`version_grade\` = (SELECT \`version_grade\` FROM \`_qualifications_v_locales\` WHERE \`_parent_id\` = \`_qualifications_v\`.\`id\` AND \`version_grade\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1);`,
+    sql`UPDATE \`media\` SET \`alt\` = COALESCE((SELECT \`alt\` FROM \`media_locales\` WHERE \`_parent_id\` = \`media\`.\`id\` AND \`alt\` IS NOT NULL ORDER BY \`_locale\` = 'en' DESC LIMIT 1), '');`,
     sql`DELETE FROM \`articles_texts\` WHERE \`locale\` IS NOT 'en';`,
     sql`DELETE FROM \`_articles_v_texts\` WHERE \`locale\` IS NOT 'en';`,
     sql`DROP TABLE \`articles_locales\`;`,

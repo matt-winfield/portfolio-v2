@@ -50,8 +50,11 @@ export interface Project {
 
 export interface ArticleSummary {
   slug: string;
-  /** The language its text is in: English where it hasn't been translated into the page's yet */
-  language: Locale;
+  /**
+   * The language each part of its text is in: the page's, or English where that part hasn't been
+   * translated yet (and shows in English).
+   */
+  languages: Record<SummaryText, Locale>;
   title: string;
   description?: string;
   publishedAt?: string;
@@ -61,8 +64,15 @@ export interface ArticleSummary {
 }
 
 export interface Article extends ArticleSummary {
+  languages: Record<ArticleText, Locale>;
   body: Body;
 }
+
+/** The parts of an article's text, which are translated separately */
+export type ArticleText = SummaryText | "body";
+
+/** The parts of an article's text in the blog index */
+export type SummaryText = "title" | "description" | "tags";
 
 export interface Role {
   id: string;

@@ -8,15 +8,18 @@ comes in the visitor's language from Payload's localization (see `cms/README.md`
 
 In order (`project.inlang/paraglide.config.ts`):
 
-1. the `locale` cookie, which the language menu (`languageMenu.tsx`) sets;
-2. the browser's languages (`Accept-Language`);
-3. English.
+1. in preview mode, the language the document is being edited in, from the CMS's Preview link
+   (`previewLocaleStrategy` in `features/preview/preview.server.ts`);
+2. the `locale` cookie, which the language menu (`languageMenu.tsx`) sets;
+3. the browser's languages (`Accept-Language`);
+4. English.
 
 `paraglideMiddleware` (`src/server.ts`) decides once per request, so `getLocale()` works in
 rendering, loaders and server functions. The page is rendered in that language with
 `<html lang>` set, and the browser reads the language back from there
 (`adoptServerRenderedLocale`, called in `router.tsx`), so hydration always matches. Choosing
-another language in the menu sets the cookie and reloads the page.
+another language in the menu sets the cookie (and leaves a preview's language) and reloads the
+page.
 
 Responses carry `Vary: Cookie, Accept-Language` (added by the middleware), and CMS requests include
 the `locale`, so caches keep each language apart.
@@ -61,6 +64,9 @@ import { m } from "@/paraglide/messages.js";
 - **Dates:** use `formatDate` (`formatDate.ts`), not `Intl.DateTimeFormat`: Intl's output depends
   on the runtime's ICU data, which differs between the Worker and browsers, so it wouldn't
   hydrate.
+- **Articles:** each part of an article (title, description, tags, body) is checked separately for
+  a translation, and a part that's still in English gets `lang="en"` (`langUnlessPage`). The
+  article page notes when the body isn't translated yet.
 - **Long text** such as the privacy policy goes in a component per language, loaded only for the
   visitor's language (see `routes/privacy-policy.tsx`).
 
