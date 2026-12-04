@@ -343,8 +343,29 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ]);
 }
 
-/** Removes drafts. Required fields stay nullable: putting NOT NULL back would mean another rebuild. */
+/**
+ * Removes drafts. Required fields stay nullable: putting NOT NULL back would mean another rebuild.
+ *
+ * Refuses while any document has never been published: a draft-only document is a row in its main
+ * table too, and without `_status` the CMS before drafts would serve it to everyone. Publish or
+ * delete those first.
+ */
 export async function down({ db }: MigrateDownArgs): Promise<void> {
+  const unpublished = [];
+  for (const table of contentTables) {
+    const [row] = await db.all<{ count: number }>(
+      sql.raw(`SELECT count(*) AS count FROM \`${table}\` WHERE \`_status\` IS NOT 'published'`),
+    );
+    if (row && row.count > 0) {
+      unpublished.push(`${table} (${row.count})`);
+    }
+  }
+  if (unpublished.length > 0) {
+    throw new Error(
+      `Not removing drafts: these have documents that were never published, which would become public: ${unpublished.join(", ")}. Publish or delete them first`,
+    );
+  }
+
   await runAll(db, [
     sql`DROP TABLE \`_site_settings_v\`;`,
     sql`DROP TABLE \`_qualifications_v\`;`,
@@ -370,6 +391,16 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
     sql`ALTER TABLE \`site_settings\` DROP COLUMN \`_status\`;`,
   ]);
 }
+
+/** The tables of the content collections and Site settings, which get drafts */
+const contentTables = [
+  "articles",
+  "projects",
+  "technologies",
+  "experience",
+  "qualifications",
+  "site_settings",
+];
 
 /** Runs the statements in one batch, which D1 runs as a single transaction */
 async function runAll(db: MigrateUpArgs["db"], statements: ReturnType<typeof sql>[]): Promise<void> {

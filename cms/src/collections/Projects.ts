@@ -9,7 +9,11 @@ export const Projects: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "order"],
-    preview: previewOn(() => "/projects"),
+    preview: previewOn((doc) =>
+      typeof doc.slug === "string" && doc.slug
+        ? `/projects?${new URLSearchParams({ project: doc.slug })}`
+        : "/projects",
+    ),
   },
   defaultSort: "order",
   access: draftContent,

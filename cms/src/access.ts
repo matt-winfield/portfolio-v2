@@ -27,3 +27,6 @@ export const draftContent = { ...publicContent, read: publishedOrPreview };
  * its last 50 versions, which the admin can compare and restore.
  */
 export const drafts = { drafts: true, maxPerDoc: 50 } as const;
+
+/** `drafts` for globals, which take `max` instead of `maxPerDoc` */
+export const globalDrafts = { drafts: true, max: 50 } as const;

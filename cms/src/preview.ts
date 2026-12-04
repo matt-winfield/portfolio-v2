@@ -1,4 +1,4 @@
-import type { Access } from "payload";
+import type { Access, Where } from "payload";
 
 /**
  * Draft previews on the site. Content has drafts (versions.drafts): visitors only ever get published
@@ -16,12 +16,24 @@ import type { Access } from "payload";
 /** How long a Preview link works. Payload makes it when the document opens in the admin */
 const linkLifetimeMs = 4 * 60 * 60 * 1000;
 
+/** Matches no document */
+const nothing: Where = { id: { exists: false } };
+const publishedOnly: Where = { _status: { equals: "published" } };
+
 /** The header the site sends PREVIEW_SECRET in when it reads drafts */
 export const previewSecretHeader = "x-preview-secret";
 
-/** Read access for content with drafts: published to everyone, drafts to editors and the site's previews. */
-export const publishedOrPreview: Access = ({ req }) =>
-  !!req.user || isSitePreview(req.headers) ? true : { _status: { equals: "published" } };
+/**
+ * Read access for content with drafts: published to everyone, drafts to editors and the site's
+ * previews. Anyone else asking for drafts (`?draft=true`) gets nothing: filtering drafts by status
+ * would return a shifting subset (documents whose latest version happens to be published).
+ */
+export const publishedOrPreview: Access = ({ req }) => {
+  if (req.user || isSitePreview(req.headers)) {
+    return true;
+  }
+  return isDraftRequest(req.query) ? nothing : publishedOnly;
+};
 
 /**
  * `admin.preview` for a collection or global: a signed link to the page that shows the document, or
@@ -46,6 +58,10 @@ export async function signedPreviewLink(
   const signature = await sign(secret, `link:${path}:${expires}`);
   const query = new URLSearchParams({ path, expires: String(expires), signature });
   return `${origin}/preview?${query}`;
+}
+
+function isDraftRequest(query: Record<string, unknown> | undefined): boolean {
+  return query?.draft === "true" || query?.draft === true;
 }
 
 function isSitePreview(headers: Headers): boolean {

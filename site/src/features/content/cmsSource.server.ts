@@ -60,8 +60,15 @@ function cmsContent(versions: Versions): ContentSource {
       (await find<Cms.Experience>("experience", { sort: "-startDate" })).map(mapRole),
     getQualifications: async () =>
       (await find<Cms.Qualification>("qualifications", { sort: "order" })).map(mapQualification),
-    getStartOfCareer: async () =>
-      (await cmsGet<Cms.SiteSetting>(versions, "globals/site-settings", {})).startOfCareer,
+    getStartOfCareer: async () => {
+      const { startOfCareer } = await cmsGet<Cms.SiteSetting>(
+        versions,
+        "globals/site-settings",
+        {},
+      );
+      // Required once published, but a draft may have cleared it: show the published one meanwhile
+      return startOfCareer || cmsSource.getStartOfCareer();
+    },
   };
 }
 
@@ -113,7 +120,7 @@ export function mapRole(doc: Cms.Experience): Role {
     id: String(doc.id),
     title: doc.title,
     company: doc.company,
-    startDate: doc.startDate,
+    startDate: doc.startDate || undefined,
     endDate: doc.endDate ?? undefined,
   };
 }
@@ -197,7 +204,11 @@ function mediaUrl(
     : undefined;
 }
 
-function richText(content: { root: unknown }, cmsUrl: string) {
+async function richText(content: { root: unknown } | null | undefined, cmsUrl: string) {
+  // Required once published, but a draft may not have a body yet
+  if (!content?.root) {
+    return [];
+  }
   // The CMS's rich text JSON, as the site reads it (see LexicalNode)
   return prepareRichText(content.root as LexicalNode, cmsUrl);
 }

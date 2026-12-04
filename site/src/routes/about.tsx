@@ -58,7 +58,11 @@ function AboutPage() {
                 <div className="mt-1 flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground">
                   <span>{role.company}</span>
                   <span className="tabular-nums">
-                    <ExperienceDateDisplay startDate={role.startDate} endDate={role.endDate} />
+                    {role.startDate ? (
+                      <ExperienceDateDisplay startDate={role.startDate} endDate={role.endDate} />
+                    ) : (
+                      "No start date yet"
+                    )}
                   </span>
                 </div>
               </motion.li>

@@ -60,9 +60,18 @@ export async function isValidPreviewCookie(
   );
 }
 
-/** A path on this site (not `//host`, which browsers treat as another site), safe to redirect to. */
+/**
+ * A path on this site, safe to redirect to: not `//host`, and nothing browsers strip or rewrite
+ * into one (backslashes, tabs and other control characters).
+ */
 export function isSitePath(path: string): boolean {
-  return path.startsWith("/") && !path.startsWith("//") && !path.includes("\\");
+  return (
+    path.startsWith("/") &&
+    !path.startsWith("//") &&
+    !path.includes("\\") &&
+    // oxlint-disable-next-line no-control-regex
+    !/[\u0000-\u001f\u007f]/.test(path)
+  );
 }
 
 async function sign(secret: string, message: string): Promise<string> {

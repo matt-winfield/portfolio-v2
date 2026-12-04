@@ -48,6 +48,10 @@ describe("publishedOrPreview", () => {
     expect(read({})).toEqual(publishedOnly);
   });
 
+  it("gives visitors nothing when they ask for drafts", () => {
+    expect(read({}, undefined, { draft: "true" })).toEqual({ id: { exists: false } });
+  });
+
   it("gives editors drafts", () => {
     expect(read({}, { id: 1 })).toBe(true);
   });
@@ -63,8 +67,8 @@ describe("publishedOrPreview", () => {
   });
 });
 
-function read(headers: Record<string, string>, user?: object) {
+function read(headers: Record<string, string>, user?: object, query: object = {}) {
   return publishedOrPreview({
-    req: { headers: new Headers(headers), user } as unknown as PayloadRequest,
+    req: { headers: new Headers(headers), user, query } as unknown as PayloadRequest,
   });
 }

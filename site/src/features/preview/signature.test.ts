@@ -101,6 +101,8 @@ describe("isSitePath", () => {
     ["/blog/a-post?x=1", true],
     ["//evil.example", false],
     ["/\\evil.example", false],
+    ["/\t/evil.example", false],
+    ["/\n/evil.example", false],
     ["https://evil.example", false],
     ["blog", false],
   ])("%s → %s", (path, expected) => {

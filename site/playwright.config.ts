@@ -38,11 +38,13 @@ export default defineConfig({
 /**
  * Builds the site for a wrangler environment and serves the built Worker with `wrangler dev`
  * (workerd). Not `vite preview`: Vite allows one preview server per project, and this needs two.
+ * The build copies site/.dev.vars into its output, where it would replace the environment's vars
+ * (FLAG_OVERRIDES, PREVIEW_SECRET), so it's removed: tests run the same whatever it holds.
  */
 function serveBuild(environment: string, port: number) {
   const outDir = `dist-${environment}`;
   return {
-    command: `CLOUDFLARE_ENV=${environment} vite build --outDir ${outDir} && wrangler dev --config ${outDir}/server/wrangler.json --port ${port} --inspector-port ${port + 6000}`,
+    command: `CLOUDFLARE_ENV=${environment} vite build --outDir ${outDir} && rm -f ${outDir}/server/.dev.vars && wrangler dev --config ${outDir}/server/wrangler.json --port ${port} --inspector-port ${port + 6000}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

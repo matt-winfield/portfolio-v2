@@ -32,7 +32,9 @@
   "env": {
     // pnpm dev: a CMS running locally (cms/, pnpm dev)
     "dev": {
-      "vars": { "CMS_URL": "http://localhost:3000" },
+      // FLAG_OVERRIDES is empty unless .dev.vars sets it (with `secrets` declared, .dev.vars can only
+      // set keys declared here)
+      "vars": { "CMS_URL": "http://localhost:3000", "FLAG_OVERRIDES": "" },
       // From .dev.vars: the CMS's PREVIEW_SECRET (its .env), to try draft previews
       "secrets": { "required": ["PREVIEW_SECRET"] },
     },
