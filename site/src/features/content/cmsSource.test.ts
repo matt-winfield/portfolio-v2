@@ -45,6 +45,8 @@ describe("article languages", () => {
     const translated = await cmsSource("es").getArticle("article-1");
     expect(translated?.languages.body).toBe("es");
     const titleOnly = await cmsSource("es").getArticle("article-3");
+    // The emptied Spanish body is replaced by the English one, as its language says
+    expect(JSON.stringify(titleOnly?.body)).toContain("The English body");
     expect(titleOnly?.languages).toEqual({
       title: "es",
       description: "en",
@@ -57,6 +59,7 @@ describe("article languages", () => {
     const fetchMock = serveArticles();
     await cmsSource("es").getArticle("article-1");
     const queries = fetchMock.mock.calls.map(([request]) => new URL(request.url).searchParams);
+    // Two requests: the article, and what it has in Spanish (nothing else, since its body has text)
     expect(queries.map((query) => query.get("locale"))).toEqual(["es", "es"]);
     expect(queries.map((query) => query.get("where[slug][equals]"))).toEqual([
       "article-1",
@@ -92,12 +95,18 @@ describe("getStartOfCareer", () => {
 
 /**
  * Article 1's title, tags and body are translated into Spanish (not its description); article 2
- * isn't translated; article 3 has a Spanish title and an empty Spanish body. Without the fallback,
- * the CMS gives only what's translated; with it, English fills the rest.
+ * isn't translated; article 3 has a Spanish title and an emptied Spanish body. Without the
+ * fallback, the CMS gives only what's translated; with it, English fills what's missing (like
+ * Payload, not what's empty: article 3's body stays empty).
  */
 function serveArticles() {
   const emptyBody = { root: { children: [{ type: "paragraph", children: [] }] } };
   const body = { root: { children: [{ type: "paragraph", children: [{ type: "text" }] }] } };
+  const englishBody = {
+    root: {
+      children: [{ type: "paragraph", children: [{ type: "text", text: "The English body" }] }],
+    },
+  };
   const spanish = [
     { id: 1, title: "Artículo", tags: ["pruebas"], content: body },
     { id: 2 },
@@ -111,9 +120,12 @@ function serveArticles() {
       params.get("fallback-locale") === "none"
         ? spanish
         : [
-            article(1, inSpanish ? "Artículo" : "Article"),
-            article(2, "English only"),
-            article(3, inSpanish ? "Solo el título" : "Title only"),
+            { ...article(1, inSpanish ? "Artículo" : "Article"), content: body },
+            { ...article(2, "English only"), content: englishBody },
+            {
+              ...article(3, inSpanish ? "Solo el título" : "Title only"),
+              content: inSpanish ? emptyBody : englishBody,
+            },
           ];
     return Promise.resolve(
       Response.json({ docs: docs.filter((doc) => !slug || `article-${doc.id}` === slug) }),

@@ -398,23 +398,36 @@ async function seedSpanish(
       overrideAccess: true,
     });
     const doc = docs[0];
-    const added =
-      !!doc &&
-      (await isPublished("projects", doc.id)) &&
-      !(await hasSpanish("projects", doc.id, "content"));
-    if (added) {
-      const fileById = new Map([...mediaIds].map(([file, id]) => [id, file]));
+    // Each Spanish field separately: only what's missing is added, so an editor's Spanish stays
+    const own =
+      doc && (await isPublished("projects", doc.id))
+        ? await payload.findByID({
+            collection: "projects",
+            id: doc.id,
+            ...es,
+            fallbackLocale: false,
+          })
+        : undefined;
+    const ownAlt = new Map((own?.images ?? []).map((row) => [row.id, row.altText]));
+    const fileById = new Map([...mediaIds].map(([file, id]) => [id, file]));
+    const images = (doc?.images ?? []).map((row) => ({
+      id: row.id,
+      image: row.image,
+      altText: ownAlt.get(row.id) || translation.altText[fileById.get(row.image as number) ?? ""],
+    }));
+    const addContent = !!own && !hasRichText(own.content);
+    const addAlt = !!own && images.some((row) => row.altText && !ownAlt.get(row.id));
+    const added = addContent || addAlt;
+    if (doc && added) {
       await payload.update({
         collection: "projects",
         id: doc.id,
         data: {
-          // The same rows (by ID), with Spanish alt text where there's a translation
-          images: (doc.images ?? []).map((row) => ({
-            id: row.id,
-            image: row.image,
-            altText: translation.altText[fileById.get(row.image as number) ?? ""] ?? row.altText,
-          })),
-          content: toLexical(editorConfig, readBody("projects", translation.bodyFile), mediaIds),
+          // The same rows (by ID), keeping any Spanish alt text, adding the seed's where there's none
+          images,
+          ...(addContent && {
+            content: toLexical(editorConfig, readBody("projects", translation.bodyFile), mediaIds),
+          }),
         },
         ...es,
       });
@@ -518,4 +531,11 @@ function report(): void {
   if (process.env.GITHUB_STEP_SUMMARY) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## CMS seed\n\n${table}\n`);
   }
+}
+
+/** Whether rich text has anything in it: an emptied editor leaves one empty paragraph */
+function hasRichText(value: unknown): boolean {
+  const children = (value as { root?: { children?: { type?: string; children?: unknown[] }[] } })
+    ?.root?.children;
+  return !!children?.some((node) => node.type !== "paragraph" || (node.children?.length ?? 0) > 0);
 }

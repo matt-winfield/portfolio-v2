@@ -81,7 +81,25 @@ function cmsContent(versions: Versions, locale: Locale): ContentSource {
         find<Cms.Article>("articles", { ...query, depth: "1" }),
         articleLanguages(query, [...summaryParts, "body"]),
       ]);
-      return doc && mapArticle(doc, env.CMS_URL, languagesOf(doc));
+      if (!doc) {
+        return undefined;
+      }
+      // Payload only falls back to English for a missing body, not an emptied one (the editor
+      // saves an empty paragraph): show the English body, as the languages already say
+      if (locale !== baseLocale && !hasText(doc.content)) {
+        const [english] = await findDocs<Pick<Cms.Article, "content">>(versions, "articles", {
+          ...query,
+          locale: baseLocale,
+          depth: "1",
+          "select[content]": "true",
+        });
+        return mapArticle(
+          { ...doc, content: english?.content ?? doc.content },
+          env.CMS_URL,
+          languagesOf(doc),
+        );
+      }
+      return mapArticle(doc, env.CMS_URL, languagesOf(doc));
     },
     getProjects: async () =>
       Promise.all(
