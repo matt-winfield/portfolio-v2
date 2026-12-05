@@ -1,0 +1,142 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "site_title": "Matt Winfield | Digital Portfolio",
+  "site_description": "Matt Winfield's digital portfolio",
+  "nav_blog": "Blog",
+  "nav_about": "About",
+  "nav_projects": "Projects",
+  "nav_skills": "Skills",
+  "home_role": "Software Developer",
+  "footer_privacy_policy": "Privacy policy",
+  "theme_switch_to_dark": "Switch to the dark theme",
+  "theme_switch_to_light": "Switch to the light theme",
+  "language_menu_label": "Language: {language}",
+  "not_found_heading": "We can't find this page:",
+  "not_found_back": "Back to home",
+  "preview_banner_label": "Draft preview",
+  "preview_banner_text": "Previewing drafts",
+  "preview_banner_exit": "Exit preview",
+  "preview_badge": "Preview",
+  "preview_badge_cms": "CMS preview",
+  "preview_badge_title": "Previewing: {features}",
+  "about_title": "About",
+  "about_intro": "My name is Matt Winfield. I'm a software developer with over {years} years of experience. I'm passionate about building high quality software, learning new technologies and helping others.",
+  "about_experience": "Experience",
+  "about_qualifications": "Qualifications",
+  "about_no_start_date": "No start date yet",
+  "experience_now": "now",
+  "duration_years": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} year",
+        "countPlural=other": "{count} years"
+      }
+    }
+  ],
+  "duration_months": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} month",
+        "countPlural=other": "{count} months"
+      }
+    }
+  ],
+  "duration_weeks": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} week",
+        "countPlural=other": "{count} weeks"
+      }
+    }
+  ],
+  "duration_short_years": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} yr",
+        "countPlural=other": "{count} yrs"
+      }
+    }
+  ],
+  "duration_short_months": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} mth",
+        "countPlural=other": "{count} mths"
+      }
+    }
+  ],
+  "duration_short_days": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} day",
+        "countPlural=other": "{count} days"
+      }
+    }
+  ],
+  "duration_short_hours": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} hr",
+        "countPlural=other": "{count} hrs"
+      }
+    }
+  ],
+  "duration_short_minutes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} min",
+        "countPlural=other": "{count} mins"
+      }
+    }
+  ],
+  "duration_short_seconds": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} sec",
+        "countPlural=other": "{count} secs"
+      }
+    }
+  ],
+  "blog_title": "Blog",
+  "blog_head_title": "Blog | Matt Winfield",
+  "blog_head_description": "Matt Winfield's blog",
+  "blog_intro": "I'm a software engineer with over {years} years of experience. I'm passionate about building high quality software and always improving. This blog is where I share the things I've learnt.",
+  "blog_back": "Back to blog",
+  "blog_published": "Published",
+  "blog_updated": "Updated",
+  "blog_not_translated": "This article isn't available in English yet.",
+  "projects_title": "Projects",
+  "projects_code": "Code",
+  "projects_demo": "Demo",
+  "skills_title": "Skills",
+  "beta_head_title": "Beta features | Matt Winfield",
+  "beta_title": "Beta features",
+  "beta_intro": "Preview features before they're turned on for everyone. Content is currently served from:",
+  "beta_source_cms": "the CMS",
+  "beta_source_static": "the site's built-in content",
+  "beta_feature_cms_content": "Content (articles, projects, experience) served from the new CMS",
+  "beta_flag_on": "on for you",
+  "beta_flag_off": "off for you",
+  "beta_opted_in": "(opted in)",
+  "beta_opted_in_but_off": "You're opted in, but the flag isn't on for you, so you're not previewing anything. Its beta condition in PostHog is missing or disabled.",
+  "beta_opt_in": "Opt in",
+  "beta_opt_out": "Opt out"
+}

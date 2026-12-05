@@ -56,6 +56,19 @@ describe("previewsOn", () => {
     expect(new Date(expires).toISOString()).toBe("2026-12-04T15:00:00.000Z");
   });
 
+  it("shows the page in the language being edited", async () => {
+    const link = new URL((await preview({}, { locale: "es" })) ?? "");
+    expect(link.searchParams.get("locale")).toBe("es");
+    const live = new URL(
+      (await (typeof livePreview.url === "function"
+        ? livePreview.url({ data: {}, locale: { code: "es" } } as Parameters<
+            typeof livePreview.url
+          >[0])
+        : livePreview.url)) ?? "",
+    );
+    expect(live.searchParams.get("locale")).toBe("es");
+  });
+
   it("gives no link without a page or without PREVIEW_SECRET", async () => {
     expect(await previewsOn(() => null).preview({})).toBeNull();
     vi.stubEnv("PREVIEW_SECRET", "");

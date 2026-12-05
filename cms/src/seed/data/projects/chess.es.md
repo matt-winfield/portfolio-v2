@@ -1,0 +1,3 @@
+Este proyecto lo desarrollé como parte de mi trabajo de fin de grado, en el tercer año de la universidad. Es una aplicación web de tres capas que permite jugar partidas de ajedrez en línea entre dos personas, partidas de un jugador contra el ordenador sin conexión y partidas multijugador sin conexión. Está implementada como PWA, lo que permite usarla sin conexión a internet (incluido jugar contra el ordenador).
+
+Este proyecto me permitió ampliar y aplicar mis conocimientos de tecnologías como SignalR, la computación en la nube y el desarrollo de PWA. También fue una oportunidad para practicar y desarrollar las habilidades que ya tenía en el desarrollo de APIs web con ASP.NET, el diseño de bases de datos y el desarrollo web front-end.

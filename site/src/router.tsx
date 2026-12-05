@@ -4,6 +4,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 
 import { GeneralErrorBoundary } from "./components/errorBoundary";
 import { NotFound } from "./components/notFound";
+import { adoptServerRenderedLocale } from "./features/i18n/locale";
 import { routeTree } from "./routeTree.gen";
 
 /**
@@ -11,6 +12,7 @@ import { routeTree } from "./routeTree.gen";
  * its own QueryClient, so no data is shared between visitors.
  */
 export function getRouter() {
+  adoptServerRenderedLocale();
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: 60_000 } },
   });

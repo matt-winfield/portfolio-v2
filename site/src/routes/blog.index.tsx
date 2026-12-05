@@ -4,13 +4,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Page, PageHeader } from "@/components/page";
 import { ArticleSummary } from "@/features/blog/articleSummary";
 import { contentQueries } from "@/features/content/queries";
+import { m } from "@/paraglide/messages.js";
 
 export const Route = createFileRoute("/blog/")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(contentQueries.blogIndex()),
   head: () => ({
     meta: [
-      { title: "Blog | Matt Winfield" },
-      { name: "description", content: "Matt Winfield's blog" },
+      { title: m.blog_head_title() },
+      { name: "description", content: m.blog_head_description() },
     ],
   }),
   component: Blog,
@@ -23,12 +24,8 @@ function Blog() {
 
   return (
     <Page>
-      <PageHeader title="Blog">
-        <p>
-          I&apos;m a software engineer with over {yearsOfExperience} years of experience. I&apos;m
-          passionate about building high quality software and always improving. This blog is where I
-          share the things I&apos;ve learnt.
-        </p>
+      <PageHeader title={m.blog_title()}>
+        <p>{m.blog_intro({ years: yearsOfExperience })}</p>
       </PageHeader>
       <div className="divide-y border-y">
         {articles.map((article) => (

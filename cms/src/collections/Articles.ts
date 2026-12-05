@@ -16,9 +16,9 @@ export const Articles: CollectionConfig = {
   access: draftContent,
   versions: drafts,
   fields: [
-    { name: "title", type: "text", required: true },
+    { name: "title", type: "text", required: true, localized: true },
     slugField(),
-    { name: "description", type: "textarea" },
+    { name: "description", type: "textarea", localized: true },
     {
       name: "publishedAt",
       type: "date",
@@ -42,6 +42,7 @@ export const Articles: CollectionConfig = {
       name: "tags",
       type: "text",
       hasMany: true,
+      localized: true,
     },
     {
       name: "image",
@@ -49,6 +50,6 @@ export const Articles: CollectionConfig = {
       relationTo: "media",
       admin: { description: "Cover image" },
     },
-    { name: "content", type: "richText", required: true },
+    { name: "content", type: "richText", required: true, localized: true },
   ],
 };

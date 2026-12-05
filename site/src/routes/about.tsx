@@ -6,6 +6,7 @@ import { Page, PageHeader, SectionHeading } from "@/components/page";
 import { contentQueries } from "@/features/content/queries";
 import { ExperienceDateDisplay } from "@/features/experience/experienceDateDisplay";
 import { DepthPhoto } from "@/features/profilePhoto/depthPhoto";
+import { m } from "@/paraglide/messages.js";
 
 export const Route = createFileRoute("/about")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(contentQueries.about()),
@@ -29,7 +30,7 @@ function AboutPage() {
   return (
     <Page wide>
       <PageHeader
-        title="About"
+        title={m.about_title()}
         aside={
           <DepthPhoto
             sizes="(min-width: 640px) 144px, 88px"
@@ -37,15 +38,11 @@ function AboutPage() {
           />
         }
       >
-        <p>
-          My name is Matt Winfield. I&apos;m a software developer with over {yearsOfExperience}{" "}
-          years of experience. I&apos;m passionate about building high quality software, learning
-          new technologies and helping others.
-        </p>
+        <p>{m.about_intro({ years: yearsOfExperience })}</p>
       </PageHeader>
       <div className="grid gap-14 md:grid-cols-2 md:gap-12">
         <section>
-          <SectionHeading>Experience</SectionHeading>
+          <SectionHeading>{m.about_experience()}</SectionHeading>
           <motion.ol
             initial="hidden"
             animate="visible"
@@ -61,7 +58,7 @@ function AboutPage() {
                     {role.startDate ? (
                       <ExperienceDateDisplay startDate={role.startDate} endDate={role.endDate} />
                     ) : (
-                      "No start date yet"
+                      m.about_no_start_date()
                     )}
                   </span>
                 </div>
@@ -70,7 +67,7 @@ function AboutPage() {
           </motion.ol>
         </section>
         <section>
-          <SectionHeading>Qualifications</SectionHeading>
+          <SectionHeading>{m.about_qualifications()}</SectionHeading>
           <motion.ul
             initial="hidden"
             animate="visible"

@@ -29,12 +29,12 @@ export type Flags = Record<FlagKey, boolean>;
 
 /**
  * Flags people can opt in to at /beta, and the PostHog person property each one's beta release
- * condition targets (infra/src/feature-flags.ts creates that condition).
+ * condition targets (infra/src/feature-flags.ts creates that condition). Their descriptions are
+ * messages (featureDescriptions in routes/beta.tsx).
  */
-export const betaFlags: Partial<Record<FlagKey, { property: string; description: string }>> = {
+export const betaFlags: Partial<Record<FlagKey, { property: string }>> = {
   "cms-content": {
     property: "beta_cms_content",
-    description: "Content (articles, projects, experience) served from the new CMS",
   },
 };
 

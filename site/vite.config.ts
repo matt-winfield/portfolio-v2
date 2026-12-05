@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 import mdx from "@mdx-js/rollup";
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { type Options, rehypePrettyCode } from "rehype-pretty-code";
@@ -38,5 +39,8 @@ export default defineConfig({
     viteReact({ include: /\.(mdx|tsx?|jsx?)$/ }),
     // Every technology icon as its own static file (src/features/technologyIcon.tsx)
     technologyIcons(),
+    // Compiles messages/*.json into src/paraglide, one module per message, so each page's chunks
+    // only carry the messages it uses. Options: project.inlang/paraglide.config.ts
+    paraglideVitePlugin({ project: "./project.inlang" }),
   ],
 });

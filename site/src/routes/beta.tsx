@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { contentQueries } from "@/features/content/queries";
 import type { FlagKey } from "@/features/flags/config";
 import { getBetaStatus, setBetaOptIn } from "@/features/flags/beta.functions";
+import { m } from "@/paraglide/messages.js";
 
 /**
  * Opt in to (or out of) features that are being previewed behind a flag, e.g. the CMS content.
@@ -21,7 +22,7 @@ const betaStatusQuery = () =>
 export const Route = createFileRoute("/beta")({
   loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(betaStatusQuery()),
   head: () => ({
-    meta: [{ title: "Beta features | Matt Winfield" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: m.beta_head_title() }, { name: "robots", content: "noindex" }],
   }),
   component: Beta,
 });
@@ -52,37 +53,37 @@ function Beta() {
 
   return (
     <Page>
-      <PageHeader title="Beta features">
+      <PageHeader title={m.beta_title()}>
         <p>
-          Preview features before they&apos;re turned on for everyone. Content is currently served
-          from{" "}
+          {m.beta_intro()}{" "}
           <strong className="text-foreground">
-            {contentSource === "cms" ? "the CMS" : "the site's built-in content"}
+            {contentSource === "cms" ? m.beta_source_cms() : m.beta_source_static()}
           </strong>
-          .
         </p>
       </PageHeader>
       {features.map((feature) => (
         <div key={feature.key} className="flex flex-col items-start gap-4 border-y py-6">
           <div>
-            <div className="text-xl font-semibold">{feature.description}</div>
+            <div className="text-xl font-semibold">{featureDescriptions[feature.key]()}</div>
             <div className="text-sm text-muted-foreground">
-              Flag <code>{feature.key}</code> is <strong>{feature.on ? "on" : "off"}</strong> for
-              you
-              {feature.optedIn ? " (opted in)" : ""}.
+              <code>{feature.key}</code>:{" "}
+              <strong>{feature.on ? m.beta_flag_on() : m.beta_flag_off()}</strong>
+              {feature.optedIn && ` ${m.beta_opted_in()}`}
             </div>
           </div>
           {feature.optedIn && !feature.on && (
-            <p className="text-sm text-foreground-danger">
-              You&apos;re opted in, but the flag isn&apos;t on for you, so you&apos;re not
-              previewing anything. Its beta condition in PostHog is missing or disabled.
-            </p>
+            <p className="text-sm text-foreground-danger">{m.beta_opted_in_but_off()}</p>
           )}
           <Button onClick={() => toggle(feature.key, !feature.optedIn)}>
-            {feature.optedIn ? "Opt out" : "Opt in"}
+            {feature.optedIn ? m.beta_opt_out() : m.beta_opt_in()}
           </Button>
         </div>
       ))}
     </Page>
   );
 }
+
+/** Each beta flag's description, in the page's language. A new beta flag is a type error here. */
+const featureDescriptions: Record<FlagKey, () => string> = {
+  "cms-content": m.beta_feature_cms_content,
+};

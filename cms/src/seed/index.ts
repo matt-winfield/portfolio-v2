@@ -18,6 +18,7 @@ import {
   startOfCareer,
   technologies,
 } from "./data/content";
+import * as spanish from "./data/content.es";
 import { editor } from "../fields/richText";
 import {
   applyCodeHighlights,
@@ -27,9 +28,10 @@ import {
 } from "./markdown";
 
 /**
- * One-time import of the content that used to be hardcoded in the site. Create-only and
- * idempotent: each document is matched by a natural key and skipped if it already exists, so edits
- * made in the CMS are never overwritten. Runs in CI after `payload migrate` (with remote bindings),
+ * One-time import of the content that used to be hardcoded in the site, and its Spanish
+ * translation. Create-only and idempotent: each document is matched by a natural key and skipped
+ * if it already exists, and Spanish is only added to documents that have none, so edits made in
+ * the CMS are never overwritten. Runs in CI after `payload migrate` (with remote bindings),
  * or locally against local D1 with `pnpm seed`.
  */
 
@@ -59,6 +61,7 @@ async function main(): Promise<void> {
     await seedQualifications(payload);
     await seedSiteSettings(payload);
     await publishVersionless(payload);
+    await seedSpanish(payload, editorConfig, mediaIds);
   } catch (error) {
     // Validation errors keep their details (which field, why) in `data`
     const details = (error as { data?: unknown }).data;
@@ -318,6 +321,155 @@ async function publishVersionless(payload: Payload): Promise<void> {
   count("site-settings versions", totalDocs === 0);
 }
 
+/**
+ * Adds the Spanish translations (data/content.es.ts) to published documents that have no Spanish
+ * yet. A document is matched by the same natural key as above; one that's been renamed in the CMS
+ * is skipped. So is one whose latest version isn't published (never published, or with unpublished
+ * edits): saving the translation would publish it, or bury the editor's draft under a new published
+ * version. Untranslated fields fall back to English (payload.config.ts).
+ */
+async function seedSpanish(
+  payload: Payload,
+  editorConfig: SanitizedServerEditorConfig,
+  mediaIds: Map<string, number | string>,
+): Promise<void> {
+  const es = { locale: "es", depth: 0, overrideAccess: true } as const;
+  // Reads a document's own Spanish, without falling back to English
+  const hasSpanish = async (
+    collection: "articles" | "projects" | "experience" | "qualifications" | "media",
+    id: number | string,
+    field: string,
+  ) => {
+    const doc = await payload.findByID({ collection, id, ...es, fallbackLocale: false });
+    return !!(doc as unknown as Record<string, unknown>)[field];
+  };
+  // Whether the document is published, with no newer draft (`draft: true` reads the latest version)
+  const isPublished = async (
+    collection: "articles" | "projects" | "experience" | "qualifications",
+    id: number | string,
+  ) => {
+    const { _status: status } = await payload.findByID({
+      collection,
+      id,
+      draft: true,
+      depth: 0,
+      overrideAccess: true,
+    });
+    return status === "published";
+  };
+
+  for (const [file, alt] of Object.entries(spanish.mediaAlt)) {
+    const id = mediaIds.get(file);
+    const added = id !== undefined && !(await hasSpanish("media", id, "alt"));
+    if (added) {
+      await payload.update({ collection: "media", id, data: { alt }, ...es });
+    }
+    count("media (Spanish)", added);
+  }
+
+  for (const [slug, translation] of Object.entries(spanish.articles)) {
+    const doc = await findOne(payload, "articles", { slug: { equals: slug } });
+    const added =
+      !!doc &&
+      (await isPublished("articles", doc.id)) &&
+      !(await hasSpanish("articles", doc.id, "title"));
+    if (added) {
+      await payload.update({
+        collection: "articles",
+        id: doc.id,
+        data: {
+          title: translation.title,
+          description: translation.description,
+          tags: translation.tags,
+          content: toLexical(editorConfig, readBody("articles", translation.bodyFile), mediaIds),
+        },
+        ...es,
+      });
+    }
+    count("articles (Spanish)", added);
+  }
+
+  for (const [slug, translation] of Object.entries(spanish.projects)) {
+    const { docs } = await payload.find({
+      collection: "projects",
+      where: { slug: { equals: slug } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    });
+    const doc = docs[0];
+    // Each Spanish field separately: only what's missing is added, so an editor's Spanish stays
+    const own =
+      doc && (await isPublished("projects", doc.id))
+        ? await payload.findByID({
+            collection: "projects",
+            id: doc.id,
+            ...es,
+            fallbackLocale: false,
+          })
+        : undefined;
+    const ownAlt = new Map((own?.images ?? []).map((row) => [row.id, row.altText]));
+    const fileById = new Map([...mediaIds].map(([file, id]) => [id, file]));
+    const images = (doc?.images ?? []).map((row) => ({
+      id: row.id,
+      image: row.image,
+      altText: ownAlt.get(row.id) || translation.altText[fileById.get(row.image as number) ?? ""],
+    }));
+    const addContent = !!own && !hasRichText(own.content);
+    const addAlt = !!own && images.some((row) => row.altText && !ownAlt.get(row.id));
+    const added = addContent || addAlt;
+    if (doc && added) {
+      await payload.update({
+        collection: "projects",
+        id: doc.id,
+        data: {
+          // The same rows (by ID), keeping any Spanish alt text, adding the seed's where there's none
+          images,
+          ...(addContent && {
+            content: toLexical(editorConfig, readBody("projects", translation.bodyFile), mediaIds),
+          }),
+        },
+        ...es,
+      });
+    }
+    count("projects (Spanish)", added);
+  }
+
+  for (const [englishTitle, title] of Object.entries(spanish.roleTitles)) {
+    const doc = await findOne(payload, "experience", { title: { equals: englishTitle } });
+    const added =
+      !!doc &&
+      (await isPublished("experience", doc.id)) &&
+      !(await hasSpanish("experience", doc.id, "title"));
+    if (added) {
+      await payload.update({
+        collection: "experience",
+        id: doc.id,
+        data: { title },
+        ...es,
+      });
+    }
+    count("experience (Spanish)", added);
+  }
+
+  for (const [englishTitle, translation] of Object.entries(spanish.qualifications)) {
+    const doc = await findOne(payload, "qualifications", { title: { equals: englishTitle } });
+    const added =
+      !!doc &&
+      (await isPublished("qualifications", doc.id)) &&
+      !(await hasSpanish("qualifications", doc.id, "title"));
+    if (added) {
+      await payload.update({
+        collection: "qualifications",
+        id: doc.id,
+        data: translation,
+        ...es,
+      });
+    }
+    count("qualifications (Spanish)", added);
+  }
+}
+
 function toLexical(
   editorConfig: SanitizedServerEditorConfig,
   source: string,
@@ -379,4 +531,11 @@ function report(): void {
   if (process.env.GITHUB_STEP_SUMMARY) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## CMS seed\n\n${table}\n`);
   }
+}
+
+/** Whether rich text has anything in it: an emptied editor leaves one empty paragraph */
+function hasRichText(value: unknown): boolean {
+  const children = (value as { root?: { children?: { type?: string; children?: unknown[] }[] } })
+    ?.root?.children;
+  return !!children?.some((node) => node.type !== "paragraph" || (node.children?.length ?? 0) > 0);
 }

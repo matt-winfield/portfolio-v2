@@ -1,3 +1,5 @@
+import type { Locale } from "@/features/i18n/locale";
+
 /**
  * What pages render, whichever source the content comes from (the built-in content or the CMS,
  * chosen per visitor by the `cms-content` flag). Everything is serialisable, because it's returned
@@ -48,6 +50,11 @@ export interface Project {
 
 export interface ArticleSummary {
   slug: string;
+  /**
+   * The language each part of its text is in: the page's, or English where that part hasn't been
+   * translated yet (and shows in English).
+   */
+  languages: Record<SummaryText, Locale>;
   title: string;
   description?: string;
   publishedAt?: string;
@@ -57,8 +64,15 @@ export interface ArticleSummary {
 }
 
 export interface Article extends ArticleSummary {
+  languages: Record<ArticleText, Locale>;
   body: Body;
 }
+
+/** The parts of an article's text, which are translated separately */
+export type ArticleText = SummaryText | "body";
+
+/** The parts of an article's text in the blog index */
+export type SummaryText = "title" | "description" | "tags";
 
 export interface Role {
   id: string;

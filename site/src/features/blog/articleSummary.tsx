@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { format } from "date-fns";
 import type { MouseEvent } from "react";
+
+import { formatDate } from "@/features/i18n/formatDate";
+import { langUnlessPage } from "@/features/i18n/locale";
 
 import type { ArticleSummary as ArticleSummaryContent } from "../content/types";
 import { TagList } from "./tagList";
@@ -34,19 +36,34 @@ export const ArticleSummary = ({ article }: ArticleSummaryProps) => {
           dateTime={article.publishedAt}
           className="pt-1 text-sm tabular-nums text-muted-foreground"
         >
-          {format(new Date(article.publishedAt), "d MMM yyyy")}
+          {formatDate(article.publishedAt)}
         </time>
       )}
+      {/* Any part that isn't translated yet is shown in English, and marked as English */}
       <div className="sm:col-start-2">
-        <h2 className="text-xl font-semibold tracking-tight transition-colors group-hover:text-accent-foreground">
+        <h2
+          lang={langUnlessPage(article.languages.title)}
+          className="text-xl font-semibold tracking-tight transition-colors group-hover:text-accent-foreground"
+        >
           <Link to="/blog/$slug" params={{ slug: article.slug }}>
             {article.title}
           </Link>
         </h2>
         {article.description && (
-          <p className="mt-2 leading-relaxed text-muted-foreground">{article.description}</p>
+          <p
+            lang={langUnlessPage(article.languages.description)}
+            className="mt-2 leading-relaxed text-muted-foreground"
+          >
+            {article.description}
+          </p>
         )}
-        {article.tags && <TagList tags={article.tags} className="mt-3" />}
+        {article.tags && (
+          <TagList
+            tags={article.tags}
+            lang={langUnlessPage(article.languages.tags)}
+            className="mt-3"
+          />
+        )}
       </div>
     </article>
   );

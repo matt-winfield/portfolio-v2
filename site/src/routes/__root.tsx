@@ -15,11 +15,14 @@ import { PreviewBadge } from "@/features/flags/previewBadge";
 import { initPosthog } from "@/features/flags/posthogClient";
 import { getVisitor } from "@/features/flags/visitor.functions";
 import { Footer } from "@/features/footer";
+import { LanguageMenu } from "@/features/i18n/languageMenu";
+import { getLocale } from "@/features/i18n/locale";
 import { NavMenu } from "@/features/navMenu";
 import { PreviewBanner } from "@/features/preview/previewBanner";
 import { getTheme } from "@/features/themes/theme.functions";
 import { ThemeProvider, useTheme } from "@/features/themes/themeProvider";
 import { ThemeSwitch } from "@/features/themes/themeSwitcher";
+import { m } from "@/paraglide/messages.js";
 import fontsStylesheetUrl from "@/styles/fonts.css?url";
 import tailwindStylesheetUrl from "@/styles/tailwind.css?url";
 
@@ -32,8 +35,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Matt Winfield | Digital Portfolio" },
-      { name: "description", content: "Matt Winfield's digital portfolio" },
+      { title: m.site_title() },
+      { name: "description", content: m.site_description() },
     ],
     links: [
       { rel: "stylesheet", href: tailwindStylesheetUrl },
@@ -72,7 +75,7 @@ function RootDocument({ children }: { children: ReactNode }) {
 function Html({ children }: { children: ReactNode }) {
   const { theme } = useTheme();
   return (
-    <html lang="en" className={theme}>
+    <html lang={getLocale()} className={theme}>
       <head>
         <HeadContent />
       </head>
@@ -116,8 +119,9 @@ function Header({ isOnIndexPage }: { isOnIndexPage: boolean }) {
   if (isOnIndexPage) {
     return (
       <header className="fixed z-10 w-full py-6">
-        <div className="container">
+        <div className="container flex items-center gap-1">
           <ThemeSwitch />
+          <LanguageMenu />
         </div>
       </header>
     );

@@ -47,28 +47,41 @@ export const publishedOrPreview: Access = ({ req }) => {
  * - Live Preview shows it beside the editor. Drafts autosave (access.ts `drafts`), and after each
  *   save Payload tells the page, which refetches its content (site/src/features/preview).
  *
+ * Both show the page in the language being edited (the admin's locale), whatever language the editor
+ * normally sees the site in.
+ *
  * Neither is shown without PREVIEW_SECRET, or while the document has no page yet.
  */
 export function previewsOn(pathFor: (doc: Record<string, unknown>) => string | null): {
-  preview: (doc: Record<string, unknown>) => Promise<string | null>;
+  preview: (doc: Record<string, unknown>, options?: { locale?: string }) => Promise<string | null>;
   livePreview: LivePreviewConfig;
 } {
-  const link = (doc: Record<string, unknown>) => previewLink(pathFor(doc));
   return {
-    preview: link,
-    livePreview: { url: ({ data }) => link(data), breakpoints },
+    preview: (doc, options) => previewLink(pathFor(doc), options?.locale),
+    livePreview: {
+      url: ({ data, locale }) => previewLink(pathFor(data), locale?.code),
+      breakpoints,
+    },
   };
 }
 
-/** The site's preview link for `path`, valid until `expires` (ms since the epoch). Exported for tests. */
+/**
+ * The site's preview link for `path`, valid until `expires` (ms since the epoch), showing the page in
+ * `locale` if given. The locale isn't signed: it only picks the language, which anyone can do.
+ * Exported for tests.
+ */
 export async function signedPreviewLink(
   origin: string,
   path: string,
   secret: string,
   expires: number,
+  locale?: string,
 ): Promise<string> {
   const signature = await sign(secret, `link:${path}:${expires}`);
   const query = new URLSearchParams({ path, expires: String(expires), signature });
+  if (locale) {
+    query.set("locale", locale);
+  }
   return `${origin}/preview?${query}`;
 }
 
@@ -79,11 +92,11 @@ const breakpoints = [
   { name: "desktop", label: "Desktop", width: 1440, height: 900 },
 ];
 
-async function previewLink(path: string | null): Promise<string | null> {
+async function previewLink(path: string | null, locale?: string): Promise<string | null> {
   const secret = process.env.PREVIEW_SECRET;
   if (!path || !secret) return null;
   const expires = (Math.ceil(Date.now() / hourMs) + linkLifetimeHours) * hourMs;
-  return signedPreviewLink(siteOrigin(), path, secret, expires);
+  return signedPreviewLink(siteOrigin(), path, secret, expires, locale);
 }
 
 function isDraftRequest(query: Record<string, unknown> | undefined): boolean {

@@ -44,6 +44,16 @@ export default buildConfig({
   // Only the site reads the API, over REST. Turning these off saves bundle size and CPU on Workers.
   graphQL: { disable: true },
   i18n: { supportedLanguages: { en } },
+  // Content languages. A field marked `localized` has a value per language; Spanish falls back to
+  // English where it hasn't been translated (the site shows which articles are untranslated)
+  localization: {
+    locales: [
+      { code: "en", label: "English" },
+      { code: "es", label: "Español" },
+    ],
+    defaultLocale: "en",
+    fallback: true,
+  },
   cors: [siteOrigin, serverURL],
   csrf: [siteOrigin, serverURL],
   typescript: {

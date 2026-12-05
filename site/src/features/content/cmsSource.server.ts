@@ -1,47 +1,105 @@
 import { env } from "cloudflare:workers";
 
 import { absoluteMediaUrl, type LexicalNode, prepareRichText } from "./cmsRichText.server";
+import { baseLocale, type Locale } from "@/features/i18n/locale";
 import { previewSecretHeader } from "@/features/preview/signature";
 
 import type * as Cms from "./payload-types";
 import type {
   Article,
   ArticleSummary,
+  ArticleText,
   ContentSource,
   Project,
   Qualification,
   Role,
+  SummaryText,
   Technology,
 } from "./types";
 
-/** Published content from the CMS (cms/), read anonymously from its REST API. */
-export const cmsSource = cmsContent("published");
+/**
+ * Published content from the CMS (cms/), read anonymously from its REST API, in `locale`. Anything
+ * not translated yet comes back in English (the CMS's fallback).
+ */
+export function cmsSource(locale: Locale): ContentSource {
+  return cmsContent("published", locale);
+}
 
 /**
  * The CMS's latest drafts, for previews (features/preview). The CMS only gives drafts to requests
  * carrying PREVIEW_SECRET.
  */
-export const cmsPreviewSource = cmsContent("drafts");
+export function cmsPreviewSource(locale: Locale): ContentSource {
+  return cmsContent("drafts", locale);
+}
 
 /** Which versions of the CMS's documents to read. */
 type Versions = "published" | "drafts";
 
-function cmsContent(versions: Versions): ContentSource {
+function cmsContent(versions: Versions, locale: Locale): ContentSource {
   const find = <T>(collection: string, query: Record<string, string>) =>
-    findDocs<T>(versions, collection, query);
+    findDocs<T>(versions, collection, { ...query, locale });
+  /**
+   * Which language each part of the articles `query` finds is really in. The CMS fills untranslated
+   * fields with English silently, so this asks again for the same articles without that fallback
+   * and sees which `parts` have text of their own.
+   */
+  const articleLanguages = async <Part extends ArticleText>(
+    query: Record<string, string>,
+    parts: readonly Part[],
+  ): Promise<(doc: Cms.Article) => Record<Part, Locale>> => {
+    const inLanguage = (has: (part: Part) => boolean) =>
+      Object.fromEntries(parts.map((part) => [part, has(part) ? locale : baseLocale])) as Record<
+        Part,
+        Locale
+      >;
+    if (locale === baseLocale) {
+      return () => inLanguage(() => true);
+    }
+    const own = await find<Cms.Article>("articles", {
+      ...query,
+      "fallback-locale": "none",
+      depth: "0",
+      ...Object.fromEntries(parts.map((part) => [`select[${articleFields[part]}]`, "true"])),
+    });
+    const byId = new Map(own.map((doc) => [doc.id, doc]));
+    return (doc) => inLanguage((part) => hasText(byId.get(doc.id)?.[articleFields[part]]));
+  };
   return {
     name: "cms",
-    getArticles: async () =>
-      (await find<Cms.Article>("articles", { sort: "-publishedAt", depth: "1" })).map((doc) =>
-        mapArticleSummary(doc, env.CMS_URL),
-      ),
+    getArticles: async () => {
+      const query = { sort: "-publishedAt" };
+      const [docs, languagesOf] = await Promise.all([
+        find<Cms.Article>("articles", { ...query, depth: "1" }),
+        articleLanguages(query, summaryParts),
+      ]);
+      return docs.map((doc) => mapArticleSummary(doc, env.CMS_URL, languagesOf(doc)));
+    },
     getArticle: async (slug) => {
-      const [doc] = await find<Cms.Article>("articles", {
-        "where[slug][equals]": slug.toLowerCase(),
-        depth: "1",
-        limit: "1",
-      });
-      return doc && mapArticle(doc, env.CMS_URL);
+      const query = { "where[slug][equals]": slug.toLowerCase(), limit: "1" };
+      const [[doc], languagesOf] = await Promise.all([
+        find<Cms.Article>("articles", { ...query, depth: "1" }),
+        articleLanguages(query, [...summaryParts, "body"]),
+      ]);
+      if (!doc) {
+        return undefined;
+      }
+      // Payload only falls back to English for a missing body, not an emptied one (the editor
+      // saves an empty paragraph): show the English body, as the languages already say
+      if (locale !== baseLocale && !hasText(doc.content)) {
+        const [english] = await findDocs<Pick<Cms.Article, "content">>(versions, "articles", {
+          ...query,
+          locale: baseLocale,
+          depth: "1",
+          "select[content]": "true",
+        });
+        return mapArticle(
+          { ...doc, content: english?.content ?? doc.content },
+          env.CMS_URL,
+          languagesOf(doc),
+        );
+      }
+      return mapArticle(doc, env.CMS_URL, languagesOf(doc));
     },
     getProjects: async () =>
       Promise.all(
@@ -67,7 +125,9 @@ function cmsContent(versions: Versions): ContentSource {
         {},
       );
       // Required once published, but a draft may have cleared it: show the published one meanwhile
-      return versions === "drafts" && !startOfCareer ? cmsSource.getStartOfCareer() : startOfCareer;
+      return versions === "drafts" && !startOfCareer
+        ? cmsSource(locale).getStartOfCareer()
+        : startOfCareer;
     },
   };
 }
@@ -75,9 +135,15 @@ function cmsContent(versions: Versions): ContentSource {
 // Mapping from the CMS's documents to what pages render. Exported for the parity test, which checks
 // the seeded CMS content maps to exactly what the built-in content gives.
 
-export function mapArticleSummary(doc: Cms.Article, cmsUrl: string): ArticleSummary {
+/** `languages`: the language each part of the article's text is in (see articleLanguages) */
+export function mapArticleSummary(
+  doc: Cms.Article,
+  cmsUrl: string,
+  languages: Record<SummaryText, Locale> = inEnglish(summaryParts),
+): ArticleSummary {
   return {
     slug: doc.slug,
+    languages,
     title: doc.title,
     description: doc.description ?? undefined,
     publishedAt: doc.publishedAt,
@@ -87,9 +153,14 @@ export function mapArticleSummary(doc: Cms.Article, cmsUrl: string): ArticleSumm
   };
 }
 
-export async function mapArticle(doc: Cms.Article, cmsUrl: string): Promise<Article> {
+export async function mapArticle(
+  doc: Cms.Article,
+  cmsUrl: string,
+  languages: Record<ArticleText, Locale> = inEnglish([...summaryParts, "body"]),
+): Promise<Article> {
   return {
-    ...mapArticleSummary(doc, cmsUrl),
+    ...mapArticleSummary(doc, cmsUrl, languages),
+    languages,
     body: { kind: "richText", nodes: await richText(doc.content, cmsUrl) },
   };
 }
@@ -212,4 +283,32 @@ async function richText(content: { root: unknown } | null | undefined, cmsUrl: s
   }
   // The CMS's rich text JSON, as the site reads it (see LexicalNode)
   return prepareRichText(content.root as LexicalNode, cmsUrl);
+}
+
+/** The parts of an article's text in the blog index */
+const summaryParts = ["title", "description", "tags"] as const satisfies SummaryText[];
+
+/** Each part of an article's text, by its CMS field */
+const articleFields = {
+  title: "title",
+  description: "description",
+  tags: "tags",
+  body: "content",
+} as const satisfies Record<ArticleText, keyof Cms.Article>;
+
+function inEnglish<Part extends ArticleText>(parts: readonly Part[]): Record<Part, Locale> {
+  return Object.fromEntries(parts.map((part) => [part, baseLocale])) as Record<Part, Locale>;
+}
+
+/** Whether a field has text: not empty, and for rich text, more than one empty paragraph */
+function hasText(value: unknown): boolean {
+  if (typeof value === "string") {
+    return value.trim() !== "";
+  }
+  if (Array.isArray(value)) {
+    return value.length > 0;
+  }
+  const children = (value as { root?: { children?: { type?: string; children?: unknown[] }[] } })
+    ?.root?.children;
+  return !!children?.some((node) => node.type !== "paragraph" || (node.children?.length ?? 0) > 0);
 }
