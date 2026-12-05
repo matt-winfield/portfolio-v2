@@ -7,6 +7,9 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const mockCmsUrl = "http://localhost:3101";
 
+/** Lets each server stop itself if this run is killed before it can stop them (see the script) */
+const untilPlaywrightExits = "node e2e/serve-while-playwright-runs.mjs";
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -24,8 +27,9 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "node e2e/cms-mock/server.mjs",
+      command: `${untilPlaywrightExits} node e2e/cms-mock/server.mjs`,
       url: mockCmsUrl,
+      env: { PLAYWRIGHT_PID: String(process.pid) },
       reuseExistingServer: !process.env.CI,
     },
     // The built Worker in workerd, once per flag state: the e2e-* environments in wrangler.jsonc
@@ -44,8 +48,9 @@ export default defineConfig({
 function serveBuild(environment: string, port: number) {
   const outDir = `dist-${environment}`;
   return {
-    command: `CLOUDFLARE_ENV=${environment} vite build --outDir ${outDir} && rm -f ${outDir}/server/.dev.vars && wrangler dev --config ${outDir}/server/wrangler.json --port ${port} --inspector-port ${port + 6000}`,
+    command: `CLOUDFLARE_ENV=${environment} vite build --outDir ${outDir} && rm -f ${outDir}/server/.dev.vars && ${untilPlaywrightExits} wrangler dev --config ${outDir}/server/wrangler.json --port ${port} --inspector-port ${port + 6000}`,
     url: `http://localhost:${port}`,
+    env: { PLAYWRIGHT_PID: String(process.pid) },
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   };
