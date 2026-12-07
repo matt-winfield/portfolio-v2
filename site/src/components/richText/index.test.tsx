@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 
 import type { RichTextNode, TextFormat } from "@/features/content/types";
 
-import { RichText } from "./richText";
+import { RichText } from ".";
 
 const text = (value: string, formats: TextFormat[] = []): RichTextNode => ({
   type: "text",
@@ -11,7 +11,7 @@ const text = (value: string, formats: TextFormat[] = []): RichTextNode => ({
 });
 
 describe("RichText", () => {
-  it("renders headings with linkable IDs like MDX does", () => {
+  it("renders headings with linkable IDs", () => {
     render(<RichText nodes={[{ type: "heading", level: 2, children: [text("Step 1")] }]} />);
     expect(screen.getByRole("heading", { level: 2, name: "Step 1" })).toHaveAttribute(
       "id",

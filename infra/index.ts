@@ -1,7 +1,6 @@
 import { createAdminAccess } from "./src/access";
-import { cmsHostname, names, posthogProjectId } from "./src/config";
+import { cmsHostname, names } from "./src/config";
 import { createDatabase } from "./src/database";
-import { createCmsContentFlag } from "./src/feature-flags";
 import { createWorkerSecrets } from "./src/secrets";
 import { sharedInfrastructure } from "./src/shared";
 import { createMediaBucket } from "./src/storage";
@@ -11,7 +10,6 @@ const database = createDatabase(shared.accountId);
 const bucket = createMediaBucket(shared.accountId);
 const adminAccess = createAdminAccess(shared, cmsHostname);
 const secrets = createWorkerSecrets();
-const cmsContentFlag = createCmsContentFlag(posthogProjectId);
 
 // Read by CI (.github/workflows/master.yml) and written into cms/wrangler.jsonc by
 // scripts/apply-outputs-to-wrangler.ts. Nothing is copied by hand.
@@ -31,4 +29,3 @@ export const accessAud = adminAccess.aud;
 export const workerSecrets = secrets.cms;
 /** The site Worker's secrets, likewise. Secret. */
 export const siteWorkerSecrets = secrets.site;
-export const featureFlagKey = cmsContentFlag.key;

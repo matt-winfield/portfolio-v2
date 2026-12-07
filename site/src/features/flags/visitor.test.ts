@@ -35,17 +35,18 @@ describe("posthogDistinctId", () => {
   });
 });
 
+// There are no flags at the moment (config.ts), so these only check that unknown ones are ignored
+
 describe("parseBetaOptIns", () => {
   it("keeps only flags that can be previewed", () => {
-    expect(parseBetaOptIns("cms-content, unknown-flag")).toEqual(["cms-content"]);
+    expect(parseBetaOptIns("unknown-flag")).toEqual([]);
     expect(parseBetaOptIns(undefined)).toEqual([]);
   });
 });
 
 describe("parseFlagOverrides", () => {
-  it("forces flags when set, and is undefined otherwise", () => {
-    expect(parseFlagOverrides("cms-content=true")).toEqual({ "cms-content": true });
-    expect(parseFlagOverrides("cms-content=false")).toEqual({ "cms-content": false });
+  it("forces only flags that exist, and is undefined when not set", () => {
+    expect(parseFlagOverrides("unknown-flag=true")).toEqual({});
     expect(parseFlagOverrides(undefined)).toBeUndefined();
   });
 });

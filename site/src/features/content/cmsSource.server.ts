@@ -66,7 +66,6 @@ function cmsContent(versions: Versions, locale: Locale): ContentSource {
     return (doc) => inLanguage((part) => hasText(byId.get(doc.id)?.[articleFields[part]]));
   };
   return {
-    name: "cms",
     getArticles: async () => {
       const query = { sort: "-publishedAt" };
       const [docs, languagesOf] = await Promise.all([
@@ -132,14 +131,13 @@ function cmsContent(versions: Versions, locale: Locale): ContentSource {
   };
 }
 
-// Mapping from the CMS's documents to what pages render. Exported for the parity test, which checks
-// the seeded CMS content maps to exactly what the built-in content gives.
+// Mapping from the CMS's documents to what pages render
 
 /** `languages`: the language each part of the article's text is in (see articleLanguages) */
-export function mapArticleSummary(
+function mapArticleSummary(
   doc: Cms.Article,
   cmsUrl: string,
-  languages: Record<SummaryText, Locale> = inEnglish(summaryParts),
+  languages: Record<SummaryText, Locale>,
 ): ArticleSummary {
   return {
     slug: doc.slug,
@@ -153,19 +151,19 @@ export function mapArticleSummary(
   };
 }
 
-export async function mapArticle(
+async function mapArticle(
   doc: Cms.Article,
   cmsUrl: string,
-  languages: Record<ArticleText, Locale> = inEnglish([...summaryParts, "body"]),
+  languages: Record<ArticleText, Locale>,
 ): Promise<Article> {
   return {
     ...mapArticleSummary(doc, cmsUrl, languages),
     languages,
-    body: { kind: "richText", nodes: await richText(doc.content, cmsUrl) },
+    body: await richText(doc.content, cmsUrl),
   };
 }
 
-export async function mapProject(doc: Cms.Project, cmsUrl: string): Promise<Project> {
+async function mapProject(doc: Cms.Project, cmsUrl: string): Promise<Project> {
   return {
     slug: doc.slug,
     name: doc.name,
@@ -178,16 +176,16 @@ export async function mapProject(doc: Cms.Project, cmsUrl: string): Promise<Proj
     technologies: (doc.technologies ?? []).flatMap((technology) =>
       typeof technology === "object" ? [mapTechnology(technology)] : [],
     ),
-    body: { kind: "richText", nodes: await richText(doc.content, cmsUrl) },
+    body: await richText(doc.content, cmsUrl),
   };
 }
 
-export function mapTechnology(doc: Cms.Technology): Technology {
+function mapTechnology(doc: Cms.Technology): Technology {
   // Required once published, but a draft may not have any yet
   return { name: doc.name, iconKeys: doc.iconKeys ?? [] };
 }
 
-export function mapRole(doc: Cms.Experience): Role {
+function mapRole(doc: Cms.Experience): Role {
   return {
     id: String(doc.id),
     title: doc.title,
@@ -197,7 +195,7 @@ export function mapRole(doc: Cms.Experience): Role {
   };
 }
 
-export function mapQualification(doc: Cms.Qualification): Qualification {
+function mapQualification(doc: Cms.Qualification): Qualification {
   return {
     id: String(doc.id),
     title: doc.title,
@@ -220,8 +218,8 @@ async function findDocs<T>(
 
 /**
  * GET from the CMS's REST API. Goes through the CMS service binding in production; locally and in
- * tests there's no binding, so it fetches CMS_URL. A failed request throws: there's no fallback to
- * the built-in content.
+ * tests there's no binding, so it fetches CMS_URL. A failed request throws, and the page shows an
+ * error.
  *
  * Published content is cached for a minute in the Workers Cache API. Drafts aren't cached, so a
  * preview shows each save straight away, and the secret never goes into a cache.
@@ -295,10 +293,6 @@ const articleFields = {
   tags: "tags",
   body: "content",
 } as const satisfies Record<ArticleText, keyof Cms.Article>;
-
-function inEnglish<Part extends ArticleText>(parts: readonly Part[]): Record<Part, Locale> {
-  return Object.fromEntries(parts.map((part) => [part, baseLocale])) as Record<Part, Locale>;
-}
 
 /** Whether a field has text: not empty, and for rich text, more than one empty paragraph */
 function hasText(value: unknown): boolean {

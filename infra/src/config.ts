@@ -5,7 +5,7 @@ const config = new pulumi.Config();
 /** Hostname of the CMS Worker's custom domain (also set in cms/wrangler.jsonc). */
 export const cmsHostname = config.get("cmsHostname") ?? "cms.matt-winfield.com";
 
-/** PostHog project (numeric ID) that holds the site's analytics and feature flags. */
+/** PostHog project (numeric ID) that holds the site's analytics, and any feature flags' resources. */
 export const posthogProjectId = config.require("posthogProjectId");
 
 /**

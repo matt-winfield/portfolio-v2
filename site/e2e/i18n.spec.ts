@@ -1,10 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// The site in Spanish (features/i18n). The page text comes from messages/es.json whichever content
-// source is on; the content is Spanish only from the CMS (flag-on): the built-in content is
-// English, so flag-off shows English content under Spanish page text.
-
-const cmsContent = () => test.info().project.name === "flag-on";
+// The site in Spanish (features/i18n): the page text from messages/es.json, and the content from
+// the mock CMS's Spanish fixtures (e2e/cms-mock).
 
 test.describe("with a browser that prefers Spanish", () => {
   test.use({ locale: "es-ES" });
@@ -16,16 +13,13 @@ test.describe("with a browser that prefers Spanish", () => {
     await expect(page.getByRole("heading", { name: "Sobre mí", level: 1 })).toBeVisible();
     await expect(page.getByText(/más de \d+ años de experiencia/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Proyectos" })).toBeVisible();
-    const role = cmsContent() ? "Desarrollador de software sénior" : "Senior Software Developer";
-    await expect(page.getByText(role, { exact: true })).toBeVisible();
+    await expect(page.getByText("Desarrollador de software sénior", { exact: true })).toBeVisible();
   });
 
   test("the blog lists articles in Spanish, with Spanish dates", async ({ page }) => {
     await page.goto("/blog");
 
-    const title = cmsContent()
-      ? "Cómo plantear las pruebas en una aplicación full-stack"
-      : "How to approach testing, for a full-stack application";
+    const title = "Cómo plantear las pruebas en una aplicación full-stack";
     await expect(page.getByRole("link", { name: title })).toBeVisible();
     await expect(page.getByText("21 ago 2025")).toBeVisible();
     // Not translated: listed in English, and marked as English
@@ -47,7 +41,6 @@ test.describe("with a browser that prefers Spanish", () => {
   });
 
   test("a translated article has no note", async ({ page }) => {
-    test.skip(!cmsContent(), "Only the CMS has Spanish articles");
     await page.goto("/blog/full-stack-testing");
 
     await expect(

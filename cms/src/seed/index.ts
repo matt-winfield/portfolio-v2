@@ -37,8 +37,8 @@ import {
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(dirname, "data");
-/** The site's public/images, where the original images live */
-const imagesDir = path.resolve(dirname, "../../../site/public/images");
+/** The images the content uses */
+const imagesDir = path.join(dataDir, "images");
 
 const counts: Record<string, { created: number; skipped: number }> = {};
 

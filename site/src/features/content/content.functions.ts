@@ -48,8 +48,3 @@ export const getAbout = createServerFn().handler(async ({ context: { visitor } }
   ]);
   return { experience, qualifications, yearsOfExperience: yearsSince(startOfCareer) };
 });
-
-/** Which content source this visitor gets, for the /beta page. */
-export const getContentSourceName = createServerFn().handler(
-  ({ context: { visitor } }) => contentSourceFor(visitor).name,
-);

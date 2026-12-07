@@ -1,6 +1,6 @@
 // A stand-in for the CMS's REST API, for e2e tests: serves the recorded fixtures in
 // e2e/fixtures/cms (real responses from a locally seeded CMS) and the images they reference, so
-// the flag-on tests don't depend on the deployed CMS.
+// the tests don't depend on the deployed CMS.
 //
 // Languages: `locale=es` gets <collection>.es.json where there is one (the English fixture with the
 // Spanish fields from a locally seeded CMS laid over it), and `fallback-locale=none` gets
@@ -22,7 +22,8 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixturesDir = path.join(here, "../fixtures/cms");
-const imagesDir = path.join(here, "../../public/images");
+/** The CMS seed's images, which the fixtures were recorded from */
+const imagesDir = path.join(here, "../../../cms/src/seed/data/images");
 const port = Number(process.env.PORT ?? 3101);
 const previewSecret = "e2e-preview-secret";
 let saves = 0;

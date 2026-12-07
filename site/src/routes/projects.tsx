@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Page, PageHeader } from "@/components/page";
-import { Body } from "@/features/content/body";
+import { RichText } from "@/components/richText";
 import { contentQueries } from "@/features/content/queries";
 import { TechnologyDisplay } from "@/features/technologyDisplay";
 import { m } from "@/paraglide/messages.js";
@@ -81,7 +81,7 @@ function Projects() {
                 ))}
               </div>
               <div className="mt-4 leading-relaxed">
-                <Body body={project.body} />
+                <RichText nodes={project.body} />
               </div>
               {(project.codeUrl || project.demoUrl) && (
                 <div className="mt-6 flex flex-row gap-3">

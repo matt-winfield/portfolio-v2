@@ -1,5 +1,5 @@
 name: portfolio
-description: portfolio-v2's Cloudflare resources (CMS database, media bucket, Access app) and its PostHog feature flag
+description: portfolio-v2's Cloudflare resources (CMS database, media bucket, Access app) and its PostHog feature flags
 runtime:
   name: nodejs
   options:

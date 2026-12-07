@@ -1,4 +1,3 @@
-import { MDXProvider } from "@mdx-js/react";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
@@ -10,7 +9,6 @@ import {
 import { posthog } from "posthog-js";
 import { type ReactNode, useEffect } from "react";
 
-import { mdxComponents } from "@/components/mdx";
 import { PreviewBadge } from "@/features/flags/previewBadge";
 import { initPosthog } from "@/features/flags/posthogClient";
 import { getVisitor } from "@/features/flags/visitor.functions";
@@ -80,7 +78,7 @@ function Html({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <MDXProvider components={mdxComponents}>{children}</MDXProvider>
+        {children}
         <Scripts />
       </body>
     </html>

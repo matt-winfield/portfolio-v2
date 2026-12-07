@@ -3,9 +3,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import { z } from "zod";
 
+import { RichText } from "@/components/richText";
 import { Page } from "@/components/page";
 import { TagList } from "@/features/blog/tagList";
-import { Body } from "@/features/content/body";
 import { contentQueries } from "@/features/content/queries";
 import { formatDate } from "@/features/i18n/formatDate";
 import { langUnlessPage } from "@/features/i18n/locale";
@@ -13,7 +13,7 @@ import { m } from "@/paraglide/messages.js";
 import syntaxHighlightingStyles from "@/styles/syntax-highlighting.css?url";
 import { cn, useImageFadeIn } from "@/utils/misc";
 
-/** One article, from whichever content source the `cms-content` flag picks. */
+/** One article, from the CMS. */
 export const Route = createFileRoute("/blog/$slug")({
   params: { parse: (params) => z.object({ slug: z.string().min(1) }).parse(params) },
   // Unknown slugs throw notFound() from the server function (content.functions.ts)
@@ -80,7 +80,7 @@ function ArticlePage() {
         />
       )}
       <div lang={langUnlessPage(languages.body)} className="text-[1.0625rem] leading-relaxed">
-        <Body body={article.body} />
+        <RichText nodes={article.body} />
       </div>
     </Page>
   );

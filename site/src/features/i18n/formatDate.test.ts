@@ -1,6 +1,6 @@
 import { formatDate } from "./formatDate";
 
-// Dates are kept at midnight UTC (the CMS and the built-in content), and show that day in any time
+// Dates are kept at midnight UTC (the CMS), and show that day in any time
 // zone: run with TZ set to check (e.g. TZ=America/Los_Angeles, a day behind at midnight UTC)
 describe("formatDate", () => {
   it("writes dates in English", () => {

@@ -12,8 +12,8 @@ import { getBetaStatus, setBetaOptIn } from "@/features/flags/beta.functions";
 import { m } from "@/paraglide/messages.js";
 
 /**
- * Opt in to (or out of) features that are being previewed behind a flag, e.g. the CMS content.
- * Unlinked and not indexed. Opting in only works while the flag's beta release condition exists
+ * Opt in to (or out of) features that are being previewed behind a flag (betaFlags in
+ * features/flags/config.ts). Unlinked and not indexed. Opting in only works while the flag's beta release condition exists
  * in PostHog; the content shown is public either way.
  */
 const betaStatusQuery = () =>
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/beta")({
 
 function Beta() {
   const {
-    data: { features, contentSource },
+    data: { features },
   } = useSuspenseQuery(betaStatusQuery());
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -54,17 +54,13 @@ function Beta() {
   return (
     <Page>
       <PageHeader title={m.beta_title()}>
-        <p>
-          {m.beta_intro()}{" "}
-          <strong className="text-foreground">
-            {contentSource === "cms" ? m.beta_source_cms() : m.beta_source_static()}
-          </strong>
-        </p>
+        <p>{m.beta_intro()}</p>
       </PageHeader>
+      {features.length === 0 && <p>{m.beta_none()}</p>}
       {features.map((feature) => (
         <div key={feature.key} className="flex flex-col items-start gap-4 border-y py-6">
           <div>
-            <div className="text-xl font-semibold">{featureDescriptions[feature.key]()}</div>
+            <div className="text-xl font-semibold">{describe(feature.key)}</div>
             <div className="text-sm text-muted-foreground">
               <code>{feature.key}</code>:{" "}
               <strong>{feature.on ? m.beta_flag_on() : m.beta_flag_off()}</strong>
@@ -84,6 +80,9 @@ function Beta() {
 }
 
 /** Each beta flag's description, in the page's language. A new beta flag is a type error here. */
-const featureDescriptions: Record<FlagKey, () => string> = {
-  "cms-content": m.beta_feature_cms_content,
-};
+const featureDescriptions: Record<FlagKey, () => string> = {};
+
+function describe(key: FlagKey): string {
+  // Looked up by string, which still type-checks while there are no flags (FlagKey is never)
+  return (featureDescriptions as Record<string, () => string>)[key]?.() ?? key;
+}

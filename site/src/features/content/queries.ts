@@ -4,7 +4,6 @@ import {
   getAbout,
   getArticle,
   getBlogIndex,
-  getContentSourceName,
   getProjects,
   getTechnologies,
 } from "./content.functions";
@@ -26,6 +25,4 @@ export const contentQueries = {
   technologies: () =>
     queryOptions({ queryKey: ["content", "technologies"], queryFn: () => getTechnologies() }),
   about: () => queryOptions({ queryKey: ["content", "about"], queryFn: () => getAbout() }),
-  sourceName: () =>
-    queryOptions({ queryKey: ["content", "source"], queryFn: () => getContentSourceName() }),
 };

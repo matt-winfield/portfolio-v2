@@ -1,21 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-import { articles } from "@/features/content/articles";
-import { experience } from "@/features/content/experience";
-import { projects } from "@/features/content/projects";
-import { qualifications } from "@/features/content/qualifications";
-import { technologies } from "@/features/content/technologies";
+import articles from "./fixtures/cms/articles.json" with { type: "json" };
+import experience from "./fixtures/cms/experience.json" with { type: "json" };
+import projects from "./fixtures/cms/projects.json" with { type: "json" };
+import qualifications from "./fixtures/cms/qualifications.json" with { type: "json" };
+import technologies from "./fixtures/cms/technologies.json" with { type: "json" };
 
-// These run against both the hardcoded content (flag-off) and the CMS (flag-on). The CMS was
-// seeded from the hardcoded content, so both should show the same thing.
+// The content is the mock CMS's fixtures (e2e/cms-mock)
 
 test("about page lists experience and qualifications", async ({ page }) => {
   await page.goto("/about");
 
-  for (const role of experience) {
+  for (const role of experience.docs) {
     await expect(page.getByText(role.title, { exact: true })).toBeVisible();
   }
-  for (const qualification of qualifications) {
+  for (const qualification of qualifications.docs) {
     await expect(page.getByText(qualification.title, { exact: true })).toBeVisible();
   }
   await expect(page.getByText(/over \d+ years of experience/)).toBeVisible();
@@ -24,7 +23,7 @@ test("about page lists experience and qualifications", async ({ page }) => {
 test("skills page lists every technology", async ({ page }) => {
   await page.goto("/skills");
 
-  for (const technology of technologies) {
+  for (const technology of technologies.docs) {
     // The label, not the icon's SVG <title> of the same name
     const label = page.getByText(technology.name, { exact: true }).and(page.locator("span"));
     await expect(label).toBeVisible();
@@ -34,7 +33,7 @@ test("skills page lists every technology", async ({ page }) => {
 test("projects page shows each project with its image and description", async ({ page }) => {
   await page.goto("/projects");
 
-  for (const project of projects) {
+  for (const project of projects.docs) {
     await page.getByRole("link", { name: project.name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`[?&]project=${project.slug}`));
     const image = page.getByRole("img", { name: project.images[0]?.altText });
@@ -45,19 +44,19 @@ test("projects page shows each project with its image and description", async ({
 });
 
 test("an article renders headings, highlighted code and images", async ({ page }) => {
-  const article = articles.find((a) => a.slug === "lazy-loading-remix-translations")!;
+  const article = articles.docs.find((a) => a.slug === "lazy-loading-remix-translations")!;
   await page.goto(`/blog/${article.slug}`);
 
   await expect(page.getByRole("heading", { level: 1, name: article.title })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Using multiple namespaces" })).toBeVisible();
-  // rehype-pretty-code output, from MDX or from the CMS's code blocks
+  // rehype-pretty-code output (highlight.server.ts)
   await expect(page.locator("pre[data-language]").first()).toBeVisible();
   expect(await page.locator("pre[data-language]").count()).toBeGreaterThan(10);
   await expect(page.getByRole("img", { name: "Folder structure" }).first()).toBeVisible();
 });
 
 test("a project can be linked to directly", async ({ page }) => {
-  const project = projects[1]!;
+  const project = projects.docs[1]!;
   await page.goto(`/projects?project=${project.slug}`);
   await expect(page.getByRole("img", { name: project.images[0]?.altText })).toBeVisible();
 });
@@ -75,54 +74,36 @@ test("a first-time visitor gets a distinct ID that posthog-js is bootstrapped wi
   const cookie = (await context.cookies()).find((c) => c.name === "ph_distinct_id");
   expect(cookie?.value).toMatch(/^[0-9a-f-]{36}$/);
   expect(await response?.text()).toContain(cookie!.value);
+  // The page holds their new ID, so no shared cache may keep it
+  expect(response?.headers()["cache-control"]).toBe("private, max-age=60");
 
-  await page.goto("/skills");
+  const next = await page.goto("/skills");
   const after = (await context.cookies()).find((c) => c.name === "ph_distinct_id");
   expect(after?.value).toBe(cookie?.value);
+  expect(next?.headers()["cache-control"]).toBe("public, max-age=60");
 });
 
-test("the beta page shows which content source is in use", async ({ page }, testInfo) => {
+test("the beta page says when there's nothing to preview", async ({ page }) => {
   await page.goto("/beta");
 
-  const source = testInfo.project.name === "flag-on" ? "the CMS" : "the site's built-in content";
-  await expect(page.getByText(source)).toBeVisible();
+  await expect(page.getByText("There's nothing to preview at the moment.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Opt in" })).toBeHidden();
 });
 
-test("the beta page says when an opt-in isn't taking effect", async ({ page }, testInfo) => {
-  await page.goto("/beta");
-  await page.getByRole("button", { name: "Opt in" }).click();
-  await expect(page.getByRole("button", { name: "Opt out" })).toBeVisible();
+test("server functions work from the site but reject cross-site calls", async ({ page }) => {
+  await page.goto("/about");
 
-  const warning = page.getByText("you're not previewing anything");
-  if (testInfo.project.name === "flag-on") {
-    await expect(warning).toBeHidden();
-    await expect(page.getByRole("link", { name: "CMS preview" })).toBeVisible();
-  } else {
-    await expect(warning).toBeVisible();
-    await expect(page.getByRole("link", { name: "CMS preview" })).toBeHidden();
-  }
-});
-
-test("server functions work from the site but reject cross-site calls", async ({
-  page,
-  context,
-}) => {
-  await page.goto("/beta");
-
-  // A real call from the page: opting in sets the beta cookie
-  const call = page.waitForRequest(
-    (request) => request.method() === "POST" && request.url().includes("/_serverFn/"),
-  );
-  await page.getByRole("button", { name: "Opt in" }).click();
+  // A real call from the page: navigating in the app loads the next page's content
+  const call = page.waitForRequest((request) => request.url().includes("/_serverFn/"));
+  await page.getByRole("link", { name: "Blog" }).first().click();
   const request = await call;
-  await expect(page.getByText("(opted in)")).toBeVisible();
-  expect((await context.cookies()).some((cookie) => cookie.name === "ff_beta")).toBe(true);
+  await expect(page.getByRole("link", { name: articles.docs[0]!.title })).toBeVisible();
 
   // Replayed from the site it's accepted; replayed as if from another site it's refused
   const { "content-length": _, ...headers } = request.headers();
   const replay = (extraHeaders: Record<string, string>) =>
     page.request.fetch(request.url(), {
-      method: "POST",
+      method: request.method(),
       headers: { ...headers, ...extraHeaders },
       data: request.postDataBuffer() ?? undefined,
     });

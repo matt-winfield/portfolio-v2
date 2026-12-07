@@ -1,9 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Every test runs twice: against the site with the `cms-content` flag forced off (built-in
- * content) and forced on (content from a mock CMS serving recorded fixtures, e2e/cms-mock).
- * FLAG_OVERRIDES replaces PostHog, so no test depends on PostHog or the deployed CMS.
+ * Tests run against the built site, with its content from a mock CMS serving recorded fixtures
+ * (e2e/cms-mock), so no test depends on the deployed CMS. FLAG_OVERRIDES replaces PostHog for any
+ * flags (wrangler.jsonc).
  */
 const mockCmsUrl = "http://localhost:3101";
 
@@ -19,12 +19,9 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "html",
   use: {
     trace: "on-first-retry",
+    baseURL: "http://localhost:3000",
     ...devices["Desktop Chrome"],
   },
-  projects: [
-    { name: "flag-off", use: { baseURL: "http://localhost:3000" } },
-    { name: "flag-on", use: { baseURL: "http://localhost:3001" } },
-  ],
   webServer: [
     {
       command: `${untilPlaywrightExits} node e2e/cms-mock/server.mjs`,
@@ -32,17 +29,15 @@ export default defineConfig({
       env: { PLAYWRIGHT_PID: String(process.pid) },
       reuseExistingServer: !process.env.CI,
     },
-    // The built Worker in workerd, once per flag state: the e2e-* environments in wrangler.jsonc
-    // set FLAG_OVERRIDES (so PostHog isn't called) and point CMS_URL at the mock CMS
-    serveBuild("e2e-flag-off", 3000),
-    serveBuild("e2e-flag-on", 3001),
+    // The built Worker in workerd: the e2e environment in wrangler.jsonc points CMS_URL at the
+    // mock CMS
+    serveBuild("e2e", 3000),
   ],
 });
 
 /**
  * Builds the site for a wrangler environment and serves the built Worker with `wrangler dev`
- * (workerd). Not `vite preview`: Vite allows one preview server per project, and this needs two.
- * The build copies site/.dev.vars into its output, where it would replace the environment's vars
+ * (workerd), as it runs in production. The build copies site/.dev.vars into its output, where it would replace the environment's vars
  * (FLAG_OVERRIDES, PREVIEW_SECRET), so it's removed: tests run the same whatever it holds.
  */
 function serveBuild(environment: string, port: number) {

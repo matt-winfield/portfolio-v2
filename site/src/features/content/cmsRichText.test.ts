@@ -12,7 +12,7 @@ const text = (value: string, format = 0): LexicalNode => ({ type: "text", text: 
 const prepared = (value: string): RichTextNode => ({ type: "text", text: value, formats: [] });
 
 describe("prepareRichText", () => {
-  it("moves a nested list into its parent item, as MDX has it", async () => {
+  it("moves a nested list into its parent item, as HTML has it", async () => {
     const nodes = await prepareRichText(
       {
         type: "root",

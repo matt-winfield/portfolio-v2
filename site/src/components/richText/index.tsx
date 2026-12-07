@@ -15,11 +15,11 @@ import {
   Paragraph,
   Quote,
   TextLink,
-} from "./mdx/elements";
+} from "./elements";
 
 /**
- * Renders CMS rich text with the same elements as the MDX bodies, so both look the same. The
- * server has already prepared the nodes (cmsRichText.server.ts), so this is a direct mapping.
+ * Renders CMS rich text. The server has already prepared the nodes (cmsRichText.server.ts), so
+ * this is a direct mapping to the styled elements (./elements.tsx).
  */
 export function RichText({ nodes }: { nodes: RichTextNode[] }) {
   return <Nodes nodes={nodes} />;
@@ -64,21 +64,21 @@ function Node({ node }: { node: RichTextNode }): ReactNode {
     case "horizontalrule":
       return <hr />;
     case "image":
-      // In a paragraph, like an MDX image, so the spacing matches
+      // In a paragraph, for the paragraph's spacing
       return (
         <Paragraph>
           <Image src={node.image.url} alt={node.image.altText} />
         </Paragraph>
       );
     case "code":
-      // Highlighted on the server with the MDX pipeline's rehype-pretty-code setup
+      // Highlighted on the server (highlight.server.ts)
       return <div className="contents" dangerouslySetInnerHTML={{ __html: node.html }} />;
   }
 }
 
 /**
- * A heading. Plain-text headings get a single string child, like in MDX, so the linkable header
- * IDs match.
+ * A heading. Plain-text headings get a single string child, which is what the linkable header
+ * makes its ID from (utils/headings.ts).
  */
 function Heading({ level, nodes }: { level: 1 | 2 | 3 | 4; nodes: RichTextNode[] }) {
   const Element = headingElements[level];
