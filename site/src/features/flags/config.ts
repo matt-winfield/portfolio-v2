@@ -18,25 +18,27 @@ export const posthogCookieName = `ph_${posthogProjectKey}_posthog`;
  */
 export const distinctIdCookieName = "ph_distinct_id";
 
-/** Flags the site evaluates, and the value each falls back to if PostHog can't be reached. */
-export const flagDefaults = {
-  /** Serve content from the CMS instead of the built-in content (docs/plans/payload-cms-d1.md §9). */
-  "cms-content": false,
-} as const;
+/**
+ * Flags the site evaluates, and the value each falls back to if PostHog can't be reached. None at
+ * the moment; a flag's PostHog resource goes in infra/ (see infra/README.md).
+ */
+export const flagDefaults = {} as const satisfies Record<string, boolean>;
 
 export type FlagKey = keyof typeof flagDefaults;
 export type Flags = Record<FlagKey, boolean>;
 
 /**
  * Flags people can opt in to at /beta, and the PostHog person property each one's beta release
- * condition targets (infra/src/feature-flags.ts creates that condition). Their descriptions are
+ * condition targets (the flag's resource in infra/ creates that condition). Their descriptions are
  * messages (featureDescriptions in routes/beta.tsx).
  */
-export const betaFlags: Partial<Record<FlagKey, { property: string }>> = {
-  "cms-content": {
-    property: "beta_cms_content",
-  },
-};
+export const betaFlags: Partial<Record<FlagKey, { property: string }>> = {};
+
+/** The person property a flag's beta release condition targets, if it can be previewed. */
+export function betaProperty(key: FlagKey): string | undefined {
+  // Looked up by string, which still type-checks while there are no flags (FlagKey is never)
+  return (betaFlags as Partial<Record<string, { property: string }>>)[key]?.property;
+}
 
 /** Cookie holding the flags someone opted in to at /beta, comma separated. */
 export const betaCookieName = "ff_beta";

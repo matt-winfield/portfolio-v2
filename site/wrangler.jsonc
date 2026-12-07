@@ -38,18 +38,12 @@
       // From .dev.vars: the CMS's PREVIEW_SECRET (its .env), to try draft previews
       "secrets": { "required": ["PREVIEW_SECRET"] },
     },
-    // Playwright (playwright.config.ts): the mock CMS, with the cms-content flag forced off or on
-    "e2e-flag-off": {
+    // Playwright (playwright.config.ts): the mock CMS. FLAG_OVERRIDES forces flags (e.g.
+    // "some-flag=true") so tests don't call PostHog; there are none at the moment
+    "e2e": {
       "vars": {
         "CMS_URL": "http://localhost:3101",
-        "FLAG_OVERRIDES": "cms-content=false",
-        "PREVIEW_SECRET": "e2e-preview-secret",
-      },
-    },
-    "e2e-flag-on": {
-      "vars": {
-        "CMS_URL": "http://localhost:3101",
-        "FLAG_OVERRIDES": "cms-content=true",
+        "FLAG_OVERRIDES": "",
         "PREVIEW_SECRET": "e2e-preview-secret",
       },
     },

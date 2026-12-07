@@ -1,19 +1,8 @@
 import type { ComponentProps } from "react";
 
-import {
-  LinkableH1,
-  LinkableH2,
-  LinkableH3,
-  LinkableH4,
-  LinkableH5,
-  LinkableH6,
-} from "./linkableHeaders";
+import { LinkableH1, LinkableH2, LinkableH3, LinkableH4 } from "./linkableHeaders";
 
-/**
- * The styled elements article and project bodies are made of. MDX bodies get them through
- * `mdxComponents` (./index.tsx); CMS rich text uses them directly (components/richText.tsx), so
- * both look the same.
- */
+/** The styled elements article and project bodies are made of (RichText, ./index.tsx). */
 
 export const Heading1 = (props: ComponentProps<"h1">) => (
   <LinkableH1 className="mb-4 mt-12 text-3xl font-bold tracking-tight" {...props} />
@@ -26,12 +15,6 @@ export const Heading3 = (props: ComponentProps<"h3">) => (
 );
 export const Heading4 = (props: ComponentProps<"h4">) => (
   <LinkableH4 className="mb-2 mt-8 text-lg font-bold" {...props} />
-);
-export const Heading5 = (props: ComponentProps<"h5">) => (
-  <LinkableH5 className="mb-2 mt-6 font-bold" {...props} />
-);
-export const Heading6 = (props: ComponentProps<"h6">) => (
-  <LinkableH6 className="mb-1 mt-6 font-semibold" {...props} />
 );
 
 export const Paragraph = (props: ComponentProps<"p">) => <p className="my-4" {...props} />;
@@ -60,15 +43,10 @@ export const Quote = (props: ComponentProps<"blockquote">) => (
   <blockquote className="my-8 border-l-2 pl-5 italic text-muted-foreground" {...props} />
 );
 
-export const CodeBlock = (props: ComponentProps<"pre">) => (
-  <pre
-    className="my-6 max-w-full overflow-x-auto rounded-md border bg-card text-sm leading-relaxed text-foreground"
-    {...props}
-  />
-);
+export const inlineCodeClassName = "rounded-sm bg-card px-1.5 py-0.5 text-[0.9em] text-foreground";
 
 export const InlineCode = (props: ComponentProps<"code">) => (
-  <code className="rounded-sm bg-card px-1.5 py-0.5 text-[0.9em] text-foreground" {...props} />
+  <code className={inlineCodeClassName} {...props} />
 );
 
 export const Image = (props: ComponentProps<"img">) => (
@@ -78,7 +56,6 @@ export const Image = (props: ComponentProps<"img">) => (
   </div>
 );
 
-/** Class names for highlighted code markup that's rendered as HTML (CMS code blocks). */
+/** Class names for highlighted code, which is rendered as HTML (highlight.server.ts). */
 export const codeBlockClassName =
   "my-6 max-w-full overflow-x-auto rounded-md border bg-card text-sm leading-relaxed text-foreground";
-export const inlineCodeClassName = "rounded-sm bg-card px-1.5 py-0.5 text-[0.9em] text-foreground";

@@ -1,14 +1,11 @@
 import type { Locale } from "@/features/i18n/locale";
 
 /**
- * What pages render, whichever source the content comes from (the built-in content or the CMS,
- * chosen per visitor by the `cms-content` flag). Everything is serialisable, because it's returned
- * by server functions: dates are ISO strings.
+ * What pages render, from the CMS: its published content, or its drafts while previewing.
+ * Everything is serialisable, because it's returned by server functions: dates are ISO strings.
  */
 
 export interface ContentSource {
-  /** Which source this is, for the /beta page. */
-  name: "static" | "cms";
   getArticles(): Promise<ArticleSummary[]>;
   getArticle(slug: string): Promise<Article | undefined>;
   getProjects(): Promise<Project[]>;
@@ -32,12 +29,6 @@ export interface Image {
   altText: string;
 }
 
-/**
- * An article or project body: a built-in MDX document (rendered by key, because components can't
- * be serialised), or CMS rich text prepared for rendering.
- */
-export type Body = { kind: "mdx"; key: string } | { kind: "richText"; nodes: RichTextNode[] };
-
 export interface Project {
   slug: string;
   name: string;
@@ -45,7 +36,7 @@ export interface Project {
   demoUrl?: string;
   images: Image[];
   technologies: Technology[];
-  body: Body;
+  body: RichTextNode[];
 }
 
 export interface ArticleSummary {
@@ -65,7 +56,7 @@ export interface ArticleSummary {
 
 export interface Article extends ArticleSummary {
   languages: Record<ArticleText, Locale>;
-  body: Body;
+  body: RichTextNode[];
 }
 
 /** The parts of an article's text, which are translated separately */
@@ -93,7 +84,7 @@ export interface Qualification {
 /**
  * CMS rich text, prepared on the server (cmsRichText.server.ts) so rendering is a direct mapping
  * to components: uploads are resolved to images, code is highlighted, nested lists sit inside
- * their parent item and quote paragraphs are split, as they are in MDX.
+ * their parent item and quote paragraphs are split.
  */
 export type RichTextNode =
   | { type: "paragraph"; children: RichTextNode[] }

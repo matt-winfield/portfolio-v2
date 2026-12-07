@@ -3,7 +3,6 @@ import fs from "node:fs";
 
 import { technologyIconOptions } from "../../cms/src/collections/technologyIconOptions";
 import technologiesFixture from "../e2e/fixtures/cms/technologies.json";
-import * as technologies from "../src/features/content/technologies";
 import { iconKeyPattern } from "../src/features/technologyIcon";
 import { listTechnologyIcons } from "./technologyIcons";
 
@@ -26,12 +25,7 @@ describe("technology icons", () => {
   });
 
   it("has an icon for every key the content uses", () => {
-    const keys = [
-      ...Object.values(technologies).flatMap((value) =>
-        Array.isArray(value) ? value.flatMap((technology) => technology.iconKeys) : value.iconKeys,
-      ),
-      ...technologiesFixture.docs.flatMap((technology) => technology.iconKeys),
-    ];
+    const keys = technologiesFixture.docs.flatMap((technology) => technology.iconKeys);
     expect(keys.filter((key) => !icons.has(key))).toEqual([]);
   });
 });

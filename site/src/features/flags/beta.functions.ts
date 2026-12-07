@@ -2,16 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { setCookie } from "@tanstack/react-start/server";
 import { z } from "zod";
 
-import { contentSourceFor } from "@/features/content/contentSource.server";
-
-import { betaCookieName, betaFlags, type FlagKey } from "./config";
+import { betaCookieName, betaFlags, betaProperty, type FlagKey } from "./config";
 
 /** The flags that can be previewed, and whether this visitor has opted in and has them on. */
 export const getBetaStatus = createServerFn().handler(({ context: { visitor } }) => ({
-  contentSource: contentSourceFor(visitor).name,
   features: (Object.keys(betaFlags) as FlagKey[]).map((key) => ({
     key,
-    property: betaFlags[key]?.property ?? "",
+    property: betaProperty(key) ?? "",
     optedIn: visitor.betaOptIns.includes(key),
     on: visitor.flags[key],
   })),

@@ -12,8 +12,8 @@ import { getLocale, type Locale } from "./locale";
 const dateFnsLocales: Record<Locale, DateFnsLocale> = { en: enGB, es };
 
 /**
- * A date as "14 Jun 2024" (English) or "14 jun 2024" (Spanish): its day in UTC, where the CMS and
- * the built-in content keep dates (midnight UTC). Not the runtime's time zone, which would show the
+ * A date as "14 Jun 2024" (English) or "14 jun 2024" (Spanish): its day in UTC, where the CMS
+ * keeps dates (midnight UTC). Not the runtime's time zone, which would show the
  * day before west of UTC, and differ between the Worker (UTC) and the browser.
  */
 export function formatDate(date: string | Date, locale: Locale = getLocale()): string {

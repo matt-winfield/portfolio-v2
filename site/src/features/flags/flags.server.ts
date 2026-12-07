@@ -1,7 +1,7 @@
 import { PostHog } from "posthog-node";
 
 import {
-  betaFlags,
+  betaProperty,
   type FlagKey,
   type Flags,
   flagDefaults,
@@ -15,10 +15,14 @@ import {
  * errors or is slow, every flag is off.
  */
 export async function evaluateFlags(distinctId: string, betaOptIns: FlagKey[]): Promise<Flags> {
+  // Nothing to ask PostHog
+  if (Object.keys(flagDefaults).length === 0) {
+    return { ...flagDefaults };
+  }
   const personProperties = Object.fromEntries(
     betaOptIns.flatMap((key) => {
-      const beta = betaFlags[key];
-      return beta ? [[beta.property, "true"]] : [];
+      const property = betaProperty(key);
+      return property ? [[property, "true"]] : [];
     }),
   );
   try {

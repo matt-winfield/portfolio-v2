@@ -8,11 +8,11 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
 
-import { codeBlockClassName, inlineCodeClassName } from "@/components/mdx/elements";
+import { codeBlockClassName, inlineCodeClassName } from "@/components/richText/elements";
 
 /**
- * Highlights a CMS code block into the same markup the MDX bodies get (rehype-pretty-code, same
- * theme, plus the classes the MDX components give <pre> and <code>), so the same styles apply.
+ * Highlights a CMS code block with rehype-pretty-code, and gives <pre> and <code> the body's code
+ * styles (components/richText/elements.tsx).
  *
  * `highlightLines` are line numbers to highlight; rehype-pretty-code reads them as fence metadata.
  */
@@ -47,8 +47,7 @@ export function toMetaRanges(lines: number[]): string {
 }
 
 /**
- * CMS code block languages (cms/src/fields/richText.ts) → the Shiki grammars the original MDX
- * fences used, so CMS code highlights exactly like the MDX did.
+ * CMS code block languages (cms/src/fields/richText.ts) → Shiki grammars, where their names differ.
  */
 const shikiLanguages: Record<string, string> = {
   typescript: "ts",
@@ -56,7 +55,7 @@ const shikiLanguages: Record<string, string> = {
   shell: "sh",
 };
 
-/** The theme rehype-pretty-code uses by default, as in the MDX pipeline (vite.config.ts). */
+/** rehype-pretty-code's default theme. */
 const theme = "github-dark-dimmed";
 
 /**
@@ -93,11 +92,11 @@ const prettyCodeOptions: Options = { theme, getHighlighter };
 const processor = unified()
   .use(rehypeParse, { fragment: true })
   .use(rehypePrettyCode, prettyCodeOptions)
-  .use(addMdxClasses)
+  .use(addCodeClasses)
   .use(rehypeStringify);
 
-/** Gives <pre> and <code> the classes the MDX components give them. */
-function addMdxClasses() {
+/** Gives <pre> and <code> the body's code styles. */
+function addCodeClasses() {
   return (tree: Root) => {
     visit(tree, "element", (node: Element) => {
       if (node.tagName === "pre") {

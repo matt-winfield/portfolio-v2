@@ -7,7 +7,7 @@ name: Master
 # matt-winfield/infrastructure's ci-credentials project (never set them by hand):
 #   CLOUDFLARE_API_TOKEN (secret)      deploy token
 #   PULUMI_ACCESS_TOKEN (secret)       Pulumi Cloud state (and the Workers' secrets in it)
-#   POSTHOG_PERSONAL_API_KEY (secret)  manages the cms-content feature flag
+#   POSTHOG_PERSONAL_API_KEY (secret)  manages infra/'s PostHog feature flags
 #   CLOUDFLARE_ACCOUNT_ID, POSTHOG_HOST (variables)
 on:
   push:

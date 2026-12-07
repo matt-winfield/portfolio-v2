@@ -4,17 +4,17 @@ The portfolio site at https://www.matt-winfield.com: [TanStack Start](https://ta
 
 ## Layout
 
-| Path                          | What                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `src/server.ts`               | The Worker's entry: redirects the bare domain to `www`, then hands over to TanStack Start              |
-| `src/start.ts`                | Global request middleware: the visitor's distinct ID and feature flags (`features/flags`)              |
-| `src/router.tsx`              | The router, with a React Query client per request                                                      |
-| `src/routes/`                 | File-based, typed routes. `ingest.$.ts` and `pl.$.ts` proxy PostHog and Plausible on the site's domain |
-| `src/features/content/`       | Content: server functions, React Query options, and the two sources (built-in and CMS)                 |
-| `src/components/richText.tsx` | Renders CMS rich text with the same components as the MDX bodies                                       |
-| `wrangler.jsonc`              | The Worker: custom domains, the CMS service binding, vars, and the `dev`/`e2e-*` environments          |
+| Path                       | What                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/server.ts`            | The Worker's entry: redirects the bare domain to `www`, then hands over to TanStack Start              |
+| `src/start.ts`             | Global request middleware: the visitor's distinct ID and feature flags (`features/flags`)              |
+| `src/router.tsx`           | The router, with a React Query client per request                                                      |
+| `src/routes/`              | File-based, typed routes. `ingest.$.ts` and `pl.$.ts` proxy PostHog and Plausible on the site's domain |
+| `src/features/content/`    | Content from the CMS: server functions, React Query options, and the CMS source                        |
+| `src/components/richText/` | Renders CMS rich text (article and project bodies)                                                     |
+| `wrangler.jsonc`           | The Worker: custom domains, the CMS service binding, vars, and the `dev`/`e2e` environments            |
 
-Pages load data in route loaders with `queryClient.ensureQueryData(...)`, and components read it with `useSuspenseQuery(...)`. The data comes from server functions (`*.functions.ts`), which pick the visitor's content source from the `cms-content` flag.
+Pages load data in route loaders with `queryClient.ensureQueryData(...)`, and components read it with `useSuspenseQuery(...)`. The data comes from server functions (`*.functions.ts`), which read the CMS: its published content, or its drafts while previewing.
 
 ## Development
 
@@ -25,13 +25,9 @@ pnpm --filter site dev          # http://localhost:5173, in workerd (wrangler.js
 
 ### Against a local CMS
 
-Run the CMS (see [`cms/README.md`](../cms/README.md)) on http://localhost:3000, which the `dev` environment's `CMS_URL` points at. To force the flag on, create `site/.dev.vars` (ignored by Git):
+Run the CMS (see [`cms/README.md`](../cms/README.md)) on http://localhost:3000, which the `dev` environment's `CMS_URL` points at.
 
-```bash
-FLAG_OVERRIDES=cms-content=true
-```
-
-To try draft previews, set the CMS's `PREVIEW_SECRET` (its `.env`) in `site/.dev.vars` too, then use a document's **Preview** button in the local admin:
+To try draft previews, set the CMS's `PREVIEW_SECRET` (its `.env`) in `site/.dev.vars` (ignored by Git), then use a document's **Preview** button in the local admin:
 
 ```bash
 PREVIEW_SECRET=local-preview-secret
@@ -39,7 +35,7 @@ PREVIEW_SECRET=local-preview-secret
 
 ### Draft previews
 
-`src/features/preview/`: the CMS's Preview button links to `/preview` with a path and expiry signed with `PREVIEW_SECRET` (shared with the CMS). A valid link sets a signed `draft-preview` cookie for 4 hours. While it's set, every page reads the CMS's drafts (whatever the `cms-content` flag), uncached and sent as `private, no-store`, under a banner whose **Exit preview** clears the cookie. Drafts are only given to requests carrying the secret, so the cookie can't be forged into draft access.
+`src/features/preview/`: the CMS's Preview button links to `/preview` with a path and expiry signed with `PREVIEW_SECRET` (shared with the CMS). A valid link sets a signed `draft-preview` cookie for 4 hours. While it's set, every page reads the CMS's drafts, uncached and sent as `private, no-store`, under a banner whose **Exit preview** clears the cookie. Drafts are only given to requests carrying the secret, so the cookie can't be forged into draft access.
 
 In the CMS's Live Preview panel, the page tells the CMS it's ready and refetches its content (React Query) each time the CMS says it saved (`liveRefresh.ts`). Preview pages may only be framed by the site and the CMS (`frame-ancestors`).
 
@@ -68,7 +64,7 @@ To change the photo, regenerate all five files from the same crop, so the depth 
 ```bash
 pnpm --filter site typecheck
 pnpm --filter site test         # Vitest
-pnpm --filter site test:e2e     # Playwright: builds the Worker for e2e-flag-off and e2e-flag-on, with a mock CMS
+pnpm --filter site test:e2e     # Playwright: builds the Worker for the e2e environment, with a mock CMS
 ```
 
 ## Deployment

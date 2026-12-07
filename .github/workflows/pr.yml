@@ -1,14 +1,14 @@
 name: Pull request
 
 # Checks every pull request: lint, format, typecheck, unit tests, builds and Worker size budgets,
-# end-to-end tests with the cms-content flag off and on, and a Pulumi preview of infra/.
+# end-to-end tests, and a Pulumi preview of infra/.
 # Deploys happen on merge (master.yml).
 #
 # The preview job's credentials come from the `preview` GitHub environment, which is managed by
 # matt-winfield/infrastructure's ci-credentials project (never set them by hand):
 #   CLOUDFLARE_API_TOKEN (secret)      read-only
 #   PULUMI_ACCESS_TOKEN (secret)       Pulumi Cloud state
-#   POSTHOG_PERSONAL_API_KEY (secret)  reads the cms-content feature flag
+#   POSTHOG_PERSONAL_API_KEY (secret)  reads infra/'s PostHog feature flags
 #   POSTHOG_HOST (variable)
 on:
   pull_request:
@@ -93,7 +93,7 @@ jobs:
           fi
 
   e2e:
-    name: End-to-end (flag off and on)
+    name: End-to-end
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -112,8 +112,7 @@ jobs:
 
       - run: pnpm --filter site exec playwright install --with-deps chromium
 
-      # Starts a mock CMS and the site's Worker twice, in wrangler.jsonc's e2e-flag-off and
-      # e2e-flag-on environments, whose FLAG_OVERRIDES force cms-content off and on
+      # Starts a mock CMS and the site's Worker in wrangler.jsonc's e2e environment
       # (site/playwright.config.ts)
       - run: pnpm --filter site test:e2e
 

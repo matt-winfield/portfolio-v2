@@ -1,5 +1,5 @@
 /**
- * Utility functions for MDX content processing
+ * Heading anchors for article and project bodies (components/richText/linkableHeaders.tsx)
  */
 
 /**

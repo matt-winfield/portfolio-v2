@@ -1,12 +1,12 @@
 import { LinkIcon } from "lucide-react";
 import React from "react";
-import { generateHeaderId, scrollToHash } from "../../utils/mdx";
+import { generateHeaderId, scrollToHash } from "@/utils/headings";
 
 /**
  * Create a linkable header component that generates an ID from its content
  * and provides click-to-scroll functionality
  */
-function createLinkableHeader(Component: "h1" | "h2" | "h3" | "h4" | "h5" | "h6") {
+function createLinkableHeader(Component: "h1" | "h2" | "h3" | "h4") {
   return function LinkableHeader({
     className,
     children,
@@ -46,5 +46,3 @@ export const LinkableH1 = createLinkableHeader("h1");
 export const LinkableH2 = createLinkableHeader("h2");
 export const LinkableH3 = createLinkableHeader("h3");
 export const LinkableH4 = createLinkableHeader("h4");
-export const LinkableH5 = createLinkableHeader("h5");
-export const LinkableH6 = createLinkableHeader("h6");

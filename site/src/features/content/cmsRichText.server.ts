@@ -31,7 +31,7 @@ interface CodeBlockFields {
 /**
  * Turns a CMS rich text document into render-ready nodes (types.ts): uploads become image URLs on
  * the CMS, code blocks are highlighted, and nested lists and quote paragraphs are restructured the
- * way the MDX bodies have them.
+ * way HTML has them.
  */
 export async function prepareRichText(root: LexicalNode, cmsUrl: string): Promise<RichTextNode[]> {
   return prepareChildren(root, cmsUrl);
@@ -118,8 +118,8 @@ async function prepare(node: LexicalNode, cmsUrl: string): Promise<RichTextNode 
 const headingLevels = { h1: 1, h2: 2, h3: 3, h4: 4 } as const;
 
 /**
- * A list's items. Lexical stores a nested list as its own item after its parent item; MDX (and
- * HTML) put it inside the parent item, so it's moved there.
+ * A list's items. Lexical stores a nested list as its own item after its parent item; HTML
+ * puts it inside the parent item, so it's moved there.
  */
 async function listItems(list: LexicalNode, cmsUrl: string): Promise<RichTextNode[][]> {
   const items: RichTextNode[][] = [];

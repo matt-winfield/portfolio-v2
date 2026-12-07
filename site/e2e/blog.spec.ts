@@ -1,17 +1,20 @@
-import { articles } from "@/features/content/articles";
 import { test, expect } from "@playwright/test";
+
+import articlesFixture from "./fixtures/cms/articles.json" with { type: "json" };
+
+const article = articlesFixture.docs[0]!;
 
 test("blog articles list loads and can navigate to an article", async ({ page }) => {
   await page.goto("/blog");
 
   await expect(page).toHaveTitle(/Blog/);
-  const element = page.getByText(articles[0].title);
+  const element = page.getByText(article.title);
   await expect(element).toBeVisible();
 
   await element.click();
 
-  await page.waitForURL(`/blog/${articles[0].slug}`);
-  expect(new URL(page.url()).pathname).toBe(`/blog/${articles[0].slug}`);
+  await page.waitForURL(`/blog/${article.slug}`);
+  expect(new URL(page.url()).pathname).toBe(`/blog/${article.slug}`);
 });
 
 test("invalid blog article slug shows not found page", async ({ page }) => {

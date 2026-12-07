@@ -47,13 +47,17 @@ export const visitorMiddleware = createMiddleware().server(async ({ next, reques
   const flags =
     parseFlagOverrides(env.FLAG_OVERRIDES) ?? (await evaluateFlags(distinctId, betaOptIns));
 
-  // Pages differ per visitor while flags decide content, so no shared caching. Switch to public
-  // caching when the cms-content flag is removed (but never for previews). Drafts change with each
-  // save, so previews aren't cached at all.
+  // Pages are the same for everyone with the same cookies (Vary). Not shared while this response
+  // sets the visitor's ID, which the page holds. Drafts change with each save, so previews aren't
+  // cached at all. A flag that changes what pages show would need `private` again.
   const preview = await isPreviewing();
   setResponseHeaders(
     new Headers({
-      "Cache-Control": preview ? "private, no-store" : "private, max-age=60",
+      "Cache-Control": preview
+        ? "private, no-store"
+        : isNew
+          ? "private, max-age=60"
+          : "public, max-age=60",
       Vary: "Cookie",
       // Drafts can only be framed by the site and the CMS (its Live Preview panel)
       ...(preview && {

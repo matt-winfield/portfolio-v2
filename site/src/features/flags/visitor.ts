@@ -54,7 +54,7 @@ export function parseBetaOptIns(value: string | undefined): FlagKey[] {
 }
 
 /**
- * Flags forced by the FLAG_OVERRIDES Worker var (e.g. "cms-content=true"), which only the e2e
+ * Flags forced by the FLAG_OVERRIDES Worker var (e.g. "some-flag=true"), which only the e2e
  * test environments set (wrangler.jsonc). Undefined when it isn't set.
  */
 export function parseFlagOverrides(value: string | undefined): Flags | undefined {

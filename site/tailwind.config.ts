@@ -5,7 +5,7 @@ import defaultTheme from "tailwindcss/defaultTheme";
 import { extendedTheme } from "./src/utils/extendedTheme";
 
 export default {
-  content: ["./src/**/*.{ts,tsx,jsx,js,mdx}"],
+  content: ["./src/**/*.{ts,tsx,jsx,js}"],
   darkMode: "class",
   theme: {
     container: {

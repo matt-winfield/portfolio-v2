@@ -2,17 +2,16 @@ import { createHmac } from "node:crypto";
 
 import { expect, test } from "@playwright/test";
 
-import { articles } from "@/features/content/articles";
+import articles from "./fixtures/cms/articles.json" with { type: "json" };
 
 // Draft previews (features/preview). The mock CMS's drafts change the newest article's title
-// (e2e/cms-mock). Preview reads the CMS whatever the cms-content flag, so this runs the same with
-// the flag off and on.
+// (e2e/cms-mock).
 
 /** The mock CMS (playwright.config.ts) */
 const mockCms = "http://localhost:3101";
 /** The e2e environments' PREVIEW_SECRET (wrangler.jsonc) */
 const previewSecret = "e2e-preview-secret";
-const article = articles[0];
+const article = articles.docs[0]!;
 const draftTitle = `${article.title} (draft)`;
 
 /** A Preview link, signed the way the CMS signs them (cms/src/preview.ts) */
