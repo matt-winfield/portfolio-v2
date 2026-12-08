@@ -11,7 +11,7 @@ const bucket = createMediaBucket(shared.accountId);
 const adminAccess = createAdminAccess(shared, cmsHostname);
 const secrets = createWorkerSecrets();
 
-// Read by CI (.github/workflows/master.yml) and written into cms/wrangler.jsonc by
+// Read by CI (.github/workflows/main.yml) and written into cms/wrangler.jsonc by
 // scripts/apply-outputs-to-wrangler.ts. Nothing is copied by hand.
 
 /** Public URL of the CMS. */

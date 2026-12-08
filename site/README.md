@@ -69,4 +69,4 @@ pnpm --filter site test:e2e     # Playwright: builds the Worker for the e2e envi
 
 ## Deployment
 
-`master.yml` runs `pnpm --filter site run deploy` (`vite build && wrangler deploy`) after the CMS deploys. The Worker's env types (`worker-configuration.d.ts`) aren't committed: `typecheck` generates them with `wrangler types` (also `pnpm --filter site cf-typegen`).
+`main.yml` runs `pnpm --filter site run deploy` (`vite build && wrangler deploy`) after the CMS deploys. The Worker's env types (`worker-configuration.d.ts`) aren't committed: `typecheck` generates them with `wrangler types` (also `pnpm --filter site cf-typegen`).

@@ -47,7 +47,7 @@ All of these come from `ci-credentials` in `matt-winfield/infrastructure`.
 
 ## CI
 
-[`.github/workflows/master.yml`](../.github/workflows/master.yml) runs the checks and `pulumi preview` (posted on the PR) on pull requests, and `pulumi up` on merge to `master`, before deploying the CMS. **CI owns `up`**; run `pnpm run preview` locally if you like, but apply through a PR.
+[`.github/workflows/main.yml`](../.github/workflows/main.yml) runs the checks and `pulumi preview` (posted on the PR) on pull requests, and `pulumi up` on merge to `main`, before deploying the CMS. **CI owns `up`**; run `pnpm run preview` locally if you like, but apply through a PR.
 
 ## Day to day
 
