@@ -40,4 +40,4 @@ All the site's content (articles, projects, experience, qualifications, technolo
 
 Pull requests are checked by [`.github/workflows/pr.yml`](.github/workflows/pr.yml): lint, format, typecheck, unit tests, builds, Worker size budgets, e2e tests and a Pulumi preview.
 
-Merging to `master` runs [`.github/workflows/master.yml`](.github/workflows/master.yml): it applies `infra/`, migrates, deploys and seeds the CMS Worker, then deploys the site Worker. Both Workers own their hostnames as custom domains in their `wrangler.jsonc`, so Wrangler creates their DNS records and certificates.
+Merging to `main` runs [`.github/workflows/main.yml`](.github/workflows/main.yml): it applies `infra/`, migrates, deploys and seeds the CMS Worker, then deploys the site Worker. Both Workers own their hostnames as custom domains in their `wrangler.jsonc`, so Wrangler creates their DNS records and certificates.

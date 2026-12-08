@@ -2,7 +2,7 @@ name: Pull request
 
 # Checks every pull request: lint, format, typecheck, unit tests, builds and Worker size budgets,
 # end-to-end tests, and a Pulumi preview of infra/.
-# Deploys happen on merge (master.yml).
+# Deploys happen on merge (main.yml).
 #
 # The preview job's credentials come from the `preview` GitHub environment, which is managed by
 # matt-winfield/infrastructure's ci-credentials project (never set them by hand):
@@ -12,7 +12,7 @@ name: Pull request
 #   POSTHOG_HOST (variable)
 on:
   pull_request:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

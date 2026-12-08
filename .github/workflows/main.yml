@@ -1,6 +1,6 @@
-name: Master
+name: Main
 
-# Deploys on merge to master (pull requests are checked by pr.yml): applies infra/ (Pulumi),
+# Deploys on merge to main (pull requests are checked by pr.yml): applies infra/ (Pulumi),
 # migrates, deploys and seeds the CMS Worker, then deploys the site Worker.
 #
 # Credentials come from the `production` GitHub environment, which is managed by
@@ -11,7 +11,7 @@ name: Master
 #   CLOUDFLARE_ACCOUNT_ID, POSTHOG_HOST (variables)
 on:
   push:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
