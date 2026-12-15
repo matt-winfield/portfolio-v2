@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { RecordingToggle } from "@/features/analytics/recordingToggle";
+import { PrivacyOptions } from "@/features/analytics/privacyOptions";
 import { LanguageMenu } from "@/features/i18n/languageMenu";
 import { ThemeSwitch } from "@/features/themes/themeSwitcher";
 import { m } from "@/paraglide/messages.js";
@@ -13,7 +13,7 @@ export const Footer = () => {
           <Link to="/privacy-policy" className="transition-colors hover:text-foreground">
             {m.footer_privacy_policy()}
           </Link>
-          <RecordingToggle />
+          <PrivacyOptions />
         </div>
         <div className="flex items-center gap-1">
           <LanguageMenu />

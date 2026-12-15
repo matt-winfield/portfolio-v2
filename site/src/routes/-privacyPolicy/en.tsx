@@ -146,13 +146,9 @@ export default function PrivacyPolicyEn() {
       </Paragraph>
       <List>
         <li>
-          <strong>Analytics scripts.</strong> We use Plausible to count visits without cookies. We
-          use PostHog (in the EU) to record how pages are used: the pages You visit, where You click
-          and scroll, and how the page changes, to find what's confusing or broken. Anything You
-          type is hidden from recordings. Recordings are linked to a random visitor ID, not to Your
-          name or email. Recording is on by default; You can turn it off at any time with
-          &quot;Don&apos;t record my visits&quot; at the bottom of every page. We use Sentry to
-          collect error reports, which include Your IP address and browser type.
+          <strong>Analytics scripts.</strong> We make use of analytics on some of our services to
+          help us understand how our services are used and investigate errors. Sensitive data is
+          redacted and is not linked to your name or email.
         </li>
         <li>
           <strong>Cookies or Browser Cookies.</strong> A cookie is a small file placed on Your
