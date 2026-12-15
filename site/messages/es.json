@@ -135,5 +135,8 @@
   "beta_opted_in": "(te has apuntado)",
   "beta_opted_in_but_off": "Te has apuntado, pero la funcionalidad no está activada para ti, así que no estás probando nada. Su condición beta en PostHog no existe o está desactivada.",
   "beta_opt_in": "Apuntarme",
-  "beta_opt_out": "Darme de baja"
+  "beta_opt_out": "Darme de baja",
+  "footer_privacy_options": "Opciones de privacidad",
+  "privacy_options_description": "Usamos analíticas para entender cómo se usa el sitio e investigar errores.",
+  "privacy_options_analytics": "Activar analíticas"
 }

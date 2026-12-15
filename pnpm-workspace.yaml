@@ -13,6 +13,8 @@ allowBuilds:
   core-js: false
   # Generated PostHog SDK (infra, `pulumi package add`); its postinstall compiles it with tsc
   "@pulumi/posthog@file:infra/sdks/posthog": true
+  # Generated Sentry SDK, likewise
+  "@pulumi/sentry@file:infra/sdks/sentry": true
 
 # Newer than minimumReleaseAge allows: Paraglide's current release, for the site's translations
 minimumReleaseAgeExclude:

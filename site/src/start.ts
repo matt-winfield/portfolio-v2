@@ -1,4 +1,10 @@
+import {
+  sentryGlobalFunctionMiddleware,
+  sentryGlobalRequestMiddleware,
+} from "@sentry/tanstackstart-react";
 import { createCsrfMiddleware, createStart } from "@tanstack/react-start";
+
+import { posthogSessionMiddleware } from "./features/monitoring/posthogSession";
 
 import { visitorMiddleware } from "./features/flags/visitor.middleware";
 
@@ -12,10 +18,18 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 /**
- * Global middleware, in order. CSRF checks come first, so rejected calls never set a visitor
+ * Global middleware, in order. Sentry's come first, so they see every request and server function
+ * (Sentry's docs require it), then the PostHog session is put on Sentry's scope. CSRF checks come
+ * next, so rejected calls never set a visitor
  * cookie or evaluate flags. Then every request (page, server function, server route) identifies
  * the visitor and evaluates their flags; server functions read them from `context.visitor`.
  */
 export const startInstance = createStart(() => ({
-  requestMiddleware: [csrfMiddleware, visitorMiddleware],
+  requestMiddleware: [
+    sentryGlobalRequestMiddleware,
+    posthogSessionMiddleware,
+    csrfMiddleware,
+    visitorMiddleware,
+  ],
+  functionMiddleware: [sentryGlobalFunctionMiddleware],
 }));

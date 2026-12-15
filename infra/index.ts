@@ -1,7 +1,9 @@
 import { createAdminAccess } from "./src/access";
 import { cmsHostname, names } from "./src/config";
 import { createDatabase } from "./src/database";
+import { createPosthogSettings } from "./src/posthog";
 import { createWorkerSecrets } from "./src/secrets";
+import { createSentryProject } from "./src/sentry";
 import { sharedInfrastructure } from "./src/shared";
 import { createMediaBucket } from "./src/storage";
 
@@ -10,6 +12,8 @@ const database = createDatabase(shared.accountId);
 const bucket = createMediaBucket(shared.accountId);
 const adminAccess = createAdminAccess(shared, cmsHostname);
 const secrets = createWorkerSecrets();
+createPosthogSettings();
+const sentryProject = createSentryProject();
 
 // Read by CI (.github/workflows/main.yml) and written into cms/wrangler.jsonc by
 // scripts/apply-outputs-to-wrangler.ts. Nothing is copied by hand.
@@ -29,3 +33,5 @@ export const accessAud = adminAccess.aud;
 export const workerSecrets = secrets.cms;
 /** The site Worker's secrets, likewise. Secret. */
 export const siteWorkerSecrets = secrets.site;
+/** The site's Sentry DSN, which its build reads (VITE_SENTRY_DSN). Public: the SDK sends it. */
+export const sentryDsn = sentryProject.dsn;

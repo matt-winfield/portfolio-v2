@@ -135,5 +135,8 @@
   "beta_opted_in": "(opted in)",
   "beta_opted_in_but_off": "You're opted in, but the flag isn't on for you, so you're not previewing anything. Its beta condition in PostHog is missing or disabled.",
   "beta_opt_in": "Opt in",
-  "beta_opt_out": "Opt out"
+  "beta_opt_out": "Opt out",
+  "footer_privacy_options": "Privacy options",
+  "privacy_options_description": "We use analytics to understand how the site is used and to investigate errors.",
+  "privacy_options_analytics": "Enable analytics"
 }

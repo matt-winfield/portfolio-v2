@@ -5,7 +5,7 @@ export default function PrivacyPolicyEn() {
   return (
     <>
       <Heading className="mb-4 mt-0 text-4xl tracking-tight sm:text-5xl">Privacy Policy</Heading>
-      <Paragraph className="my-2 text-muted-foreground">Last updated: June 14, 2024</Paragraph>
+      <Paragraph className="my-2 text-muted-foreground">Last updated: December 15, 2026</Paragraph>
       <Paragraph>
         This Privacy Policy describes the policies and procedures on the collection, use and
         disclosure of Your information when You use the Services developed by Matthew Winfield and
@@ -147,8 +147,8 @@ export default function PrivacyPolicyEn() {
       <List>
         <li>
           <strong>Analytics scripts.</strong> We make use of analytics on some of our services to
-          help us understand how our services are used. This data is anonymised and cannot be used
-          to identify you.
+          help us understand how our services are used and investigate errors. Sensitive data is
+          redacted and is not linked to your name or email.
         </li>
         <li>
           <strong>Cookies or Browser Cookies.</strong> A cookie is a small file placed on Your

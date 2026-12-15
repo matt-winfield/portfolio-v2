@@ -1,9 +1,12 @@
+import * as Sentry from "@sentry/cloudflare";
+import { wrapFetchWithSentry } from "@sentry/tanstackstart-react";
 import {
   createServerEntry,
   createStartHandler,
   defaultStreamHandler,
 } from "@tanstack/react-start/server";
 
+import { sentryDsn } from "./features/monitoring/config";
 import { previewLocaleStrategy } from "./features/preview/preview.server";
 import { apexRedirect } from "./features/routing/apexRedirect";
 import { defineCustomServerStrategy } from "./paraglide/runtime.js";
@@ -18,7 +21,21 @@ defineCustomServerStrategy("custom-preview", previewLocaleStrategy);
  * project.inlang) so getLocale() returns it everywhere the request is handled. There's no language in the URL, so the original
  * request is passed on.
  */
-export default createServerEntry({
+const entry = createServerEntry({
   fetch: (request, options) =>
     apexRedirect(request) ?? paraglideMiddleware(request, () => startFetch(request, options)),
 });
+
+/**
+ * Inside Sentry: errors, traces and logs for every request (off while there's no DSN). The release
+ * is the Worker version, from the CF_VERSION_METADATA binding.
+ */
+export default Sentry.withSentry(
+  () => ({
+    dsn: sentryDsn,
+    tracesSampleRate: 1.0,
+    integrations: [Sentry.consoleLoggingIntegration()],
+    environment: "production",
+  }),
+  wrapFetchWithSentry(entry),
+);

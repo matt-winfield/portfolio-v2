@@ -15,6 +15,7 @@
     "@pulumi/posthog": "file:sdks/posthog",
     "@pulumi/pulumi": "3.276.0",
     "@pulumi/random": "4.21.6",
+    "@pulumi/sentry": "file:sdks/sentry",
     "jsonc-parser": "3.3.1"
   },
   "devDependencies": {

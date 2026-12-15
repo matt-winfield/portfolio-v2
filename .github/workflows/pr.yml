@@ -9,6 +9,7 @@ name: Pull request
 #   CLOUDFLARE_API_TOKEN (secret)      read-only
 #   PULUMI_ACCESS_TOKEN (secret)       Pulumi Cloud state
 #   POSTHOG_PERSONAL_API_KEY (secret)  reads infra/'s PostHog feature flags
+#   SENTRY_MONITORING_AUTH_TOKEN (secret)  reads infra/'s Sentry project
 #   POSTHOG_HOST (variable)
 on:
   pull_request:
@@ -130,6 +131,7 @@ jobs:
       PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
       POSTHOG_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
       POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_MONITORING_AUTH_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

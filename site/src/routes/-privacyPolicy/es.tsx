@@ -8,7 +8,7 @@ export default function PrivacyPolicyEs() {
         Política de privacidad
       </Heading>
       <Paragraph className="my-2 text-muted-foreground">
-        Última actualización: 14 de junio de 2024
+        Última actualización: 15 de diciembre de 2026
       </Paragraph>
       <Paragraph className="text-muted-foreground">
         Esta es una traducción de la política de privacidad en inglés. Si hay alguna diferencia
@@ -158,8 +158,8 @@ export default function PrivacyPolicyEs() {
       <List>
         <li>
           <strong>Scripts de analítica.</strong> Utilizamos analítica en algunos de nuestros
-          servicios para entender cómo se usan. Estos datos se anonimizan y no pueden utilizarse
-          para identificarle.
+          servicios para entender cómo se usan e investigar errores. Los datos sensibles se ocultan
+          y no se asocian a su nombre ni a su correo electrónico.
         </li>
         <li>
           <strong>Cookies o Cookies del navegador.</strong> Una cookie es un pequeño archivo que se
