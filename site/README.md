@@ -4,15 +4,15 @@ The portfolio site at https://www.matt-winfield.com: [TanStack Start](https://ta
 
 ## Layout
 
-| Path                       | What                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `src/server.ts`            | The Worker's entry: redirects the bare domain to `www`, then hands over to TanStack Start              |
-| `src/start.ts`             | Global request middleware: the visitor's distinct ID and feature flags (`features/flags`)              |
-| `src/router.tsx`           | The router, with a React Query client per request                                                      |
-| `src/routes/`              | File-based, typed routes. `ingest.$.ts` and `pl.$.ts` proxy PostHog and Plausible on the site's domain |
-| `src/features/content/`    | Content from the CMS: server functions, React Query options, and the CMS source                        |
-| `src/components/richText/` | Renders CMS rich text (article and project bodies)                                                     |
-| `wrangler.jsonc`           | The Worker: custom domains, the CMS service binding, vars, and the `dev`/`e2e` environments            |
+| Path                       | What                                                                                                |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `src/server.ts`            | The Worker's entry: redirects the bare domain to `www`, then hands over to TanStack Start           |
+| `src/start.ts`             | Global request middleware: the visitor's distinct ID and feature flags (`features/flags`)           |
+| `src/router.tsx`           | The router, with a React Query client per request                                                   |
+| `src/routes/`              | File-based, typed routes. `k4r.$.ts` and `pl.$.ts` proxy PostHog and Plausible on the site's domain |
+| `src/features/content/`    | Content from the CMS: server functions, React Query options, and the CMS source                     |
+| `src/components/richText/` | Renders CMS rich text (article and project bodies)                                                  |
+| `wrangler.jsonc`           | The Worker: custom domains, the CMS service binding, vars, and the `dev`/`e2e` environments         |
 
 Pages load data in route loaders with `queryClient.ensureQueryData(...)`, and components read it with `useSuspenseQuery(...)`. The data comes from server functions (`*.functions.ts`), which read the CMS: its published content, or its drafts while previewing.
 

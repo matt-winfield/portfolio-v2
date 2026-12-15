@@ -2,20 +2,52 @@ import { posthog } from "posthog-js";
 
 import { type Flags, posthogApiHost, posthogProjectKey, posthogUiHost } from "./config";
 
+let ready: Promise<void> | undefined;
+
 /**
  * Starts posthog-js with the flags the server evaluated for this page, so the browser agrees with
  * the server and events carry `$feature/<flag>` properties. Safe to call more than once.
+ *
+ * posthog-js starts once its bundled extensions have loaded (see loadExtensions), so it never
+ * fetches them from PostHog itself.
  */
-export function initPosthog(flags: Flags, distinctId: string): void {
-  if (posthog.__loaded) {
-    return;
-  }
-  posthog.init(posthogProjectKey, {
-    api_host: posthogApiHost,
-    ui_host: posthogUiHost,
-    person_profiles: "always",
-    capture_pageview: false, // Pageviews are captured in __root.tsx, for client-side navigation
-    // The ID and flags the server used (visitor.middleware.ts), so both agree from the first page
-    bootstrap: { distinctID: distinctId, featureFlags: flags },
+export function initPosthog(flags: Flags, distinctId: string): Promise<void> {
+  ready ??= loadExtensions().then(() => {
+    if (posthog.__loaded) {
+      return;
+    }
+    posthog.init(posthogProjectKey, {
+      api_host: posthogApiHost,
+      ui_host: posthogUiHost,
+      person_profiles: "always",
+      capture_pageview: false, // Pageviews are captured with capturePageview, for client-side navigation
+      // The ID and flags the server used (visitor.middleware.ts), so both agree from the first page
+      bootstrap: { distinctID: distinctId, featureFlags: flags },
+    });
   });
+  return ready;
+}
+
+/**
+ * Captures a pageview for the current URL once posthog-js has started. The URL is read now, so a
+ * navigation that happens before then is still recorded against the right page.
+ */
+export function capturePageview(): void {
+  const url = window.location.href;
+  void ready?.then(() => posthog.capture("$pageview", { $current_url: url }));
+}
+
+/**
+ * Loads the session recorder and dead-click extensions from the site's own bundle (clientExtras.ts).
+ * They register themselves on `window.__PosthogExtensions__`, which posthog-js checks before
+ * lazy-loading them. Lazy-loaded, they'd be posthog-recorder.js and dead-clicks-autocapture.js,
+ * which ad-block lists block by file name on any domain. A failed load isn't fatal: posthog-js
+ * falls back to fetching the extensions itself.
+ */
+async function loadExtensions(): Promise<void> {
+  try {
+    await import("./clientExtras");
+  } catch {
+    // posthog-js fetches them itself
+  }
 }

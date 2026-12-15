@@ -18,7 +18,7 @@ import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SkillsRouteImport } from './routes/skills'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
-import { Route as IngestSplatRouteImport } from './routes/ingest.$'
+import { Route as K4rSplatRouteImport } from './routes/k4r.$'
 import { Route as PlSplatRouteImport } from './routes/pl.$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -66,9 +66,9 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IngestSplatRoute = IngestSplatRouteImport.update({
-  id: '/ingest/$',
-  path: '/ingest/$',
+const K4rSplatRoute = K4rSplatRouteImport.update({
+  id: '/k4r/$',
+  path: '/k4r/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlSplatRoute = PlSplatRouteImport.update({
@@ -86,7 +86,7 @@ export interface FileRoutesByFullPath {
   '/projects': typeof ProjectsRoute
   '/skills': typeof SkillsRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/ingest/$': typeof IngestSplatRoute
+  '/k4r/$': typeof K4rSplatRoute
   '/pl/$': typeof PlSplatRoute
   '/blog/': typeof BlogIndexRoute
 }
@@ -99,7 +99,7 @@ export interface FileRoutesByTo {
   '/projects': typeof ProjectsRoute
   '/skills': typeof SkillsRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/ingest/$': typeof IngestSplatRoute
+  '/k4r/$': typeof K4rSplatRoute
   '/pl/$': typeof PlSplatRoute
   '/blog': typeof BlogIndexRoute
 }
@@ -113,7 +113,7 @@ export interface FileRoutesById {
   '/projects': typeof ProjectsRoute
   '/skills': typeof SkillsRoute
   '/blog/$slug': typeof BlogSlugRoute
-  '/ingest/$': typeof IngestSplatRoute
+  '/k4r/$': typeof K4rSplatRoute
   '/pl/$': typeof PlSplatRoute
   '/blog/': typeof BlogIndexRoute
 }
@@ -128,7 +128,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/skills'
     | '/blog/$slug'
-    | '/ingest/$'
+    | '/k4r/$'
     | '/pl/$'
     | '/blog/'
   fileRoutesByTo: FileRoutesByTo
@@ -141,7 +141,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/skills'
     | '/blog/$slug'
-    | '/ingest/$'
+    | '/k4r/$'
     | '/pl/$'
     | '/blog'
   id:
@@ -154,7 +154,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/skills'
     | '/blog/$slug'
-    | '/ingest/$'
+    | '/k4r/$'
     | '/pl/$'
     | '/blog/'
   fileRoutesById: FileRoutesById
@@ -168,7 +168,7 @@ export interface RootRouteChildren {
   ProjectsRoute: typeof ProjectsRoute
   SkillsRoute: typeof SkillsRoute
   BlogSlugRoute: typeof BlogSlugRoute
-  IngestSplatRoute: typeof IngestSplatRoute
+  K4rSplatRoute: typeof K4rSplatRoute
   PlSplatRoute: typeof PlSplatRoute
   BlogIndexRoute: typeof BlogIndexRoute
 }
@@ -238,11 +238,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ingest/$': {
-      id: '/ingest/$'
-      path: '/ingest/$'
-      fullPath: '/ingest/$'
-      preLoaderRoute: typeof IngestSplatRouteImport
+    '/k4r/$': {
+      id: '/k4r/$'
+      path: '/k4r/$'
+      fullPath: '/k4r/$'
+      preLoaderRoute: typeof K4rSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pl/$': {
@@ -264,7 +264,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsRoute: ProjectsRoute,
   SkillsRoute: SkillsRoute,
   BlogSlugRoute: BlogSlugRoute,
-  IngestSplatRoute: IngestSplatRoute,
+  K4rSplatRoute: K4rSplatRoute,
   PlSplatRoute: PlSplatRoute,
   BlogIndexRoute: BlogIndexRoute,
 }

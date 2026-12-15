@@ -6,11 +6,10 @@ import {
   Scripts,
   useLocation,
 } from "@tanstack/react-router";
-import { posthog } from "posthog-js";
 import { type ReactNode, useEffect } from "react";
 
 import { PreviewBadge } from "@/features/flags/previewBadge";
-import { initPosthog } from "@/features/flags/posthogClient";
+import { capturePageview, initPosthog } from "@/features/flags/posthogClient";
 import { getVisitor } from "@/features/flags/visitor.functions";
 import { Footer } from "@/features/footer";
 import { LanguageMenu } from "@/features/i18n/languageMenu";
@@ -91,13 +90,13 @@ function App() {
   const isOnIndexPage = pathname === "/";
 
   useEffect(() => {
-    initPosthog(visitor.flags, visitor.distinctId);
+    void initPosthog(visitor.flags, visitor.distinctId);
     // Once per page load: the ID and flags only change on a full reload
     // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    posthog.capture("$pageview");
+    capturePageview();
   }, [pathname]);
 
   return (
