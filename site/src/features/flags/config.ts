@@ -4,8 +4,9 @@
 export const posthogProjectKey = "phc_Bqs0AaEVFhy17YJL7TTcuHQbdQGZxRNc4VFV3YUBcMk";
 
 /**
- * posthog-js sends to the site's own proxy (routes/k4r.$.ts). The prefix is meaningless on purpose:
- * ad-block lists match the well-known ones on any domain (EasyPrivacy has `/ingest/i/v0/*`).
+ * posthog-js sends to the shared PostHog proxy Worker (matt-winfield/infrastructure posthog-proxy/),
+ * routed to this path on the site's domain. The prefix is meaningless on purpose: ad-block lists
+ * match the well-known ones on any domain (EasyPrivacy has `/ingest/i/v0/*`).
  */
 export const posthogApiHost = "/k4r";
 /** Links from the toolbar and surveys go to PostHog's app. */

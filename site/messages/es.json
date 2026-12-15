@@ -8,6 +8,8 @@
   "nav_skills": "Habilidades",
   "home_role": "Desarrollador de software",
   "footer_privacy_policy": "Política de privacidad",
+  "footer_recording_off": "No grabar mis visitas",
+  "footer_recording_on": "Grabar mis visitas",
   "theme_switch_to_dark": "Cambiar al tema oscuro",
   "theme_switch_to_light": "Cambiar al tema claro",
   "language_menu_label": "Idioma: {language}",

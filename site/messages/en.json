@@ -8,6 +8,8 @@
   "nav_skills": "Skills",
   "home_role": "Software Developer",
   "footer_privacy_policy": "Privacy policy",
+  "footer_recording_off": "Don't record my visits",
+  "footer_recording_on": "Record my visits",
   "theme_switch_to_dark": "Switch to the dark theme",
   "theme_switch_to_light": "Switch to the light theme",
   "language_menu_label": "Language: {language}",

@@ -23,11 +23,15 @@ export function initPosthog(flags: Flags, distinctId: string): Promise<void> {
       ui_host: posthogUiHost,
       // Every path goes to the proxy encoded, so ad-block lists' path rules can't match it (posthogPaths.ts)
       rewriteRequestPath: (url) => {
-        url.pathname = encodePosthogPath(url.pathname);
+        url.pathname = encodePosthogPath(url.pathname, posthogApiHost);
         return url;
       },
       person_profiles: "always",
       capture_pageview: false, // Pageviews are captured with capturePageview, for client-side navigation
+      // On by default only with automatic pageviews; without them bounce rate and duration are wrong
+      capture_pageleave: true,
+      // Sends the session ID with the site's own requests, so its Sentry logs link to the replay
+      tracing_headers: [window.location.hostname],
       // The ID and flags the server used (visitor.middleware.ts), so both agree from the first page
       bootstrap: { distinctID: distinctId, featureFlags: flags },
     });
@@ -44,10 +48,23 @@ export function capturePageview(): void {
   void ready?.then(() => posthog.capture("$pageview", { $current_url: url }));
 }
 
+/** Whether PostHog may record this visitor: true unless they opted out (features/footer.tsx). */
+export function isRecordingOn(): boolean {
+  return !posthog.has_opted_out_capturing();
+}
+
+export function setRecordingOn(on: boolean): void {
+  if (on) {
+    posthog.opt_in_capturing();
+  } else {
+    posthog.opt_out_capturing();
+  }
+}
+
 /**
- * Loads the session recorder and dead-click extensions from the site's own bundle (clientExtras.ts).
+ * Loads the session recorder, dead-click and web-vitals extensions from the site's own bundle (clientExtras.ts).
  * They register themselves on `window.__PosthogExtensions__`, which posthog-js checks before
- * lazy-loading them. Lazy-loaded, they'd be posthog-recorder.js and dead-clicks-autocapture.js,
+ * lazy-loading them. Lazy-loaded, they'd be posthog-recorder.js, dead-clicks-autocapture.js and web-vitals.js,
  * which ad-block lists block by file name on any domain. A failed load isn't fatal: posthog-js
  * falls back to fetching the extensions itself.
  */

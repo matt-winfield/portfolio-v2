@@ -1,5 +1,5 @@
 name: portfolio
-description: portfolio-v2's Cloudflare resources (CMS database, media bucket, Access app) and its PostHog feature flags
+description: portfolio-v2's Cloudflare resources (CMS database, media bucket, Access app), its PostHog settings and feature flags, and its Sentry project
 runtime:
   name: nodejs
   options:
@@ -13,3 +13,11 @@ packages:
     parameters:
       - posthog/posthog
       - 1.1.4
+  # Sentry's Terraform provider, bridged by `pulumi package add terraform-provider jianyuan/sentry`.
+  # The generated SDK is committed in sdks/sentry.
+  sentry:
+    source: terraform-provider
+    version: 1.5.1
+    parameters:
+      - jianyuan/sentry
+      - 0.19.0

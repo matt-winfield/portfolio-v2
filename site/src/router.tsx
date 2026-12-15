@@ -5,6 +5,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { GeneralErrorBoundary } from "./components/errorBoundary";
 import { NotFound } from "./components/notFound";
 import { adoptServerRenderedLocale } from "./features/i18n/locale";
+import { initSentryClient } from "./features/monitoring/sentryClient";
 import { routeTree } from "./routeTree.gen";
 
 /**
@@ -29,6 +30,9 @@ export function getRouter() {
   });
 
   setupRouterSsrQueryIntegration({ router, queryClient });
+  if (!router.isServer) {
+    initSentryClient(router);
+  }
   return router;
 }
 

@@ -8,7 +8,7 @@ export default function PrivacyPolicyEs() {
         Política de privacidad
       </Heading>
       <Paragraph className="my-2 text-muted-foreground">
-        Última actualización: 14 de junio de 2024
+        Última actualización: 15 de diciembre de 2026
       </Paragraph>
       <Paragraph className="text-muted-foreground">
         Esta es una traducción de la política de privacidad en inglés. Si hay alguna diferencia
@@ -157,9 +157,15 @@ export default function PrivacyPolicyEs() {
       </Paragraph>
       <List>
         <li>
-          <strong>Scripts de analítica.</strong> Utilizamos analítica en algunos de nuestros
-          servicios para entender cómo se usan. Estos datos se anonimizan y no pueden utilizarse
-          para identificarle.
+          <strong>Scripts de analítica.</strong> Utilizamos Plausible para contar las visitas sin
+          cookies. Utilizamos PostHog (en la UE) para grabar cómo se usan las páginas: las páginas
+          que visita, dónde hace clic y se desplaza, y cómo cambia la página, para encontrar lo que
+          resulta confuso o no funciona. Todo lo que escribe se oculta en las grabaciones. Las
+          grabaciones se asocian a un identificador de visitante aleatorio, no a Su nombre ni a Su
+          correo electrónico. La grabación está activada por defecto; puede desactivarla en
+          cualquier momento con &quot;No grabar mis visitas&quot;, al pie de cada página. Utilizamos
+          Sentry para recoger informes de errores, que incluyen Su dirección IP y el tipo de
+          navegador.
         </li>
         <li>
           <strong>Cookies o Cookies del navegador.</strong> Una cookie es un pequeño archivo que se

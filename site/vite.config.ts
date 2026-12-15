@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -9,6 +10,9 @@ import { defineConfig } from "vite";
 import { technologyIcons } from "./vite/technologyIcons";
 
 export default defineConfig({
+  // Source maps for Sentry, not linked from the files. The Worker's go to Cloudflare
+  // (upload_source_maps in wrangler.jsonc); the browser's to Sentry, below
+  build: { sourcemap: "hidden" },
   resolve: {
     tsconfigPaths: true,
     // Keeps Shiki's full bundle out of the Worker (see the stub; highlight.server.ts)
@@ -29,5 +33,15 @@ export default defineConfig({
     // Compiles messages/*.json into src/paraglide, one module per message, so each page's chunks
     // only carry the messages it uses. Options: project.inlang/paraglide.config.ts
     paraglideVitePlugin({ project: "./project.inlang" }),
+    // Last: uploads the build's source maps to Sentry, so stack traces are readable, then deletes
+    // them. Only in CI, which has the organization token (SENTRY_AUTH_TOKEN) for uploads
+    sentryVitePlugin({
+      org: "winfield-tech",
+      project: "portfolio-site",
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      disable: !process.env.SENTRY_AUTH_TOKEN,
+      sourcemaps: { filesToDeleteAfterUpload: ["**/*.map"] },
+      telemetry: false,
+    }),
   ],
 });
