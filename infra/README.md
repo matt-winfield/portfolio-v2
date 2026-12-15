@@ -9,7 +9,7 @@ Managed here:
 - The **Cloudflare Access app** in front of `cms.matt-winfield.com/admin` (GitHub login, one-time PIN fallback)
 - The site's **PostHog project settings**: session replay, heatmaps and web vitals on, exception autocapture off (errors go to Sentry) (`src/posthog.ts`)
 - The site's **PostHog feature flags**, when there are any (see [Feature flags](#feature-flags))
-- The site's **Sentry project** `portfolio-site` and the key its SDK sends with (`src/sentry.ts`). The deploy builds the site with the stack output `sentryDsn`, so the DSN is never copied by hand. The project is `protect`ed
+- The site's **Sentry project** `portfolio-site`, and the DSN of the key Sentry created with it (`src/sentry.ts`). The deploy builds the site with the stack output `sentryDsn`, so the DSN is never copied by hand. The project is `protect`ed
 
 ## What isn't managed here
 
