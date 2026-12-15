@@ -1,8 +1,8 @@
 /**
- * The site proxies its analytics on its own domain (PostHog under /ingest, Plausible under /pl),
+ * The site proxies its analytics on its own domain (PostHog under /k4r, Plausible under /pl),
  * so ad blockers that block third-party analytics domains don't drop events.
  */
-export const analyticsProxyPrefixes = ["/ingest/", "/pl/"] as const;
+export const analyticsProxyPrefixes = ["/k4r/", "/pl/"] as const;
 
 /** True for requests to the analytics proxies, which don't need a visitor or flags. */
 export function isAnalyticsProxyPath(pathname: string): boolean {

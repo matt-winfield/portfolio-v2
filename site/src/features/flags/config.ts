@@ -3,8 +3,11 @@
 /** The site's PostHog project key. Public: posthog-js sends it from the browser anyway. */
 export const posthogProjectKey = "phc_Bqs0AaEVFhy17YJL7TTcuHQbdQGZxRNc4VFV3YUBcMk";
 
-/** posthog-js sends to the site's own proxy (routes/ingest.$.ts), PostHog's recommended setup. */
-export const posthogApiHost = "/ingest";
+/**
+ * posthog-js sends to the site's own proxy (routes/k4r.$.ts). The prefix is meaningless on purpose:
+ * ad-block lists match the well-known ones on any domain (EasyPrivacy has `/ingest/i/v0/*`).
+ */
+export const posthogApiHost = "/k4r";
 /** Links from the toolbar and surveys go to PostHog's app. */
 export const posthogUiHost = "https://eu.posthog.com";
 /** The server evaluates flags against PostHog EU directly; it needs no proxy. */
