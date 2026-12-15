@@ -1,18 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { unaliasPosthogPath } from "@/features/analytics/posthogPaths";
+import { decodePosthogPath } from "@/features/analytics/posthogPaths";
 import { proxyTo } from "@/features/analytics/proxy";
+import { posthogApiHost } from "@/features/flags/config";
 
 /**
- * PostHog, proxied on the site's domain (posthog-js's api_host, see posthogApiHost). Static assets come
- * from PostHog's assets host, everything else from its EU ingestion host. posthog-js sends some
- * paths under an alias (posthogPaths.ts), which is mapped back here.
+ * PostHog, proxied on the site's domain (posthog-js's api_host, see posthogApiHost). posthog-js
+ * encodes the paths it requests (posthogPaths.ts), which are decoded here. Static assets come from
+ * PostHog's assets host, everything else from its EU ingestion host.
  */
 const handle = ({ request }: { request: Request }) => {
-  const { pathname } = new URL(request.url);
-  return pathname.startsWith("/k4r/static/")
-    ? proxyTo(request, "https://eu-assets.i.posthog.com", "/k4r")
-    : proxyTo(request, "https://eu.i.posthog.com", "/k4r", unaliasPosthogPath);
+  const path = decodePosthogPath(new URL(request.url).pathname.slice(posthogApiHost.length));
+  const origin = path.startsWith("/static/")
+    ? "https://eu-assets.i.posthog.com"
+    : "https://eu.i.posthog.com";
+  return proxyTo(request, origin, posthogApiHost, decodePosthogPath);
 };
 
 export const Route = createFileRoute("/k4r/$")({

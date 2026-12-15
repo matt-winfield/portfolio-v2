@@ -1,6 +1,6 @@
 import { posthog } from "posthog-js";
 
-import { aliasPosthogPath } from "@/features/analytics/posthogPaths";
+import { encodePosthogPath } from "@/features/analytics/posthogPaths";
 
 import { type Flags, posthogApiHost, posthogProjectKey, posthogUiHost } from "./config";
 
@@ -21,9 +21,9 @@ export function initPosthog(flags: Flags, distinctId: string): Promise<void> {
     posthog.init(posthogProjectKey, {
       api_host: posthogApiHost,
       ui_host: posthogUiHost,
-      // Paths ad-block lists match on any domain go to the proxy under an alias (posthogPaths.ts)
+      // Every path goes to the proxy encoded, so ad-block lists' path rules can't match it (posthogPaths.ts)
       rewriteRequestPath: (url) => {
-        url.pathname = aliasPosthogPath(url.pathname);
+        url.pathname = encodePosthogPath(url.pathname);
         return url;
       },
       person_profiles: "always",
