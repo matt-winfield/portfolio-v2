@@ -23,6 +23,7 @@ vi.mock("./config", async (importOriginal) => ({
 }));
 
 const { initSentryClient } = await import("./sentryClient");
+const { encodePosthogPath } = await import("@/features/analytics/posthogPaths");
 
 const router = {} as AnyRouter;
 
@@ -53,5 +54,12 @@ describe("initSentryClient", () => {
       organization: "winfield-tech",
       projectId: 42,
     });
+  });
+
+  it("sends events through the shared proxy, so ad blockers that block sentry.io don't drop them", () => {
+    initSentryClient(router);
+
+    const { tunnel } = sentry.init.mock.calls[0]![0] as { tunnel: string };
+    expect(tunnel).toBe(encodePosthogPath("/k4r/sentry-envelope", "/k4r"));
   });
 });
