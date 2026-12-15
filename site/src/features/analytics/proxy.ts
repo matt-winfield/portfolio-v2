@@ -10,12 +10,18 @@ export function isAnalyticsProxyPath(pathname: string): boolean {
 }
 
 /**
- * Forwards a request to `origin`, with `prefix` removed from the path: the method, body, query
- * and headers are kept, the Host header is the upstream's, and cookies aren't forwarded.
+ * Forwards a request to `origin`, with `prefix` removed from the path and the rest passed through
+ * `rewritePath`: the method, body, query and headers are kept, the Host header is the upstream's,
+ * and cookies aren't forwarded.
  */
-export function proxyTo(request: Request, origin: string, prefix: string): Promise<Response> {
+export function proxyTo(
+  request: Request,
+  origin: string,
+  prefix: string,
+  rewritePath: (path: string) => string = (path) => path,
+): Promise<Response> {
   const url = new URL(request.url);
-  const upstream = new URL(url.pathname.slice(prefix.length) + url.search, origin);
+  const upstream = new URL(rewritePath(url.pathname.slice(prefix.length)) + url.search, origin);
   const headers = new Headers(request.headers);
   headers.delete("cookie");
   headers.set("host", upstream.host);

@@ -1,5 +1,7 @@
 import { posthog } from "posthog-js";
 
+import { encodePosthogPath } from "@/features/analytics/posthogPaths";
+
 import { type Flags, posthogApiHost, posthogProjectKey, posthogUiHost } from "./config";
 
 let ready: Promise<void> | undefined;
@@ -19,6 +21,11 @@ export function initPosthog(flags: Flags, distinctId: string): Promise<void> {
     posthog.init(posthogProjectKey, {
       api_host: posthogApiHost,
       ui_host: posthogUiHost,
+      // Every path goes to the proxy encoded, so ad-block lists' path rules can't match it (posthogPaths.ts)
+      rewriteRequestPath: (url) => {
+        url.pathname = encodePosthogPath(url.pathname);
+        return url;
+      },
       person_profiles: "always",
       capture_pageview: false, // Pageviews are captured with capturePageview, for client-side navigation
       // The ID and flags the server used (visitor.middleware.ts), so both agree from the first page
