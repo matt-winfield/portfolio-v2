@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/tanstackstart-react";
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
@@ -27,6 +28,10 @@ export function getRouter() {
     defaultPreloadStaleTime: 0,
     defaultNotFoundComponent: NotFound,
     defaultErrorComponent: ({ error }) => <GeneralErrorBoundary error={error} />,
+    // An error page catches the error, so it never reaches Sentry's global handlers
+    defaultOnCatch: (error) => {
+      Sentry.captureException(error);
+    },
   });
 
   setupRouterSsrQueryIntegration({ router, queryClient });

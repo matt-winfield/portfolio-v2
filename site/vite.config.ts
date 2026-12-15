@@ -10,9 +10,10 @@ import { defineConfig } from "vite";
 import { technologyIcons } from "./vite/technologyIcons";
 
 export default defineConfig({
-  // Source maps for Sentry, not linked from the files. The Worker's go to Cloudflare
-  // (upload_source_maps in wrangler.jsonc); the browser's to Sentry, below
-  build: { sourcemap: "hidden" },
+  // The browser's source maps, for Sentry (below), aren't linked from its files, so browsers never
+  // look for them. The Worker keeps its linked ones: Wrangler finds them by their links and uploads
+  // them to Cloudflare (upload_source_maps in wrangler.jsonc)
+  environments: { client: { build: { sourcemap: "hidden" } } },
   resolve: {
     tsconfigPaths: true,
     // Keeps Shiki's full bundle out of the Worker (see the stub; highlight.server.ts)
@@ -40,7 +41,8 @@ export default defineConfig({
       project: "portfolio-site",
       authToken: process.env.SENTRY_AUTH_TOKEN,
       disable: !process.env.SENTRY_AUTH_TOKEN,
-      sourcemaps: { filesToDeleteAfterUpload: ["**/*.map"] },
+      // Only the browser's, which would otherwise be served; Wrangler still needs the Worker's
+      sourcemaps: { filesToDeleteAfterUpload: ["./dist/client/**/*.map"] },
       telemetry: false,
     }),
   ],
