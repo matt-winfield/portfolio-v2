@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-start/server";
 
 import { sentryDsn } from "./features/monitoring/config";
+import { dropRouterControlFlow } from "./features/monitoring/routerControlFlow";
 import { previewLocaleStrategy } from "./features/preview/preview.server";
 import { apexRedirect } from "./features/routing/apexRedirect";
 import { defineCustomServerStrategy } from "./paraglide/runtime.js";
@@ -28,7 +29,8 @@ const entry = createServerEntry({
 
 /**
  * Inside Sentry: errors, traces and logs for every request (off while there's no DSN). The release
- * is the Worker version, from the CF_VERSION_METADATA binding.
+ * is the Worker version, from the CF_VERSION_METADATA binding. The router's notFound() and redirect()
+ * aren't errors, so they aren't reported.
  */
 export default Sentry.withSentry(
   () => ({
@@ -36,6 +38,7 @@ export default Sentry.withSentry(
     tracesSampleRate: 1.0,
     integrations: [Sentry.consoleLoggingIntegration()],
     environment: "production",
+    beforeSend: dropRouterControlFlow,
   }),
   wrapFetchWithSentry(entry),
 );
