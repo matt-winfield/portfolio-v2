@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  auto_review:
+    # CodeRabbit skips drafts by default. PRs stay drafts until review comments
+    # are addressed (AGENTS.md), so review them then.
+    drafts: true
