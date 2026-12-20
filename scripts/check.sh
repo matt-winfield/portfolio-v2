@@ -24,9 +24,11 @@ check() {
 }
 
 payload_types_up_to_date() {
+  local types=site/src/features/content/payload-types.ts before
+  before=$(git hash-object "$types")
   pnpm --filter portfolio-cms generate:types:payload || return 1
-  if ! git diff --exit-code -- site/src/features/content/payload-types.ts; then
-    echo "Run 'pnpm generate:types' in cms/ and commit site/src/features/content/payload-types.ts"
+  if [ "$(git hash-object "$types")" != "$before" ]; then
+    echo "$types was out of date. It's regenerated now: commit it."
     return 1
   fi
 }
