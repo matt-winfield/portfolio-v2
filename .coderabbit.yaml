@@ -4,3 +4,5 @@ reviews:
     # CodeRabbit skips drafts by default. PRs stay drafts until review comments
     # are addressed (AGENTS.md), so review them then.
     drafts: true
+    # Every push to a draft gets reviewed, not only the first five
+    auto_pause_after_reviewed_commits: 0
