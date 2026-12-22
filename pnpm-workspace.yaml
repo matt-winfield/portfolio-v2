@@ -30,3 +30,5 @@ overrides:
   "ws@>=8.0.0 <8.23.0": ">=8.23.0 <9"
   # @node-minify/terser (OpenNext) pins 5.46.0
   "terser@>=5.0.0 <5.51.3": ">=5.51.3 <6"
+  # monaco-editor (Payload admin code editor) pins 3.4.17
+  "dompurify@<3.5.0": ">=3.5.0 <4"
