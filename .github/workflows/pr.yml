@@ -47,22 +47,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Lint (warnings fail) and format
-        run: pnpm lint && pnpm format:check
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Unit tests
-        run: pnpm test
-
-      - name: Payload types are up to date
-        run: |
-          pnpm --filter portfolio-cms generate:types:payload
-          if ! git diff --exit-code -- site/src/features/content/payload-types.ts; then
-            echo "::error::Run 'pnpm generate:types' in cms/ and commit site/src/features/content/payload-types.ts"
-            exit 1
-          fi
+      # The same checks as the pre-push hook and the Stop hook in cloud sessions
+      - name: Lint, format, typecheck, unit tests and Payload types
+        run: bash scripts/check.sh
 
       - name: Build the site
         run: pnpm --filter site build
